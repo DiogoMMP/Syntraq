@@ -44,6 +44,7 @@ allowed-tools: ["Bash", "Read", "Grep", "Glob", "Write", "Edit", "Skill", "AskUs
    - **Architecture / Conventions** — "is there a pattern every new X must follow?", "anything that must be registered in more than one place?".
    - **Git workflow** — see step 5.
    - **Language** — of answers to the user, code comments, commit messages, PR descriptions, docs.
+   - **Asking the user** — always kept: every question an agent asks the user goes through the client's interactive question tool (`AskUserQuestion` in Claude Code), never as questions in running text. Use the template's wording; ask only whether the user wants to add to it, never whether to drop it. When updating an existing `AGENTS.md` that lacks it, add it.
    - **Gotchas** — "what would an agent get wrong here?", "what has bitten you before?".
    - **Never** — offer the usual set (commit secrets or `.env`, force-push, `--no-verify`, edit generated files, touch migrations already applied…) and ask what to add or drop.
    - **More context** — where the human docs live.

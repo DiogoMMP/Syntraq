@@ -59,6 +59,12 @@ src/<layer>/   # what lives here
 
 <Language for answers to the user, code comments, commit messages, PR descriptions, docs.>
 
+## Asking the user
+
+- Every question to the user is asked interactively, with the client's question tool (`AskUserQuestion` in Claude Code, or its equivalent): choices to pick from, the recommended one first, each with its trade-off. Never as questions written in running text in a reply — not for a decision, a confirmation, a missing detail or a follow-up. All of them, every time.
+- One decision per question; several independent ones may go in the same call. Each question stands on its own: say what it is about and what you found, since the user may see only the question.
+- Only when the client has no question tool, ask as a short numbered list of options, the recommended one first, and stop until the user answers.
+
 ## Gotchas
 
 - <Things that look right and aren't in this repo.>

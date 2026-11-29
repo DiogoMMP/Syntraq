@@ -1,6 +1,6 @@
 ---
 name: implement-change
-description: "Implement a change (feature, bugfix or hotfix) end to end, in any project and stack, and leave the written record. Takes the request in any form (free text, issue, wiki page, screenshots, pasted conversation), sets the change type, investigates, asks the open decisions, writes the plan as docs/changes/TYPE/PREFIXNNNN-slug/README.md and asks whether the user accepts the spec; then hands ONLY that spec to a fresh agent with no conversation context, which implements it, runs the project's gate and writes RESULT.md; finally verifies and reports. Does not commit, push or open a PR (commit-push and create-pr do that). Use when the user wants a feature, bugfix or hotfix implemented, an issue implemented, or work planned and done with its record — e.g. 'implementa esta feature', 'corrige este bug com registo', 'faz este hotfix', 'implementa o ABC-123', 'implement this ticket', 'build this', 'quero acrescentar X'."
+description: "Implement a change (feature, bugfix or hotfix) end to end, in any project and stack, and leave the written record. Takes the request in any form (free text, issue, wiki page, screenshots, pasted conversation), sets the change type, investigates, asks the open decisions, writes an explicit plan as docs/changes/TYPE/PREFIXNNNN-slug/README.md, split into small PRs of one testable functionality each, and asks whether the user accepts the spec; then hands ONLY that spec to fresh agents with no conversation context (independent PRs in parallel worktrees), which implement it, runs the project's gate and writes RESULT.md; finally verifies and reports. Does not commit, push or open a PR (commit-push and create-pr do that). Use when the user wants a feature, bugfix or hotfix implemented, an issue implemented, or work planned and done with its record — e.g. 'implementa esta feature', 'corrige este bug com registo', 'faz este hotfix', 'implementa o ABC-123', 'implement this ticket', 'build this', 'quero acrescentar X'."
 ---
 
 # Implement Change — plan, build, record
@@ -9,15 +9,17 @@ This skill produces **three things, in this order**, and the order is the point:
 
 1. `docs/changes/<type>/<PREFIX><NNNN>-<slug>/README.md` — the **spec**, written and approved **before any code**.
 2. The **implementation**.
-3. `docs/changes/<type>/<PREFIX><NNNN>-<slug>/RESULT.md` — what **actually** happened, including the deviations.
+3. `docs/changes/<type>/<PREFIX><NNNN>-<slug>/RESULT.md` — what **actually** happened, including the deviations (`RESULT-PR<n>.md`, one per PR, when the change ships in several PRs).
 
-**Who does what.** You (the main agent) take the request, investigate, ask, write the spec and get it accepted (Phases 0–2). The implementation, verification and `RESULT.md` (Phases 3–5) are **delegated to a fresh agent that receives nothing but the approved spec** (plus the project's own files it reads itself) — no chat history, no your-side reasoning. That is deliberate: if the README cannot carry the change on its own, the plan was not ready, and it is better to find out from an implementer who has only the page than to have your memory silently fill the gaps. Phase 6 (verify and report) is yours again.
+**Who does what.** You (the main agent) take the request, investigate, ask, write the spec and get it accepted (Phases 0–2). The implementation, verification and `RESULT.md` (Phases 3–5) are **delegated to fresh agents, one per PR, that receive nothing but the approved spec** (plus the project's own files it reads itself) — no chat history, no your-side reasoning. That is deliberate: if the README cannot carry the change on its own, the plan was not ready, and it is better to find out from an implementer who has only the page than to have your memory silently fill the gaps. Phase 6 (verify and report) is yours again.
+
+**One spec, one or more PRs.** The spec plans the whole change, and its §6 splits it into pull requests that are each **one testable functionality**, small enough to review well (see "Slicing the change into PRs" in Phase 2). PRs that do not depend on each other are implemented **at the same time**, each in its own git worktree on its own branch from the base; a PR that depends on another waits until that one is merged. Each run of this skill delivers one **wave** — every PR whose dependencies are already merged. Later waves come from later runs ("continua o F0007", "faz os próximos PRs"; see "Continuing a multi-PR change"). Most changes fit in a single PR, and then it is one run, as always.
 
 Both documents live in the **same folder**. The same process — plan gate, README before code, RESULT after — applies identically to all three change types below. Urgency is not a reason to skip the record; a hotfix done at 2am is exactly when a written "what and why" matters most.
 
 | Type | Prefix | Record folder | Typical branch | Base |
 | :--- | :--- | :--- | :--- | :--- |
-| Feature | `F` | `docs/changes/features/` | `feature/<slug>` | `develop` |
+| Feature | `F` | `docs/changes/features/` | `feature/<slug>` | the default branch (`develop` under GitFlow) |
 | Bugfix | `B` | `docs/changes/bugfixes/` | `bugfix/<slug>` | the `release/*` it targets |
 | Hotfix | `H` | `docs/changes/hotfixes/` | `hotfix/<slug>` | `main` |
 
@@ -38,6 +40,8 @@ Each type keeps its **own independent numbering** (`F0001`, `F0002`, … / `B000
 ---
 
 ## Phase 0 — Input collection: accept anything, normalise it
+
+**If the request is to continue an approved spec** — it names an existing record (`F0007`, its slug, its path) or asks for "the next PRs" of one — skip Phases 0–2 and go to "Continuing a multi-PR change" at the end of this file. The spec is already approved; do not re-plan it.
 
 The request may arrive in any shape. Take it as given and convert it into something a reviewer can check. Handle each source with the right tool:
 
@@ -89,7 +93,7 @@ Everything technical comes from here. Read, in this order:
 
 **When the conventions file and the disk disagree** — it declares a layout, a folder or a tool that is not there — **stop and report; do not pick a side.** Say which is which and let a person decide. A conventions file that describes a project it no longer matches steers every later change wrong.
 
-**Branch.** Every change type belongs on its own branch, per the table above (`feature/<slug>` from `develop`, `bugfix/<slug>` from the `release/*` it targets, `hotfix/<slug>` from `main` — follow the repo's own strategy and any issue-key pattern visible in `git log` if it differs). If you are on an integration branch, or on a branch of the *wrong* type for this change, stop and say which branch is needed — offer to create it, never create it unasked. Keep the branch slug equal to the record folder's slug, so `git log` and `docs/changes/` speak the same language.
+**Branch.** Every change type belongs on its own branch, per the table above (`feature/<slug>` from the default branch, `bugfix/<slug>` from the `release/*` it targets, `hotfix/<slug>` from `main` — follow the repo's own strategy and any issue-key pattern visible in `git log` if it differs). Find the default branch from the remote, not from habit: `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`, or `git symbolic-ref --short refs/remotes/origin/HEAD`. **Every PR's branch is cut from that base, freshly fetched** (`git fetch origin`, then branch from `origin/<base>`) — never from another PR's branch, never from a stale local copy. If you are on an integration branch, or on a branch of the *wrong* type for this change, stop and say which branch is needed — offer to create it, never create it unasked (accepting a spec whose §6 lists the branches and worktrees counts as that consent, see Phase 3). Keep the branch slug equal to the record folder's slug, so `git log` and `docs/changes/` speak the same language; when §6 plans more than one PR, each PR's branch is that slug plus a short part suffix (`feature/<slug>-1-export-csv`, `feature/<slug>-2-filters`, or the repo's own pattern).
 
 ---
 
@@ -106,6 +110,8 @@ Map the request onto the codebase before writing a line of the plan. Read the re
 - **Plan the whole family, not the instance.** A new field usually also belongs in the list response, the export, the validator, the mapper, the fixtures and the tests. Scope the siblings now; discovering them mid-implementation is what makes a plan mislead about cost.
 - **Verify the premise still holds.** If the request is based on a report or an older analysis, check the current code before designing around it.
 - **For a bugfix or hotfix specifically: reproduce it first.** Confirm the broken behaviour in the current code (a failing test, a repro script, a traced code path) before proposing a fix. A fix for a bug you haven't actually reproduced is a guess.
+- **Collect the specifics the spec will have to state.** For every place the change touches: the exact file, the symbol (function, class, component, route, table) and its current signature, the `file:line` of the nearest existing code to copy the pattern from, the existing names, types, error messages and config keys to reuse. The implementer will get none of this unless you write it down, and what it does not get, it invents.
+- **Size it.** Estimate the hand-written lines each inventory item will add or change, and which files each one touches. That is what §6 slices into PRs, and which slices can run in parallel.
 
 ### Resolve the record identity
 
@@ -134,19 +140,47 @@ Map the request onto the codebase before writing a line of the plan. Read the re
 | Metadata table | Type, branch (and base), state, scope in one line, how it will be verified |
 | §1 Situation | What exists today; an **Evidence** list of real file paths, config values, log lines or source artefacts a reviewer can go and confirm; a numbered **Inventory** (A, B, C…) of the surfaces in scope; **Scale** as a number, not an adjective |
 | §2 Intended outcome | The end state described as how it works, not as what the change is called; **Decisions** with the concrete value chosen; **Rejected alternatives** and why — the part that saves the next person's time |
-| §3 Implementation | Numbered phases in execution order, each independently commitable and verifiable, naming the actual files |
-| §4 Verification | The project's own commands and what counts as passing, with the pre-existing warning/failure baseline stated explicitly |
+| §3 Implementation | Numbered phases in execution order, each independently commitable and verifiable, grouped by the PR they belong to, and written to the bar in "§3 leaves nothing to invent" below |
+| §4 Verification | The project's own commands and what counts as passing, with the pre-existing warning/failure baseline stated explicitly; and, **for each PR, a "How to test" block**: the concrete steps a person runs on that PR's branch (command, screen, request) and the result they must see, plus the automated tests that PR adds |
 | §5 Risks | One per risk, with how you validate it did not happen. **An empty §5 means the plan is not ready.** |
-| §6 Commit order | One row per reviewable unit, linked back to the §1 inventory |
+| §6 Delivery plan — PRs | One row per PR: number, the functionality it delivers, branch, base, §3 phases and §1 inventory items it covers, estimated reviewable lines, files it touches, which PRs it depends on (none → it can run in parallel), and the wave it falls in. Then the commit order inside each PR |
 | §7 Out of scope / handoff | What was decided **not** to do, and who it goes to |
 
 Delete sections that genuinely do not apply — an empty section kept is noise. Adapt the section names to whatever the project's existing records use.
 
+### §3 leaves nothing to invent
+
+The implementer has only this file. Every choice it would have to make is a choice you make now, in the spec. For each phase, §3 states:
+
+- **Files** — each path, marked new / changed / deleted.
+- **Symbols** — every function, method, class, component, route, endpoint, table, column or config key to add or change, with its name and full signature (parameters, types, return, HTTP verb and path, column type and nullability). A rename names both the old and the new.
+- **Behaviour** — what each one does, step by step, for every non-trivial branch: inputs, validation, the exact error and message on each failure, edge cases (empty, null, duplicate, concurrent, not found), the order of side effects. Pseudocode where the logic is not obvious.
+- **Values** — constants, defaults, limits, user-facing strings, log messages, feature flag names — written out, not described.
+- **Pattern to copy** — the `file:line` of existing code this phase mirrors, and what differs from it.
+- **Dependencies** — any new package with its exact version and why, or "no new dependencies".
+- **Tests** — each test by name or description, where it lives, its input and expected outcome; for a bugfix or hotfix, the one that fails on the old code.
+
+Words like "handle", "appropriate", "as needed", "similar to", "etc.", "clean up" or "improve" mean a decision has not been made yet. Replace each one with the decision. A spec that is long because it is precise is fine; one that is short because it left the choices to the implementer is not ready.
+
+### Slicing the change into PRs
+
+Split the change into PRs before writing §6. A change that fits in one PR stays one PR — these rules are for when it does not.
+
+- **One functionality per PR, and every PR testable on its own.** Slice vertically: each PR delivers a capability that works end to end, which a person can try on that PR's branch before it is merged, following its "How to test" block in §4. Never slice by layer (a schema PR, then an API PR, then a UI PR) — those PRs can only be tested once all of them are merged. An enabling change (a shared helper, a new dependency, a config change) goes in the same PR as the first functionality that uses it.
+- **Size for the reviewer, not for a number.** Aim for about **200 reviewable lines**; treat **about 400 as the ceiling**. Reviewable means hand-written code and tests: generated files, lockfiles, snapshots, pure renames and bulky fixtures are excluded and listed separately in the row. Line count is a proxy: a change spread over many files or concepts is hard to review even when short, so the files-touched column counts too. Past ~400 lines, defect detection drops sharply (SmartBear/Cisco: about 2,500 reviews), and reviewers miss more as changes grow (Bosu, Greiler and Bird, Microsoft). Smaller PRs do not merge faster, though (Kudrjavets et al., 845,000 PRs), so the point is review quality: never cut a coherent functionality into pieces that cannot be understood or tested one without the other. A functionality that is bigger than the ceiling is split into smaller increments that each still work and can be tested; if it really cannot be, it stays one PR and the row says why.
+- **Nothing is left out because it does not fit.** Every §1 inventory item lands in some PR. If the work does not fit in the PRs planned, add more PRs. Never move scope to §7, to a "follow-up" or to a TODO for lack of room. §7 is only for what was decided not to do.
+- **Dependencies decide the waves.** PR B depends on PR A if it needs A's code, touches a file A touches, or cannot be tested without A. PRs with no unmerged dependency form a wave and are implemented in parallel; each later wave starts only once everything it depends on is merged. A PR is never stacked on another PR's branch.
+- **PRs in the same wave never touch the same file.** That includes lockfiles, migrations, changelogs, version bumps and the change-type index. If two PRs need the same file, one depends on the other. Migrations especially: two parallel PRs that each add one collide on numbering or ordering.
+- **The records split the same way.** The spec (`README.md`) is committed in PR 1 only. Each PR writes its own `RESULT-PR<n>.md` beside it, so parallel PRs never edit the same record file. The change-type index row is added by PR 1 and set to its final state by a **closing PR**: the last one in §6, made to depend on all the others so that it runs alone. Any version bump or changelog entry goes in the closing PR too.
+- **A hotfix stays one PR** unless the incident genuinely needs two independent fixes. The smallest diff that fixes the incident is the goal.
+
 > **Check for commit hooks before you write §3 and §6.** `ls .pre-commit-config.yaml .husky/ .githooks/`, or `git config core.hooksPath`. When the repo formats or lints on commit, plan **as many small phases and commits as the work allows** — even within one coherent change, as long as each still builds and no two fight over the same lines. Hook cost scales superlinearly with the staged set (formatters run per batch, twice per batch when they find something), long runs get killed and leave orphaned compiler daemons, and pre-commit's stash/restore of whatever is left unstaged can roll back over untouched files and mangle shared solution or project files. A phase plan of "one commit for everything" is what makes those failures certain rather than possible.
 >
-> Put the **enabling change in its own first phase** — the dependency swap, the config or hook fix, the shared abstraction — then the code that consumes it, then the tests. `commit-push` carries the full mechanics; §6 just has to give it units small enough to work with.
+> Inside each PR, put the **enabling change in its own first phase** — the dependency swap, the config or hook fix, the shared abstraction — then the code that consumes it, then the tests. `commit-push` carries the full mechanics; §6 just has to give it units small enough to work with.
 
-3. **PLAN GATE — show a summary, point at the file, wait.** Post in chat a short summary that fits on one screen: the situation, the key decisions and why, what's deliberately out of scope, and the record's file path. **Do not paste the whole README into chat** — say the full plan is in that file if the user wants to read it in detail. Then **ask whether the user accepts the spec** with `AskUserQuestion` ("Aceitas a spec?" → **"Sim, implementa"** / **"Não, quero alterar"**) and **end the turn. Do not start Phase 3 while this is open**, and do not touch any code. Never treat silence, or an earlier "implementa isto" about the *request*, as acceptance of the *spec* — they have not seen it yet.
+   **Before the gate, read §3 as the implementer would.** Go through it phase by phase with only the README and the repo in mind, and list every point where you would still have to choose something: a name, a signature, a file location, a value, a message, a library, a behaviour on an edge case. Settle each one — ask with `AskUserQuestion` if it is the user's call, otherwise decide and record it under *Decisions* — and write it into §3. Then check §6 against the slicing rules: every inventory item is in a PR, every PR has a "How to test" block, no two PRs of the same wave share a file, and the closing PR is named.
+
+3. **PLAN GATE — show a summary, point at the file, wait.** Post in chat a short summary that fits on one screen: the situation, the key decisions and why, the PRs (one line each: functionality, estimated lines, depends on, wave) and the branches and worktrees the first wave will create, what's deliberately out of scope, and the record's file path. **Do not paste the whole README into chat** — say the full plan is in that file if the user wants to read it in detail. Then **ask whether the user accepts the spec** with `AskUserQuestion` ("Aceitas a spec?" → **"Sim, implementa"** / **"Não, quero alterar"**) and **end the turn. Do not start Phase 3 while this is open**, and do not touch any code. Never treat silence, or an earlier "implementa isto" about the *request*, as acceptance of the *spec* — they have not seen it yet.
 
 4. **Accept edits.** If the user asks to change the plan — from the summary alone, or after opening the file — revise the README itself (it's still a draft) and re-show an updated summary and the question again. Only an explicit acceptance ("sim", "ok", "avança", "implementa") opens the gate to Phase 3. On acceptance, set the README's state to approved (that is the one edit allowed after the gate).
 
@@ -156,22 +190,34 @@ Delete sections that genuinely do not apply — an empty section kept is noise. 
 
 ## Phase 3 — Implementation (delegated to a fresh agent)
 
-**You do not implement.** Once the spec is accepted, launch **one** agent with the `Agent` tool: `subagent_type: "general-purpose"`, **never `"fork"`** (a fork inherits this conversation, which is exactly what must not happen). Its prompt is built from only these parts, and nothing else from the chat:
+**You do not implement.** Once the spec is accepted, implement the current **wave** — every PR in §6 whose dependencies are all merged (on the first run, the PRs with no dependencies). Each PR gets **one** agent of its own, launched with the `Agent` tool: `subagent_type: "general-purpose"`, **never `"fork"`** (a fork inherits this conversation, which is exactly what must not happen).
 
-1. The path of the approved spec, `docs/changes/<type>/<PREFIX><NNNN>-<slug>/README.md`, and the instruction to read it in full first, then the project's conventions file (`CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md`) — which outranks the rules below on every technical question.
-2. The working directory and branch it must be on (it checks `git branch --show-current`; wrong branch → it stops and reports, never creates one).
-3. **The text of this skill from the line "Implement **the phases of §3, in order**" through the end of Phase 5, verbatim** — and **not** the paragraphs above it (the "You do not implement… launch one agent" instructions are addressed to you, not to the delegate, and would make it refuse or delegate again). It includes the `RESULT.md` structure and the index update. Add two lines: *you were given only this spec; if it is ambiguous or contradicts the code, stop and report what is unclear instead of guessing*, and *wherever the text says `docs/changes/<type>/`, it means the folder that holds the approved spec: write `RESULT.md` beside it and the index row in that folder's index, never in a new `docs/changes/` tree*.
-4. The prohibitions: no commit, no push, no PR, no edits to the README, no code changes outside §3's scope. The scope limit does **not** cover the records this skill requires: `RESULT.md` beside the README, the type's index row and, when applicable, the defect-ledger entry and the conventions file (Phase 5) — those are required, not out of scope.
-5. Before launching, record two baselines for your own Phase 6 check: a hash of the approved README (`git hash-object <README>`) and the working-tree state (`git status --short --untracked-files=all`).
+**Where each PR is built.** The first PR of the wave is built in this checkout, on its branch (the spec is already here). Every other PR of the wave gets its own git worktree, outside the repository, on a new branch cut from the freshly fetched base:
+
+```bash
+git fetch origin
+git worktree add "../<repo>-worktrees/<branch-with-slashes-as-dashes>" -b <branch> origin/<base>
+```
+
+Accepting the spec is the consent to create the branches and worktrees its gate summary listed — no others. Launch the agents of a wave **in the same message**, so they run at the same time; a wave with one PR is one agent, in this checkout.
+
+Each agent's prompt is built from only these parts, and nothing else from the chat:
+
+1. The absolute path of the approved spec, `docs/changes/<type>/<PREFIX><NNNN>-<slug>/README.md` **in this checkout**, and the instruction to read it in full first, then the project's conventions file (`CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md`) — which outranks the rules below on every technical question. An agent in a worktree reads the spec from that path and never copies it into its worktree: the spec is committed in PR 1 only.
+2. **Which PR it implements** — its number from §6 — and the absolute path of its working directory (this checkout or its worktree) and branch. Every command runs there and every file it edits is under it; it checks `git branch --show-current` first, and on a wrong branch it stops and reports, never creates one.
+3. **The text of this skill from the line "Implement **the phases of §3 that §6 assigns to your PR**" through the end of Phase 5, verbatim** — and **not** the paragraphs above it (the "You do not implement… launch the agents" instructions are addressed to you, not to the delegate, and would make it refuse or delegate again). It includes the `RESULT` structure and the index update. Add two lines: *you were given only this spec; if it is ambiguous or contradicts the code, stop and report what is unclear instead of guessing*, and *wherever the text says `docs/changes/<type>/`, it means the parent of the approved spec's record folder — the folder that holds this type's records, e.g. `docs/changes/features/`, or the repo's own records root — at the same relative path in your working directory: write your RESULT file in the record folder beside the spec, and the index row in that parent folder's `README.md` (never in the spec), never in a new `docs/changes/` tree*.
+4. The prohibitions: no commit, no push, no PR, no edits to the README, no code changes outside the phases §6 assigns to its PR, nothing outside its working directory. The scope limit does **not** cover the records this skill requires: its RESULT file, the index row when its PR is the one §6 says touches the index and, when applicable, the defect-ledger entry and the conventions file (Phase 5) — those are required, not out of scope.
+5. Before launching, record the baselines for your own Phase 6 check: a hash of the approved README (`git hash-object <README>`) and, for every working directory of the wave, its state (`git status --short --untracked-files=all`).
 
 Do **not** paste your investigation notes, the user's original wording, or "what the user really meant". If the agent comes back saying the spec is ambiguous, that is a defect in the spec: fix the README with the user (back to the gate in Phase 2, then a **new** fresh agent), do not answer the agent from memory.
 
 *The rest of this phase — through Phase 5 — is written to the delegated agent ("you").*
 
-Implement **the phases of §3, in order**, so each one can be committed and verified on its own. Work along the project's own dependency direction — schema/data first, then the layers that depend on it, tests alongside.
+Implement **the phases of §3 that §6 assigns to your PR**, in order, so each one can be committed and verified on its own. Work along the project's own dependency direction — schema/data first, then the layers that depend on it, tests alongside. Never start another PR's phases, even when they look small; other PRs are built by other agents, at the same time or later.
 
 The technical rules are the project's, from the project's conventions file, read first. What this skill adds on top, and holds everywhere:
 
+- **Do not invent.** Every name, signature, file location, value, message, dependency and behaviour comes from §3. Where §3 is silent and the code forces a choice, that is a gap in the spec: stop and report it, with the options you see, instead of picking one. Following an existing pattern the spec points to is not inventing; making up a new one is.
 - **Write the minimum the change needs.** Touch only what §3 says you will touch. Adjacent work worth doing goes to §7 / RESULT, not into this change — this holds even harder for a hotfix, where the smallest diff that fixes the incident is the goal, not a broader cleanup.
 - **Match the surrounding code** — its structure, naming, error handling, logging, comment density and test style.
 - **Schema and data changes go through the project's migration mechanism**, never by hand-editing a committed migration and never by a tool the repo does not use. Keep any parallel model definition in sync in the same change. A migration that removes something purges every reference to it in the same change.
@@ -179,7 +225,7 @@ The technical rules are the project's, from the project's conventions file, read
 - **No secrets, no credentials, no debug leftovers** committed. Nothing logged that should not be.
 - **Remove what your own change made unused** — imports, variables, functions, dead branches.
 
-If reality diverges from the plan — a phase turns out impossible, a defect blocks the path, the work is bigger than scoped — **stop and say so** rather than improvising a different change. Small divergences you resolve yourself get recorded in `RESULT.md` §3.
+If reality diverges from the plan — a phase turns out impossible, a defect blocks the path, the work is bigger than scoped — **stop and say so** rather than improvising a different change. Small divergences you resolve yourself get recorded in your RESULT file's §3.
 
 ---
 
@@ -189,32 +235,33 @@ Run **the project's own gate**, the exact commands the spec's §4 names (confirm
 
 - **State the baseline.** If the repo already had warnings or failing tests before your change, name them; a gate reported without its baseline cannot be read.
 - **Run the whole suite, not a filter that matches nothing.** A filter that matches zero tests exits successfully and proves nothing — check the reported count is plausible.
-- **A step that needs a running environment and could not be run is not a pass.** It goes to `RESULT.md` §4 *Not yet verified*, with what is needed to run it. This is the step that gets skipped; do not skip it.
+- **Run your PR's "How to test" block** from the spec's §4, as far as it can be run here, and record what you saw. It is what the user will try on the branch before merging, so it has to work on this branch alone.
+- **A step that needs a running environment and could not be run is not a pass.** It goes to your RESULT file's §4 *Not yet verified*, with what is needed to run it. This is the step that gets skipped; do not skip it.
 - Never report green without having seen it. If it fails, fix the cause and re-run until it passes, or stop and report the blocker with the output.
 
 ---
 
 ## Phase 5 — RESULT.md
 
-> **HARD STOP BEFORE THE FINAL RESPONSE.** The record is not optional. Delivering the implementation without `RESULT.md` is a failure of this skill, however long Phases 1–4 took, and however urgent the hotfix was.
+> **HARD STOP BEFORE THE FINAL RESPONSE.** The record is not optional. Delivering the implementation without its RESULT file is a failure of this skill, however long Phases 1–4 took, and however urgent the hotfix was.
 
-Write `docs/changes/<type>/<PREFIX><NNNN>-<slug>/RESULT.md` — **added beside the README, which stays exactly as approved.** Structure from the same source as the README (existing record of this type → template → the table below).
+Write the RESULT file in the record folder, `docs/changes/<type>/<PREFIX><NNNN>-<slug>/` — **beside the README, which stays exactly as approved.** When §6 plans a single PR, it is `RESULT.md`. When it plans several, it is `RESULT-PR<n>.md` for your PR number, and it covers only your PR: in a worktree, the folder may hold no README yet (the spec arrives with PR 1), so create the folder and write your file there. Structure from the same source as the README (existing record of this type → template → the table below).
 
 | Section | Must contain |
 | :--- | :--- |
-| Metadata table | Type, branch, state (implemented / partially implemented — see §2), build **with baseline**, tests (and how many are new), coverage if gated, commits |
-| §1 What was closed | Same A/B/C numbering as the README's inventory, so the two can be read side by side |
+| Metadata table | Type, PR number of the total and its branch, state (implemented / partially implemented — see §2), build **with baseline**, tests (and how many are new), coverage if gated, commits |
+| §1 What was closed | Same A/B/C numbering as the README's inventory, so the two can be read side by side (with several PRs, the items §6 gives your PR) |
 | §2 Points needing a decision | Each with its **operational consequence** — what the team will see happen until someone decides. "Later" is not a consequence |
 | §3 Deviations from the approved plan | Where implementation diverged from the README, and why |
 | §4 Not yet verified | What §4 of the README asked for and could not be run, with the reason. Never blank for convenience |
-| §5 How to run the verification | The commands, and what each one proves |
+| §5 How to run the verification | The commands, and what each one proves; and the PR's "How to test" steps with what you saw when you ran them |
 | §6 Inventory of changes | Every path, marked new / changed / deleted, one line each — so a reviewer knows where to look first |
 
 **Do not soften it.** A blocked step, partial work, a pre-existing gap found in passing — all of it goes in, named. A `RESULT.md` that reads exactly like its `README.md` is almost always hiding something.
 
 ### Then update what the project keeps
 
-- **That change type's index**, if there is one (`docs/changes/<type>/README.md`): add the row for this change — id linking to `README.md` and `RESULT.md`, title, state, date, branch, and an *open items* column summarising §2 of the RESULT. Follow the table's existing columns and state vocabulary. Without this row the record is invisible.
+- **That change type's index**, if there is one (`docs/changes/<type>/README.md`): add the row for this change — id linking to `README.md` and the RESULT file(s), title, state, date, branch, and an *open items* column summarising §2 of the RESULT. Follow the table's existing columns and state vocabulary. Without this row the record is invisible. With several PRs, only two PRs touch the index: PR 1 adds the row (state in progress, with the number of PRs), and the closing PR named in §6 sets its final state and links every RESULT file. Any other PR leaves the index alone, so PRs running in parallel never edit it.
 - **The project's defect ledger**, if it keeps one (`docs/changes/fixes/` or equivalent) — only when the work also closed a **distinct pre-existing defect** along the way. One new file per defect, in that ledger's own format, cross-referencing this change's folder.
 - **The conventions file** — only if the change modified a project-wide convention, and say so in the report.
 
@@ -222,17 +269,32 @@ Write `docs/changes/<type>/<PREFIX><NNNN>-<slug>/RESULT.md` — **added beside t
 
 ## Phase 6 — Verify the delegate, then report (the main agent again)
 
-The agent's report is its claim, not proof. Before reporting, check on disk: `RESULT.md` exists beside the README; `git status --short --untracked-files=all` (so new directories are listed file by file), compared with the baseline taken before delegation so pre-existing changes are not blamed on the delegate, matches the "Inventory of changes" in it and shows nothing outside §3's scope apart from the required records; the README's `git hash-object` equals the hash recorded before delegation (not `git diff`, which cannot see an untracked file or the approved version); the index row exists; and re-run the project's gate yourself (or at least build and tests) when it is cheap. Anything that does not match goes into the report as a discrepancy — never smooth it over.
+Wait until every agent of the wave has finished. Each agent's report is its claim, not proof. Before reporting, check on disk, **in each working directory of the wave** (this checkout and every worktree): its RESULT file exists in the record folder; `git status --short --untracked-files=all` (so new directories are listed file by file), compared with the baseline taken before delegation so pre-existing changes are not blamed on the delegate, matches the "Inventory of changes" in it and shows nothing outside the phases §6 gives that PR apart from the required records; no two working directories of the wave changed the same file; the README's `git hash-object` equals the hash recorded before delegation (not `git diff`, which cannot see an untracked file or the approved version); the index row exists when this PR is one that touches it; and re-run the project's gate yourself (or at least build and tests) when it is cheap. Anything that does not match goes into the report as a discrepancy — never smooth it over.
 
 Short and factual:
 
-- **Type and record folder** — feature/bugfix/hotfix, the path, and confirmation that both `README.md` and `RESULT.md` are in it.
-- **What was built** — one line per §1 inventory item, closed or not.
-- **Files changed** — the full list.
+- **Type and record folder** — feature/bugfix/hotfix, the path, and confirmation that the README and the RESULT file(s) are where they should be.
+- **PRs of this wave** — one block per PR: number of the total, the functionality, branch, working directory (this checkout or the worktree path), and its **"How to test"** steps so the user can try it on the branch before merging.
+- **What was built** — one line per §1 inventory item, closed or not, and which PR closed it.
+- **Files changed** — the full list, per PR.
 - **Gate** — the commands you ran and their real results, with the baseline.
 - **Open items** — everything in RESULT §2 and §4, each with its consequence.
 - **Index / ledger** — what you updated.
-- **Next step** — the work is uncommitted: `commit-push` to commit (and push), then `create-pr` to open the PR. Do not run them from here.
+- **What is still planned** — the PRs of later waves, each with what it waits for (which PR has to be merged first).
+- **Next step** — the work is uncommitted: in each working directory, `commit-push` to commit and push, then `create-pr` to open that PR. Do not run them from here. Once a worktree's branch is committed and pushed, remove the worktree (`git worktree remove <path>`, then `git worktree prune`); the branch stays and the PR is unaffected. Never remove a worktree that `git status` shows uncommitted or unpushed work in, and never with `--force`. If the PR needs review fixes later, add a worktree for the same branch again. When the PRs a later wave depends on are merged, run this skill again for that record ("continua o F0007").
+
+---
+
+## Continuing a multi-PR change
+
+When the user asks to continue an approved spec (Phase 0 sends you here), you do not re-plan: the README is the approved spec, and its §6 says what is left.
+
+1. **Find the record and its state.** Read the README, its §6, the RESULT files already written and the index row. A PR is delivered when its PR is merged into its planned base. The PR's own metadata is the source of truth: `gh pr list --state merged --head <branch> --base <base>`. Branch ancestry (`git branch -r --merged origin/<base>` after `git fetch origin`) is only positive evidence: a squash or rebase merge leaves the branch out of that list, so its absence never proves that a PR is unmerged.
+2. **Clean up first.** List `git worktree list`. Remove the worktrees of this change whose branches are pushed and have no uncommitted work, under the same rules as Phase 6. A worktree with uncommitted work is reported, not removed.
+3. **Find the next wave** — every planned PR whose dependencies are all merged and which is not delivered or open. If none is ready because a PR it depends on is still open, say which one and stop: never start a PR on top of unmerged work. If every PR is delivered, say so; the change is complete once the closing PR is merged.
+4. **Ask before creating anything.** Show the user the PRs of this wave and the branches and worktrees it will create, and wait for a yes: the consent given at the gate covered the first wave's branches, not this one's. If the user declines, create nothing.
+5. **Branches from the fresh base.** Only after that yes, every PR of the wave gets its branch cut from `origin/<base>` after `git fetch origin`, so it contains everything merged so far — the first one in this checkout (switching to it only if this checkout has no uncommitted work; otherwise in a worktree too), the others in worktrees, as in Phase 3. If PR 1 is merged, the spec is already in every new branch: give the agents the path inside their own working directory. If PR 1 is still open, the spec is not in the new branches: give the agents the absolute path of the approved spec in the checkout that holds PR 1's branch, as in Phase 3, and never copy it into their worktree.
+6. **Then Phase 3 to Phase 6, as always**, for this wave only.
 
 ---
 
