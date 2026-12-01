@@ -61,6 +61,17 @@ Estas marcas denunciam o texto. Sinalizar todas.
 - Gestor de referências: se o utilizador usa o Mendeley, as referências entram pelo Mendeley Cite. Sugerir a inserção por aí em vez de escrever referências à mão.
 - Nunca citar nem ligar a ficheiros locais do utilizador (caminhos de disco, pastas pessoais).
 
+### 7.1. Trabalhos científicos: só o que as referências dizem
+
+Num trabalho científico (artigo, estado da arte, tese, revisão de literatura, ou qualquer relatório cuja lista de referências seja de artigos científicos), o conteúdo vem só das referências.
+
+- Cada afirmação sobre o tema (um facto, um resultado, um número, uma comparação, uma tendência) tem de estar numa referência da lista, lida no resumo ou no texto integral, e leva a citação dessa referência.
+- Nunca se escreve a partir do conhecimento geral do modelo, mesmo que pareça óbvio ou certo. Se não está numa referência, não entra.
+- Nunca se atribui a uma referência o que ela não diz, nem se arredondam, generalizam ou atualizam os números dela.
+- O que faz falta e nenhuma referência cobre fica como `[Dúvida]` no sítio certo, a sugerir a pesquisa bibliográfica (skill `literature-search`) para encontrar a fonte.
+- O que é do próprio trabalho (decisões, implementação, resultados obtidos) não precisa de referência, mas vem do relatório, da base de conhecimento ou do que o utilizador indicou, como sempre.
+- Na revisão, uma afirmação sobre o tema sem citação, ou com uma citação que não a sustenta, é um `[Erro]`.
+
 ## 8. Estrutura típica (relatório de licenciatura ou estágio)
 
 Por omissão e ajustável pelo template ou pelo orientador.

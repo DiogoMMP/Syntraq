@@ -41,7 +41,7 @@
     {
       "name": "reports",
       "source": "./plugins/reports",
-      "description": "Academic reports in Word or LaTeX: report-improve and report-review only suggest (also as -word skills inside Word); report-new writes the cover and chapter skeleton directly, but only in a new copy of the template.",
+      "description": "Academic reports in Word or LaTeX: report-improve and report-review only suggest (also as -word skills inside Word); report-new writes the cover and chapter skeleton directly, but only in a new copy of the template; literature-search finds recent, published, checked sources.",
       "category": "productivity"
     }
   ]
