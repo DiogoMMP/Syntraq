@@ -14,7 +14,7 @@
   root.lang = PT ? "pt-PT" : "en";
   var T = PT ? {
     overview: "Visão geral", courses: "Unidades curriculares", areas: "Áreas", archive: "Arquivo", sources: "Fontes", wiki: "Wiki", outputs: "Outputs", activity: "Atividade",
-    search: "Pesquisar artigos, outputs, UCs…", generated: "Atualizado", stale: "desatualizado", light: "Claro", dark: "Escuro",
+    search: "Pesquisar artigos, outputs, UCs…", generated: "Atualizado", stale: "desatualizado — pede ao Claude «atualiza o dashboard»", staleTip: "Os dados são do último build. Ligar a pasta só atualiza a contagem do raw/; para o resto, corre python .dashboard/dashboard.py build . ou pede ao Claude «atualiza o dashboard».", light: "Claro", dark: "Escuro",
     nextExam: "Próximo exame", noExam: "Sem data", days: "dias", day: "dia", today: "hoje", tomorrow: "amanhã", ago: "há", in_: "daqui a", taken: "realizado",
     compiledPct: "Fontes compiladas", toCompile: "Por compilar", articles: "Artigos", notes: "Notas por compilar", of: "de", outOfScope: "fora do âmbito",
     newF: "novas", changed: "alteradas", lastCompile: "última compilação",
@@ -44,7 +44,7 @@
     footer: "Os números atualizam-se sozinhos quando um skill corre. «atualiza o dashboard» só é preciso quando há pastas ou plugins novos."
   } : {
     overview: "Overview", courses: "Courses", areas: "Areas", archive: "Archive", sources: "Sources", wiki: "Wiki", outputs: "Outputs", activity: "Activity",
-    search: "Search articles, outputs, courses…", generated: "Updated", stale: "out of date", light: "Light", dark: "Dark",
+    search: "Search articles, outputs, courses…", generated: "Updated", stale: "out of date — ask Claude to \"update the dashboard\"", staleTip: "The data comes from the last build. Connecting the folder only refreshes the raw/ count; for the rest, run python .dashboard/dashboard.py build . or ask Claude to \"update the dashboard\".", light: "Light", dark: "Dark",
     nextExam: "Next exam", noExam: "No date", days: "days", day: "day", today: "today", tomorrow: "tomorrow", ago: "ago", in_: "in", taken: "taken",
     compiledPct: "Sources compiled", toCompile: "To compile", articles: "Articles", notes: "Notes to compile", of: "of", outOfScope: "out of scope",
     newF: "new", changed: "changed", lastCompile: "last compile",
@@ -489,7 +489,7 @@
       (arch.length ? '<div class="arch-compact">' + arch.map(ucLink).join("") + "</div>" : "") +
       '<div class="grp">KB</div>' + a("#/sources", "⬇ " + esc(T.sources), num((tot.pending || 0) + (tot.changed || 0)) || "") + a("#/wiki", "❖ " + esc(T.wiki), num(tot.articles)) + a("#/outputs", "▤ " + esc(T.outputs), num(tot.outputs)) + a("#/activity", "∿ " + esc(T.activity)) + "</nav>" +
       '<div class="foot">' + liveControl(false) + '<div class="row"><button class="btn sm" id="theme"></button><span class="sp"></span><span title="' + esc(gen) + '">' + esc(T.generated) + " " + esc(rel(gen.slice(0, 10))) + " " + esc(gen.slice(11, 16)) + "</span></div>" +
-      (age >= 7 ? '<span class="stale">' + esc(T.stale) + "</span>" : "") + '<span>' + esc(T.footer) + "</span></div></aside>";
+      (age >= 7 ? '<span class="stale" title="' + esc(T.staleTip) + '">' + esc(T.stale) + "</span>" : "") + '<span>' + esc(T.footer) + "</span></div></aside>";
   }
   function render() {
     TODAY = iso(new Date());
@@ -546,6 +546,8 @@
   function idb() { return new Promise(function (ok, ko) { var r = indexedDB.open("kb-dashboard", 1); r.onupgradeneeded = function () { r.result.createObjectStore("h"); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ko(r.error); }; }); }
   async function idbGet(k) { var db = await idb(); return new Promise(function (ok) { var r = db.transaction("h").objectStore("h").get(k); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; }); }
   async function idbPut(k, v) { var db = await idb(); return new Promise(function (ok) { var t = db.transaction("h", "readwrite"); t.objectStore("h").put(v, k); t.oncomplete = ok; t.onerror = ok; }); }
+  // on file:// the browser may block IndexedDB (SecurityError): the folder still works for this visit, it just isn't remembered
+  async function remember(k, v) { try { await idbPut(k, v); } catch (e) { console.warn("[dashboard] folder not remembered", e); } }
   var HK = (D.kb.folder || "kb") + ":";
   function liveControl(big) {
     if (!CAN) return "";
@@ -582,18 +584,23 @@
   async function liveAction(kind) {
     try {
       if (kind === "root") {
-        var h = await window.showDirectoryPicker({ id: "kb-root", mode: "readwrite" });
-        if (key(h.name) !== key(D.kb.folder)) { toast(T.wrongFolder + D.kb.folder); return; }
-        live.root = h; await idbPut(HK + "root", h);
+        // "read" only: "readwrite" adds a second browser prompt, and cancelling it aborted the connection; saveThemeToFile() asks for write access when it needs it
+        var h = await window.showDirectoryPicker({ id: "kb-root", mode: "read" });
+        if (key(h.name) !== key(D.kb.folder)) { toast(T.wrongFolder + D.kb.folder + " (" + h.name + ")", 8000); return; }
+        live.root = h; await remember(HK + "root", h);
       } else if (kind === "raw") {
         var r = await window.showDirectoryPicker({ id: "kb-raw", mode: "read" });
-        live.raw = r; await idbPut(HK + "raw", r);
+        live.raw = r; await remember(HK + "raw", r);
       } else {
         var hh = live.raw || live.root;
         if ((await hh.requestPermission({ mode: "read" })) !== "granted") return;
       }
       await count();
-    } catch (e) { if (e && e.name !== "AbortError") toast(e.message || String(e)); }
+    } catch (e) {
+      // always visible: a silent AbortError used to leave the button in place with no clue why
+      console.error("[dashboard] live connection", e);
+      toast((e && e.name ? e.name + ": " : "") + ((e && e.message) || String(e)), 8000);
+    }
   }
   async function count() {
     var r = await rawHandle();
@@ -656,7 +663,7 @@
   }
 
   // ------------------------------------------------------------ events
-  function toast(msg) { var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("on"); }, 2200); }
+  function toast(msg, ms) { var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("on"); }, ms || 2200); }
   function copy(text) {
     function fallback() { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(fallback); else fallback();
