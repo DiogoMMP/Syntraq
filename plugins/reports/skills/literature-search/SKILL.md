@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Bash(curl *),
 
 # Literature search
 
-Finds scientific sources for a piece of work and hands back a checked list the user can trust: every paper exists, is the published version, says what the list claims it says, and most are recent. It feeds `report-improve`, which writes only from these sources.
+Finds scientific sources for a piece of work and hands back a checked list the user can trust: every paper exists, is the published version (or a recent preprint the user accepted, marked as a preprint), says what the list claims it says, and most are recent. It feeds `report-improve`, which writes only from these sources.
 
 ## Ground rules
 
@@ -47,8 +47,8 @@ When a source asks for a login (b-on, IEEE Xplore full text, ResearchGate, Elici
 5. **Check each kept paper.**
    - The DOI resolves (`https://doi.org/<doi>`) and Crossref's title, authors, year and venue match what was found. A DOI that does not resolve or points to another paper drops the entry.
    - Without a DOI (many books, chapters, standards and some conference papers), check another identifier at an authoritative record: a book or chapter by its ISBN in WorldCat or on the publisher's page (title, authors or editors, year, publisher and edition must match); a standard by its number on the standards body's page (number, title and edition or year); a conference paper by its DBLP record or the publisher's page (title, authors, year and venue). An entry with no identifier that can be checked this way drops out.
-   - Not retracted: in the paper's own Crossref record, the `updated-by` relation must have no update of type `retraction`, `withdrawal` or `removal` (the notices that update it can also be listed with `https://api.crossref.org/works?filter=updates:<doi>`); `update-to` belongs to the notice, not to the retracted paper. When in doubt, the Retraction Watch database and the publisher's page.
-   - The published version is the one listed, not a preprint or an uploaded copy from ResearchGate.
+   - Not retracted: in the paper's own Crossref record, the `updated-by` relation must have no update of type `retraction`, `withdrawal` or `removal` (the notices that update it can also be listed with `https://api.crossref.org/works?filter=updates:<doi>`); `update-to` belongs to the notice, not to the retracted paper. When in doubt, the Retraction Watch database and the publisher's page. Without a DOI, search the Retraction Watch database by title and check the publisher's page; for a standard, check on the standards body's page that it is not withdrawn or superseded. When none of these can tell, keep the entry with "retraction: not verifiable" in the reading list and say so in the report, for the user to decide.
+   - The published version is the one listed, not a preprint or an uploaded copy from ResearchGate. The only exception is a recent preprint the user accepted, listed as a preprint.
    - Read the abstract, and the full text when it is open (Unpaywall, RCAAP, CORE, the publisher, b-on, ResearchGate) or the user has access. Write two or three lines on what it actually says that matters for the work, and what claim of the report it can support.
 
 6. **Save.** Ask where, once (next to the report, or in the knowledge base outside `raw/`, for example an `outputs/` or notes folder the KB already uses). Write:
