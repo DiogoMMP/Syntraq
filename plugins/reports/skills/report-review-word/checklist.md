@@ -11,7 +11,7 @@ Lista única usada pelas revisões no Claude Code e no Word. A ordem importa: da
 7. **Objetividade**: frases e parágrafos curtos, sem introduções formais.
 8. **Marcas de texto gerado por IA**: travessões, expressões feitas, adjetivação em excesso, listas de marcadores onde devia haver prosa.
 9. **Figuras e tabelas**: posição da legenda, numeração, referências cruzadas e listas.
-10. **Citações e referências**: cada citação com entrada e cada entrada citada, estilo, autor e ano, e os DOIs confirmados quando há acesso à web. Nada inventado: o que não se confirma vira pergunta.
+10. **Citações e referências**: cada citação com entrada e cada entrada citada, estilo, autor e ano, e os DOIs confirmados quando há acesso à web. Nada inventado: o que não se confirma vira pergunta. Num trabalho científico, cada afirmação sobre o tema tem uma referência que a sustenta (secção 7.1 das regras).
 11. **Capa, logos e identificação** face à instituição e ao curso de quem entrega. Se não coincidirem, comentar. Nunca apagar.
 12. **Índice, formatação e limites**: índice e listas atualizados, estilos, cabeçalhos, rodapés, numeração, e o limite de páginas ou palavras, se houver.
 

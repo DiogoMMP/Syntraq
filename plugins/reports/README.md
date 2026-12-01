@@ -20,10 +20,13 @@ Relatórios académicos (estágio, tese, trabalhos de cadeira), em Word ou LaTeX
 | [`report-improve-word`](skills/report-improve-word/SKILL.md) | Dentro do Word | O mesmo sobre o documento aberto (também preenche um template aberto no Word) |
 | [`report-review`](skills/report-review/SKILL.md) | Fora do Word | Revê um `.docx` ou projeto LaTeX no disco, com a tua KB e perfil |
 | [`report-review-word`](skills/report-review-word/SKILL.md) | Dentro do Word | Revê o documento aberto, por exemplo um ficheiro partilhado no Teams |
+| [`literature-search`](skills/literature-search/SKILL.md) | Fora do Word | Pesquisa bibliográfica nas [fontes do plugin](references/fontes-pesquisa.md), com artigos recentes e publicados e DOIs confirmados |
 
 **Qual uso?** Dentro do Word, as `-word`. Fora do Word (Claude Code ou Desktop), as outras: são as que veem a tua KB, o perfil, o template no disco e o LaTeX. Se usares a errada, ela diz-te qual é a certa.
 
-**Fluxo típico:** `report-new` para começar, `report-improve` (ou `-word`) para escrever, `report-review` (ou `-word`) antes de entregar.
+**Fluxo típico:** `report-new` para começar, `literature-search` para as fontes, `report-improve` (ou `-word`) para escrever, `report-review` (ou `-word`) antes de entregar.
+
+**Trabalhos científicos:** num artigo, estado da arte, tese ou relatório com referências científicas, tudo o que se diz sobre o tema vem só das referências, com citação. Nada do conhecimento geral do modelo; o que nenhuma referência cobre fica como `[Dúvida]` ([regra 7.1](references/regras-academicas.md)).
 
 Todas usam a mesma [lista de verificações](references/checklist.md) e as mesmas [regras](references/regras-academicas.md). Só a `report-new` escreve diretamente, e só num documento novo (capa e esqueleto); as outras só sugerem.
 
@@ -39,6 +42,15 @@ Todas usam a mesma [lista de verificações](references/checklist.md) e as mesma
 - Introdução (problema, objetivos SMART, questões, cronograma, metodologia, uso ético de IA), estado da arte, mapeamento de requisitos, justificação técnica, conclusão, resumo, legendas.
 - Tudo como sugestão numa cópia, com comentário a dizer em que se baseia. O que falta (números, datas, decisões) fica como `[Dúvida]`.
 - Cada facto de uma fonte leva citação; nunca inventa fontes. Fontes novas para o estado da arte só como sugestão, com o DOI confirmado.
+
+## `literature-search`
+
+- Procura em todas as fontes de [`fontes-pesquisa.md`](references/fontes-pesquisa.md): primeiro as APIs abertas (OpenAlex, Semantic Scholar, Crossref, DBLP), depois Google Scholar, RCAAP, b-on, ResearchGate, WorldCat, IEEE Xplore, Elicit, Consensus e as da tua área.
+- Prefere artigos dos últimos 5 anos, filtrando e ordenando por data ou indo além da primeira página. Artigos mais antigos só os canónicos, com a razão escrita.
+- Evita preprints (arXiv e afins): procura a versão publicada; se é antigo e não há, fica de fora.
+- Se um site pede login, abre-o no teu Chrome pela extensão e pede-te para entrar. Nunca salta o site, nunca escreve palavras-passe nem resolve CAPTCHAs.
+- Pré-requisito para as fontes com login: a extensão Claude in Chrome ligada ao Claude. Sem ela (por exemplo em WSL, onde a integração não é suportada), a skill para na primeira fonte com login e pede-te para a ligar; as fontes abertas por API funcionam na mesma.
+- Confirma cada DOI e se o artigo foi retratado, e anota o que cada artigo diz de facto. Guarda a lista de leitura com `.bib` e `.ris` (para o Mendeley ou Zotero).
 
 ## `report-review`
 

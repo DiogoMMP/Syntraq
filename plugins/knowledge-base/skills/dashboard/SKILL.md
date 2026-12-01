@@ -96,7 +96,10 @@ Everything else updates itself. If the user asks to "update the dashboard" and n
     - the main numbers: sources compiled out of those in scope, pending, articles, next exam;
     - what you decided on your own: exclusions, areas, dates and pass marks with their sources;
     - the missing cards;
-    - how to open it: double-click `dashboard.html`. In Chrome or Edge, "Ligar à pasta da KB" (and, when `raw/` is a link to another folder, "Ligar a pasta do raw/", pointing at the folder the page names) turns on the live count of `raw/` and saves the theme to the file;
+    - how to open it: double-click `dashboard.html`. In Chrome or Edge, "Ligar à pasta da KB" (and, when `raw/` is a link to another folder, "Ligar a pasta do raw/", pointing at the folder the page names) turns on the live count of `raw/` and saves the theme to the file. Say what to expect:
+      - `raw/` is often a Windows link (junction) to another folder, which the browser does not follow, so there is a second step, "Ligar a pasta do raw/", choosing the real folder the page names;
+      - opened from `file://`, Chrome and Edge do not keep folder permissions between visits: on reopening, "Atualizar contagem" asks for one click to allow it again. That is normal. If the browser could not save the folder at all (storage blocked on `file://`), it works only for that visit: on reopening, "Ligar à pasta da KB" shows again and the folder has to be chosen again, because "Atualizar contagem" can only renew a folder that was saved;
+      - connecting the folder only refreshes the `raw/` count. The "desatualizado" mark in the footer (data from a build 7 or more days old) goes away only with a rebuild (`python .dashboard/dashboard.py build .`, or "atualiza o dashboard");
     - that from now on the other skills keep it current, and this skill is only needed for new folders, new courses or after a plugin update.
 
 ## `settings.json`

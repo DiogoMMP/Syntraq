@@ -112,6 +112,7 @@ claude --plugin-dir ./plugins/dev-tools
 | `report-review` | Revê um relatório em Word ou LaTeX no disco só com sugestões e comentários, sem escrever no texto |
 | `report-improve-word` | Escreve secções dentro do Word, sobre o documento aberto |
 | `report-review-word` | A mesma revisão dentro do Word, sobre o documento aberto |
+| `literature-search` | Pesquisa bibliográfica: artigos recentes e publicados (sem preprints), DOIs confirmados, lista de leitura com `.bib` e `.ris` |
 
 ---
 

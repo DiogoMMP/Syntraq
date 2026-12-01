@@ -15,7 +15,7 @@ Estas regras valem para o texto do documento. O tom da conversa com o utilizador
 
 - Texto impessoal. Nunca primeira pessoa: "eu fiz", "vou apresentar", "apresentamos", "posso concluir". Escreve-se "O projeto é implementado", "É possível concluir", "Segue-se a apresentação".
 - Presente. Nem passado nem futuro: "foi implementado", "concluiu-se", "vai ser apresentado no capítulo 3" passam a "é implementado", "conclui-se", "é apresentado no capítulo 3".
-- A reescrita mantém o sentido temporal. Um plano não pode passar a parecer feito: o que é mesmo futuro (trabalho futuro, cronograma, testes ainda por fazer) escreve-se no presente sem mudar o estado, por exemplo "vai ser testado" passa a "está previsto testar" ou "o cronograma prevê", nunca a "é testado". Na dúvida sobre se algo já aconteceu, `[Claude · Dúvida]` em vez de reescrever.
+- A reescrita mantém o sentido temporal. Um plano não pode passar a parecer feito: o que é mesmo futuro (trabalho futuro, cronograma, testes ainda por fazer) escreve-se no presente sem mudar o estado, por exemplo "vai ser testado" passa a "está previsto testar" ou "o cronograma prevê", nunca a "é testado". Na dúvida sobre se algo já aconteceu, `[Dúvida]` em vez de reescrever.
 - Exceção razoável: o que um autor publicou num ano concreto. Tratar como sugestão de baixa gravidade, não como erro.
 
 ## 3. Objetividade e ritmo
@@ -60,6 +60,17 @@ Estas marcas denunciam o texto. Sinalizar todas.
 - Quando uma referência tem DOI e há acesso à web, confirmar que o DOI existe e que o título e os autores batem certo. Um DOI que não resolve ou aponta para outro trabalho é um erro. Sem acesso à web, dizer no resumo que os DOIs ficaram por confirmar.
 - Gestor de referências: se o utilizador usa o Mendeley, as referências entram pelo Mendeley Cite. Sugerir a inserção por aí em vez de escrever referências à mão.
 - Nunca citar nem ligar a ficheiros locais do utilizador (caminhos de disco, pastas pessoais).
+
+### 7.1. Trabalhos científicos: só o que as referências dizem
+
+Num trabalho científico (artigo, estado da arte, tese, revisão de literatura, ou qualquer relatório cuja lista de referências seja de artigos científicos), o conteúdo vem só das referências.
+
+- Cada afirmação sobre o tema (um facto, um resultado, um número, uma comparação, uma tendência) tem de estar numa referência da lista, lida no resumo ou no texto integral, e leva a citação dessa referência.
+- Nunca se escreve a partir do conhecimento geral do modelo, mesmo que pareça óbvio ou certo. Se não está numa referência, não entra.
+- Nunca se atribui a uma referência o que ela não diz, nem se arredondam, generalizam ou atualizam os números dela.
+- O que faz falta e nenhuma referência cobre fica como `[Dúvida]` no sítio certo, a sugerir a pesquisa bibliográfica (skill `literature-search`) para encontrar a fonte.
+- O que é do próprio trabalho (decisões, implementação, resultados obtidos) não precisa de referência, mas vem do relatório, da base de conhecimento ou do que o utilizador indicou, como sempre.
+- Na revisão, uma afirmação sobre o tema sem citação, ou com uma citação que não a sustenta, é um `[Erro]`.
 
 ## 8. Estrutura típica (relatório de licenciatura ou estágio)
 
