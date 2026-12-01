@@ -14,7 +14,7 @@ São as primeiras a usar: devolvem metadados estruturados, filtram por ano e por
 | :--- | :--- | :--- | :--- | :--- |
 | OpenAlex | https://openalex.org (API: https://api.openalex.org/works) | Não | Sempre | Índice aberto com centenas de milhões de trabalhos. Filtros `publication_year:>AAAA`, `type:article`, `is_retracted:false`, ordenação por `cited_by_count` ou `publication_date` |
 | Semantic Scholar | https://www.semanticscholar.org (API: https://api.semanticscholar.org/graph/v1/paper/search) | Não | Sempre | Pesquisa com filtro de ano (`year=2021-`) e de tipo (`publicationTypes=JournalArticle,Conference`); os `externalIds` ligam um preprint do arXiv à versão publicada (DOI, DBLP) |
-| Crossref | https://search.crossref.org (API: https://api.crossref.org/works) | Não | Sempre | Confirmar que o DOI existe e que título, autores, ano e revista batem certo; ver retratações (campo `update-to`, dados da Retraction Watch) |
+| Crossref | https://search.crossref.org (API: https://api.crossref.org/works) | Não | Sempre | Confirmar que o DOI existe e que título, autores, ano e revista batem certo; ver retratações (no registo do próprio artigo, a relação `updated-by` com tipo `retraction`, `withdrawal` ou `removal`; o campo `update-to` está na nota de retratação, não no artigo retratado) |
 | DBLP | https://dblp.org (API: https://dblp.org/search/publ/api) | Não | Informática | Bibliografia de informática por conferência e revista; mostra se um preprint foi publicado e onde |
 | Unpaywall | https://unpaywall.org (API: https://api.unpaywall.org/v2/DOI) | Não | Sempre | Encontrar uma versão de acesso aberto legal de um artigo com DOI |
 | CORE | https://core.ac.uk | Não | Sempre | Texto integral de repositórios de acesso aberto |

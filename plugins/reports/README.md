@@ -49,6 +49,7 @@ Todas usam a mesma [lista de verificações](references/checklist.md) e as mesma
 - Prefere artigos dos últimos 5 anos, filtrando e ordenando por data ou indo além da primeira página. Artigos mais antigos só os canónicos, com a razão escrita.
 - Evita preprints (arXiv e afins): procura a versão publicada; se é antigo e não há, fica de fora.
 - Se um site pede login, abre-o no teu Chrome pela extensão e pede-te para entrar. Nunca salta o site, nunca escreve palavras-passe nem resolve CAPTCHAs.
+- Pré-requisito para as fontes com login: a extensão Claude in Chrome ligada ao Claude. Sem ela (por exemplo em WSL, onde a integração não é suportada), a skill para na primeira fonte com login e pede-te para a ligar; as fontes abertas por API funcionam na mesma.
 - Confirma cada DOI e se o artigo foi retratado, e anota o que cada artigo diz de facto. Guarda a lista de leitura com `.bib` e `.ris` (para o Mendeley ou Zotero).
 
 ## `report-review`
