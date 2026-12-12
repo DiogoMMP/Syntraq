@@ -11,7 +11,7 @@
     {
       "name": "git-workflow",
       "source": "./plugins/git-workflow",
-      "description": "Conventional Commits with GitFlow (commit-push), pull requests from the repo template (create-pr), a parallel code-analyst and address-bot-review.",
+      "description": "Conventional Commits with GitFlow (commit-push), pull requests from the repo template (create-pr), a parallel code-analyst with a refuter, address-bot-review, and review-pr to review and comment on a pull request.",
       "category": "development"
     },
     {

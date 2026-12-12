@@ -227,6 +227,7 @@ Rules:
 - Never `--no-verify`. If a hook fails, report it and fix the cause — don't bypass it.
 - Never `--amend`, `rebase`, `reset --hard`, or `checkout --` over the user's changes unless they explicitly asked. If a pre-commit hook reformatted files, `git add` them and commit again.
 - If a commit fails, stop and report — don't silently retry with a different approach.
+- **Evidence before claims.** A message or a report never says the build or the tests pass ("all tests green", "verified") unless you ran them in this session after the last change and saw the result; then say what ran ("`npm test`: 142 passed"). Otherwise describe what changed, not that it works. A hook that passed proves only what that hook checks.
 - Verify with `git log --format='%B' -1` that the trailer came out right and no forbidden line slipped in.
 
 ---

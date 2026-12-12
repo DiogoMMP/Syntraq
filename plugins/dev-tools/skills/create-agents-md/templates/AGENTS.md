@@ -41,6 +41,7 @@ src/<layer>/   # what lives here
 - <Wiring that has to happen in more than one place when adding X: list every place.>
 - <Error handling, naming, imports, module system quirks.>
 - <Configuration: where env vars are read — names only, never values.>
+- <Optional — Agent models (Claude Code): implementer=sonnet, reviewer=sonnet, security=opus, refuter=opus — read by the `implement-change` and `code-analyst` skills.>
 
 ## Tests
 
@@ -64,6 +65,15 @@ src/<layer>/   # what lives here
 - Every question to the user is asked interactively, with the client's question tool (`AskUserQuestion` in Claude Code, or its equivalent): choices to pick from, the recommended one first, each with its trade-off. Never as questions written in running text in a reply — not for a decision, a confirmation, a missing detail or a follow-up. All of them, every time.
 - One decision per question; several independent ones may go in the same call. Each question stands on its own: say what it is about and what you found, since the user may see only the question.
 - Only when the client has no question tool, ask as a short numbered list of options, the recommended one first, and stop until the user answers.
+
+## How to work with me
+
+<!-- Optional: kept only when the user says yes in the interview. -->
+
+- Don't agree by default. If my idea has a flaw or there's a better option, say so first, with the evidence. If it's good, say that too, briefly.
+- When there is a real choice, give 2–3 options with their trade-offs and recommend one. Trivial decisions don't need options.
+- Technical correctness over speed: verify instead of assuming, and say plainly when you're not sure.
+- Include an unconventional option when it's genuinely viable, marked as such.
 
 ## Gotchas
 
