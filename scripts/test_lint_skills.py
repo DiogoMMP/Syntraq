@@ -264,6 +264,73 @@ class WordSyncTests(unittest.TestCase):
         self.assertEqual(lint_skills.check_word_sync(root), [])
 
 
+GIT_ID = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+
+
+def commit_all(root, message):
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    subprocess.run(["git", *GIT_ID, "commit", "-q", "-m", message], cwd=root, check=True)
+
+
+class VersionTests(unittest.TestCase):
+    def base_repo(self):
+        files = plugin_files()
+        files["plugins/p/README.md"] = "Text.\n"
+        files["plugins/p/skills/a/SKILL.md"] = "Text.\n"
+        root = make_repo(files)
+        commit_all(root, "base")
+        subprocess.run(["git", "tag", "base"], cwd=root, check=True)
+        return root
+
+    def write(self, root, name, text):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+
+    def test_versions_bumped_passes(self):
+        root = self.base_repo()
+        self.write(root, "plugins/p/skills/a/SKILL.md", "Changed.\n")
+        self.write(root, "plugins/p/.claude-plugin/plugin.json", json.dumps({"name": "p", "version": "1.0.1"}))
+        commit_all(root, "head")
+        self.assertEqual(lint_skills.check_versions(root, "base"), [])
+
+    def test_versions_not_bumped_fails(self):
+        root = self.base_repo()
+        self.write(root, "plugins/p/skills/a/SKILL.md", "Changed.\n")
+        commit_all(root, "head")
+        problems = lint_skills.check_versions(root, "base")
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0].check, "versions")
+        self.assertIn("still 1.0.0", problems[0].message)
+
+    def test_versions_readme_only_passes(self):
+        root = self.base_repo()
+        self.write(root, "plugins/p/README.md", "Changed.\n")
+        commit_all(root, "head")
+        self.assertEqual(lint_skills.check_versions(root, "base"), [])
+
+    def test_versions_new_plugin_passes(self):
+        root = self.base_repo()
+        self.write(root, "plugins/q/.claude-plugin/plugin.json", json.dumps({"name": "q", "version": "1.0.0"}))
+        commit_all(root, "head")
+        self.assertEqual(lint_skills.check_versions(root, "base"), [])
+
+    def test_versions_unknown_base_fails(self):
+        problems = lint_skills.check_versions(self.base_repo(), "nope")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("cannot find the merge base", problems[0].message)
+
+    def test_main_base_runs_versions(self):
+        root = self.base_repo()
+        self.write(root, "plugins/p/skills/a/SKILL.md", "Changed.\n")
+        commit_all(root, "head")
+        buffer = io.StringIO()
+        with mock.patch.object(lint_skills, "ROOT", root), contextlib.redirect_stdout(buffer):
+            code = lint_skills.main(["--base", "base"])
+        self.assertEqual(code, 1)
+        self.assertIn("[versions]", buffer.getvalue())
+
+
 class MainTests(unittest.TestCase):
     def run_main(self, root):
         with mock.patch.object(lint_skills, "ROOT", root), contextlib.redirect_stdout(io.StringIO()):

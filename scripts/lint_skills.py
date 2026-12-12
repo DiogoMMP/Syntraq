@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Lint the Syntraq skills and manifests. Standard library only.
 
-Usage: python scripts/lint_skills.py
+Usage: python scripts/lint_skills.py [--base REF]
+
+With --base REF, also check that every plugin changed since the merge base with REF
+(other than its README.md) has a higher version in its plugin.json.
 """
 import argparse
 import functools
@@ -250,6 +253,50 @@ def check_word_sync(root: Path) -> List[Problem]:
     return []
 
 
+def version_tuple(v) -> Optional[Tuple[int, ...]]:
+    if isinstance(v, str) and VERSION.match(v):
+        return tuple(int(n) for n in v.split("."))
+    return None
+
+
+def check_versions(root: Path, base: str) -> List[Problem]:
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8")
+
+    merge_base = git("merge-base", base, "HEAD")
+    if merge_base.returncode != 0:
+        return [Problem("", 0, "versions", f"cannot find the merge base with {base}")]
+    mb = merge_base.stdout.strip()
+    diff = git("-c", "core.quotepath=off", "diff", "--name-only", mb, "HEAD")
+    if diff.returncode != 0:
+        return [Problem("", 0, "versions", f"cannot list the files changed since {mb[:7]}")]
+    changed = set()
+    for name in diff.stdout.splitlines():
+        parts = name.split("/", 2)
+        if len(parts) == 3 and parts[0] == "plugins" and parts[2] != "README.md":
+            changed.add(parts[1])
+    problems = []
+    for p in sorted(changed):
+        pj = f"plugins/{p}/.claude-plugin/plugin.json"
+        if not (root / pj).is_file():
+            continue  # plugin removed: nothing to bump
+        old = git("show", f"{mb}:{pj}")
+        if old.returncode != 0:
+            continue  # plugin is new
+        data, _ = load_json(root / pj)
+        try:
+            v_base = json.loads(old.stdout).get("version")
+        except (ValueError, AttributeError):
+            continue
+        v_head = data.get("version") if isinstance(data, dict) else None
+        t_base, t_head = version_tuple(v_base), version_tuple(v_head)
+        if t_base is None or t_head is None:
+            continue  # an invalid version is reported by the manifests check
+        if t_head <= t_base:
+            problems.append(Problem(pj, 0, "versions", f"{p} changed but its version is still {v_base} (bump it in a chore(release) commit)"))
+    return problems
+
+
 CHECKS = [check_manifests, check_frontmatter, check_descriptions, check_links, check_hard_wraps, check_word_sync]
 
 
@@ -259,7 +306,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     except AttributeError:
         pass
     parser = argparse.ArgumentParser(description="Lint the Syntraq skills and manifests.")
-    parser.parse_args(argv)
+    parser.add_argument("--base", metavar="REF", help="also check that each plugin changed since the merge base with REF has a higher version")
+    args = parser.parse_args(argv)
     md_files.cache_clear()
     md_docs.cache_clear()
     try:
@@ -270,6 +318,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     problems: List[Problem] = []
     for check in CHECKS:
         problems.extend(check(ROOT))
+    if args.base:
+        problems.extend(check_versions(ROOT, args.base))
     problems.sort(key=lambda p: (p.path, p.line))
     for p in problems:
         print(p.format())
