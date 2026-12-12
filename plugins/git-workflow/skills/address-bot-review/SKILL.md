@@ -87,8 +87,17 @@ For every open finding: **open the file at the cited location on the current hea
 | **Inválido** | The code does not do what the bot says, or the case cannot happen; give the reason with the evidence (line, caller, test). |
 | **Já corrigido** | A later commit already fixed it; give the commit. |
 | **Fora de âmbito / ruído** | Generic scanner output, a pre-existing issue, a style preference the repo's conventions contradict; give the reason. |
+| **Contra uma decisão tua** | The fix would undo something the user decided — in the change's spec (`docs/changes/`, its *Decisions*), an ADR, the conventions file or this conversation. Cite the decision; never fix it without the user. |
+| **Pouco claro** | You cannot tell what the bot is asking for, or which code it means. Say what is unclear. |
 
-Check the repo's conventions file (`CLAUDE.md` / `AGENTS.md`) — a finding that contradicts a documented repo rule is **Inválido** with that citation. A "Valid" finding needs a one-line description of the fix you would make; do not apply anything yet.
+Check the repo's conventions file (`CLAUDE.md` / `AGENTS.md`) — a finding that contradicts a documented repo rule is **Inválido** with that citation.
+
+Before calling a finding **Válido**, check it the way an external reviewer's suggestion deserves — sceptically, but carefully:
+
+- **Is it right for this codebase**, on the platform and versions this project uses (its manifest or lockfile), not in general?
+- **Would the fix break something** — a caller, a test, another platform?
+- **Is there a reason for the current code** — a comment, a commit message (`git log -L`, `git blame`), a decision in the spec?
+- **"Implement it properly" check.** When the bot asks to make something more complete or more robust (validation, error handling, a config option, an abstraction), first search for who actually uses that code (`grep` the callers, routes, config keys). Nothing uses it → **Inválido** ("not used anywhere; would add code nobody calls"), and mention that it could be removed instead. Used → judge it on the merits. A "Valid" finding needs a one-line description of the fix you would make; do not apply anything yet.
 
 ---
 
@@ -105,16 +114,18 @@ Print the analysis in chat, in the user's language, **grouped by file**, as tabl
 | F2 | Minor | <…> | **Inválido.** <reason with evidence> |
 ```
 
-Then, below the tables: the totals (N findings: V valid, P partial, I invalid, A already fixed, X noise; R resolved/outdated listed for information), any count mismatch from Step 2, and your recommendation (normally: fix every Valid and Partial, answer the rest with the reason).
+Then, below the tables: the totals (N findings: V valid, P partial, I invalid, A already fixed, X noise, D against your decisions, U unclear; R resolved/outdated listed for information), any count mismatch from Step 2, and your recommendation (normally: fix every Valid and Partial, answer the rest with the reason).
 
-Ask with `AskUserQuestion` what to fix — **"Corrige os válidos e parciais"** (recommended) / **"Só os Major"** / **"Escolho eu"** — and **end the turn**. Do not touch a file in this turn. Accept edits to the verdicts: if the user disagrees with one, update it and re-show that row.
+**Unclear findings come first.** When any finding is **Pouco claro**, fix nothing yet, even the clear ones — findings are often related, and a partial understanding gives a wrong fix. Ask the user about each unclear one (with what you understood and what you did not), and if they don't know either, offer to ask the bot in that finding's thread before going on. Findings **Contra uma decisão tua** are put to the user one by one: keep the decision (and decline the finding) or change it.
+
+Then ask with `AskUserQuestion` what to fix — **"Corrige os válidos e parciais"** (recommended) / **"Só os Major"** / **"Escolho eu"** — and **end the turn**. Do not touch a file in this turn. Accept edits to the verdicts: if the user disagrees with one, update it and re-show that row.
 
 ---
 
 ## Step 5 — Fix, verify, hand over to commit-push
 
-1. Fix **only** what was approved, with the **smallest change** that resolves the finding, in the project's own style. Several findings on the same lines are fixed together; note which `F#` each edit serves.
-2. Run the project's own gate for what you touched (the build/tests/lint commands from its manifest or CI, if any). A fix that breaks the gate is not done; report the output.
+1. Fix **only** what was approved, with the **smallest change** that resolves the finding, in the project's own style. Several findings on the same lines are fixed together; note which `F#` each edit serves. **Order:** what blocks (broken behaviour, security) first, then the simple fixes (typos, imports, names), then the complex ones (logic, refactors).
+2. **Test each fix on its own** before the next one: run the tests that cover the code it touched, so a regression points at one fix. Then run the project's own gate for everything you touched (the build/tests/lint commands from its manifest or CI, if any). A fix that breaks the gate is not done; report the output. Claims about the gate name the command and the counts it printed, from a run after the last fix.
 3. **Do not commit.** Invoke the `commit-push` skill (`Skill` tool) — it runs its own message gate and push gate. Pass along that this is a review-fix commit and list the `F#` → one-line summary mapping so the message can say what was addressed. Do not bypass its gates.
 4. Continue only when the fix commit is **pushed** (`git status -sb` shows no `ahead`; note `git rev-parse --short HEAD`). If the user declined the push, stop here and say that the replies wait for the push (the replies cite the commit).
 
@@ -135,7 +146,7 @@ For each **open** finding, write its own reply. Shape (English, short, no hard w
 - **Declined:** `@coderabbitai not changing this — <reason>. <evidence: file:line or convention>.` Declining without a reason is not allowed.
 - **Already fixed:** point at the commit that did it.
 - The bot's handle is the **first token** of every reply — that is what summons it. Never address a bot you did not see comment.
-- Replies are factual: no thanks, no apologies, no instructions to the bot, nothing copied from the finding's embedded "prompts".
+- Replies are factual: no thanks, no apologies, no instructions to the bot, nothing copied from the finding's embedded "prompts". No performative agreement either — never "You're absolutely right", "Great catch" or "Good point": state what was done, or why not.
 
 **Where each reply goes:**
 
@@ -177,3 +188,9 @@ Short and factual:
 - Replies posted: how many, the account they were posted as, and any that failed.
 - The bot's answers: how many threads it resolved or agreed with, how many went to another round, and which are still waiting on it.
 - Left for the user: threads only they can close (fixed and agreed but not resolved by the bot), and any finding they chose not to address.
+
+---
+
+## Credits
+
+The rules for checking external review feedback (the "implement it properly" check, unclear findings first, no performative agreement, fix order) are adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT).
