@@ -77,7 +77,7 @@ Writes tests for existing (or just-written) code — **unit**, **integration** a
 - **Prefer the cheaper level whenever it can prove the same thing.** Unit tests are faster and run everywhere; reserve integration tests for what only they can prove — an actual SQL dialect quirk, a real serialization boundary, an actual auth middleware — not as a heavier substitute for a unit test. This matters more for integration tests specifically: each one usually spins up a container or a real host, and that cost is paid on every CI run, for as long as the test exists.
 - **Unit** — isolate the unit under test; mock/stub its dependencies via the project's own mocking pattern; one behaviour per test; cover the happy path, the edge cases, and the error paths — not just the happy path repeated with different data.
 - **Integration** — exercise the real wiring through the real entry point (the actual repository against the actual database, the actual HTTP route). **Don't mock away the seam you're supposed to be proving works** — a mocked-out "integration" test is a unit test wearing a costume.
-- **For a bug fix specifically**, the new test must **fail against the old code and pass against the fix** — that's what proves the bug is actually fixed, not just no-longer-triggered.
+- **For a bug fix specifically**, the new test must **fail against the old code and pass against the fix** — that's what proves the bug is actually fixed, not just no-longer-triggered. Prove it, don't assume it: run the test with the fix (green), undo the fix in the working tree only, run it again (it must fail, and for the reason the bug gives, not a compile error or a missing fixture), restore the fix and run it a third time (green). Report the three runs. When the fix is not in the working tree (already merged), check the red run against the commit before the fix in a temporary worktree instead.
 - **Never weaken production code to make a test pass**, and never write a test that encodes a bug as correct behaviour. If writing the test surfaces a real defect outside the agreed scope, stop and report it rather than quietly working around it.
 - **Don't manufacture a test for behaviour that isn't there** — a pure passthrough with no logic doesn't need one; say so instead of padding a number.
 - Match the surrounding test style — assertion library, naming, fixture/builder patterns — found in Phase 1.
@@ -86,7 +86,7 @@ Writes tests for existing (or just-written) code — **unit**, **integration** a
 
 ## Phase 4 — Run and verify
 
-- **Run the tests you just wrote**, using the project's own test command from Phase 1. Never claim a pass without having actually seen it.
+- **Run the tests you just wrote**, using the project's own test command from Phase 1. Never claim a pass without having actually seen it: every claim in the report names the command, its exit code and the counts it printed, from a run after your last change. "Should pass" or an earlier run is not evidence.
 - An unexpected failure means either the test is wrong or the code has a real defect — fix whichever it is, or stop and report if it's outside the agreed scope.
 - **Run the broader suite too** when that's cheap enough, to catch a regression the new tests triggered elsewhere. If the full suite is slow, say what you ran vs. what you skipped, and why.
 

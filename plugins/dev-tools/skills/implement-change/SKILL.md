@@ -1,6 +1,6 @@
 ---
 name: implement-change
-description: "Implement a change (feature, bugfix or hotfix) end to end, in any project and stack, and leave the written record. Takes the request in any form (free text, issue, wiki page, screenshots, pasted conversation), sets the change type, investigates, asks the open decisions, writes an explicit plan as docs/changes/TYPE/PREFIXNNNN-slug/README.md, split into small PRs of one testable functionality each, and asks whether the user accepts the spec; then hands ONLY that spec to fresh agents with no conversation context (independent PRs in parallel worktrees), which implement it, runs the project's gate and writes RESULT.md; finally verifies and reports. Does not commit, push or open a PR (commit-push and create-pr do that). Use when the user wants a feature, bugfix or hotfix implemented, an issue implemented, or work planned and done with its record — e.g. 'implementa esta feature', 'corrige este bug com registo', 'faz este hotfix', 'implementa o ABC-123', 'implement this ticket', 'build this', 'quero acrescentar X'."
+description: "Implement a change (feature, bugfix or hotfix) end to end in any stack and leave the written record. Takes the request in any form (text, issue, wiki page, screenshots, pasted conversation), sets the change type, investigates (root cause first for bugs), offers approaches, asks the open decisions, writes an explicit plan as docs/changes/TYPE/PREFIXNNNN-slug/README.md split into small PRs of one testable functionality each, and asks whether the user accepts the spec; then hands ONLY that spec to fresh agents (Sonnet by default; independent PRs in parallel worktrees), which implement it, run the gate and write RESULT.md; then reviews each PR with code-analyst and loops fixes until clean. Does not commit, push or open a PR. Use when the user wants a feature, bugfix or hotfix implemented, an issue implemented, or work planned and done with its record — e.g. 'implementa esta feature', 'corrige este bug com registo', 'faz este hotfix', 'implementa o ABC-123', 'implement this ticket', 'quero acrescentar X'."
 ---
 
 # Implement Change — plan, build, record
@@ -11,7 +11,7 @@ This skill produces **three things, in this order**, and the order is the point:
 2. The **implementation**.
 3. `docs/changes/<type>/<PREFIX><NNNN>-<slug>/RESULT.md` — what **actually** happened, including the deviations (`RESULT-PR<n>.md`, one per PR, when the change ships in several PRs).
 
-**Who does what.** You (the main agent) take the request, investigate, ask, write the spec and get it accepted (Phases 0–2). The implementation, verification and `RESULT.md` (Phases 3–5) are **delegated to fresh agents, one per PR, that receive nothing but the approved spec** (plus the project's own files it reads itself) — no chat history, no your-side reasoning. That is deliberate: if the README cannot carry the change on its own, the plan was not ready, and it is better to find out from an implementer who has only the page than to have your memory silently fill the gaps. Phase 6 (verify and report) is yours again.
+**Who does what.** You (the main agent) take the request, investigate, ask, write the spec and get it accepted (Phases 0–2). The implementation, verification and `RESULT.md` (Phases 3–5) are **delegated to fresh agents, one per PR, that receive nothing but the approved spec** (plus the project's own files it reads itself) — no chat history, no your-side reasoning. That is deliberate: if the README cannot carry the change on its own, the plan was not ready, and it is better to find out from an implementer who has only the page than to have your memory silently fill the gaps. Phase 6 (verify, review each PR and loop until clean, report) is yours again.
 
 **Which model does what.** The spec is where the hard thinking happens, so it is written by the strongest model: Phases 0–2 and Phase 6 run in the main session, which should be Opus. The implementers get a spec that leaves nothing to invent (see "§3 leaves nothing to invent"), and that is what lets a cheaper model build it well. The implementer model is resolved in this order, first match wins:
 
@@ -21,7 +21,7 @@ This skill produces **three things, in this order**, and the order is the point:
 
 Pass the result as the `model` parameter of every implementer `Agent` call, and say in the gate summary which model will implement and where that choice came from. Do not use the agent's memory as a source: it lives on one machine and nobody else sees it. When the session is not Opus, say so once at the start: the spec is the part that needs it. A client whose agent tool has no `model` parameter runs the implementers on whatever it has; say so.
 
-An implementer that comes back with "the spec is ambiguous" is a spec defect, not a model problem: fix the spec (Phase 3 explains how), never relaunch with a bigger model to paper over it. Only when the gate fails twice on a spec with no gap may you relaunch that PR's agent once with `opus`, and say so in the report.
+An implementer that comes back with "the spec is ambiguous" is a spec defect, not a model problem: fix the spec (Phase 3 explains how), never relaunch with a bigger model to paper over it. A bigger model comes in only through the review fix loop (Phase 6), from its fourth round on, and the report says so.
 
 **One spec, one or more PRs.** The spec plans the whole change, and its §6 splits it into pull requests that are each **one testable functionality**, small enough to review well (see "Slicing the change into PRs" in Phase 2). PRs that do not depend on each other are implemented **at the same time**, each in its own git worktree on its own branch from the base; a PR that depends on another waits until that one is merged. Each run of this skill delivers one **wave** — every PR whose dependencies are already merged. Later waves come from later runs ("continua o F0007", "faz os próximos PRs"; see "Continuing a multi-PR change"). Most changes fit in a single PR, and then it is one run, as always.
 
@@ -119,7 +119,13 @@ Map the request onto the codebase before writing a line of the plan. Read the re
 - **Read the project's own recorded lessons** when it keeps any — `docs/changes/fixes/`, `docs/rules/`, `docs/adr/`, previous `docs/changes/*/*/RESULT.md`. A change that contradicts a recorded decision must say so out loud, not silently.
 - **Plan the whole family, not the instance.** A new field usually also belongs in the list response, the export, the validator, the mapper, the fixtures and the tests. Scope the siblings now; discovering them mid-implementation is what makes a plan mislead about cost.
 - **Verify the premise still holds.** If the request is based on a report or an older analysis, check the current code before designing around it.
-- **For a bugfix or hotfix specifically: reproduce it first.** Confirm the broken behaviour in the current code (a failing test, a repro script, a traced code path) before proposing a fix. A fix for a bug you haven't actually reproduced is a guess.
+- **For a bugfix or hotfix specifically: find the root cause before planning a fix.** A fix for a symptom is a failure, however well it reads. In order:
+  1. **Reproduce it.** Confirm the broken behaviour in the current code — a failing test, a repro script, a traced code path. A fix for a bug you haven't reproduced is a guess. Read the full error, stack trace and logs; note what changed recently around it (`git log`, `git log -S<symbol>`, the deploy or dependency change it lines up with).
+  2. **Trace it back.** Follow the bad value or the wrong call backwards from where it shows up to where it is first wrong, across layers; the fix goes there, not where it surfaced.
+  3. **Compare with what works.** Find the nearest similar code that does work (another endpoint, another caller, the previous version) and list every difference, however small.
+  4. **One hypothesis at a time.** State it ("X fails because Y"), test it with the smallest check, and keep or drop it on the evidence; never change several things at once to see what sticks.
+  5. **Three failed hypotheses or attempted fixes → stop and question the design.** It is usually a sign that the problem is structural (shared state, a wrong abstraction, a contract nobody holds); say so to the user instead of trying a fourth.
+  The spec's §1 *Evidence* records the reproduction and the root cause, and §3 fixes the cause.
 - **Collect the specifics the spec will have to state.** For every place the change touches: the exact file, the symbol (function, class, component, route, table) and its current signature, the `file:line` of the nearest existing code to copy the pattern from, the existing names, types, error messages and config keys to reuse. The implementer will get none of this unless you write it down, and what it does not get, it invents.
 - **Size it.** Estimate the hand-written lines each inventory item will add or change, and which files each one touches. That is what §6 slices into PRs, and which slices can run in parallel.
 
@@ -134,6 +140,8 @@ Map the request onto the codebase before writing a line of the plan. Read the re
 ## Phase 2 — Ask, draft the plan as the README, then gate on it
 
 **Mandatory for every change, feature, bugfix or hotfix alike.** A change always gets a written plan, and the plan always gets approved **before any code** — urgency shortens how long you spend on it, never whether it happens.
+
+0. **Pick the approach first, when there is more than one.** When the change could reasonably be built in genuinely different ways (a new service or an extension of an existing one, a schema change or a computed value, a library or hand-written code), lay out **2–3 approaches** in a message of their own before any other question: for each, how it works in a sentence or two, what it costs (size, risk, what it changes for later), and which one you recommend and why. Then ask the user to pick with `AskUserQuestion`, recommendation first. Skip this step when there is one sensible way, and say so in one line. Record the chosen approach under §2 *Decisions* and the others under *Rejected alternatives*.
 
 1. **Resolve every open decision first.** Use `AskUserQuestion`, one decision at a time, each with a recommendation and its trade-off — which component, behaviour on conflict, whether an existing interface changes or a new one appears. **Do not touch code while a question is open.** Don't draft the README around a guess when a real decision is still open.
 
@@ -215,7 +223,7 @@ Each agent's prompt is built from only these parts, and nothing else from the ch
 
 1. The absolute path of the approved spec, `docs/changes/<type>/<PREFIX><NNNN>-<slug>/README.md` **in this checkout**, and the instruction to read it in full first, then the project's conventions file (`CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md`) — which outranks the rules below on every technical question. An agent in a worktree reads the spec from that path and never copies it into its worktree: the spec is committed in PR 1 only.
 2. **Which PR it implements** — its number from §6 — and the absolute path of its working directory (this checkout or its worktree) and branch. Every command runs there and every file it edits is under it; it checks `git branch --show-current` first, and on a wrong branch it stops and reports, never creates one.
-3. **The text of this skill from the line "Implement **the phases of §3 that §6 assigns to your PR**" through the end of Phase 5, verbatim** — and **not** the paragraphs above it (the "You do not implement… launch the agents" instructions are addressed to you, not to the delegate, and would make it refuse or delegate again). It includes the `RESULT` structure and the index update. Add two lines: *you were given only this spec; if it is ambiguous or contradicts the code, stop and report what is unclear instead of guessing*, and *wherever the text says `docs/changes/<type>/`, it means the parent of the approved spec's record folder — the folder that holds this type's records, e.g. `docs/changes/features/`, or the repo's own records root — at the same relative path in your working directory: write your RESULT file in the record folder beside the spec, and the index row in that parent folder's `README.md` (never in the spec), never in a new `docs/changes/` tree*.
+3. **The text of this skill from the line "Implement **the phases of §3 that §6 assigns to your PR**" through the end of Phase 5, verbatim** — and **not** the paragraphs above it (the "You do not implement… launch the agents" instructions are addressed to you, not to the delegate, and would make it refuse or delegate again). It includes the `RESULT` structure and the index update. Add these lines: *you never launch subagents — not helpers, not reviewers; review comes from the main agent after your report*; *end with exactly one status line, `STATUS: DONE` / `DONE_WITH_CONCERNS` / `NEEDS_CONTEXT` / `BLOCKED`, followed by at most five lines (what was built, the gate result with its counts, the concern or what is missing) — the full account goes in your RESULT file, never in the reply*; *you were given only this spec; if it is ambiguous or contradicts the code, stop and report what is unclear instead of guessing*, and *wherever the text says `docs/changes/<type>/`, it means the parent of the approved spec's record folder — the folder that holds this type's records, e.g. `docs/changes/features/`, or the repo's own records root — at the same relative path in your working directory: write your RESULT file in the record folder beside the spec, and the index row in that parent folder's `README.md` (never in the spec), never in a new `docs/changes/` tree*.
 4. The prohibitions: no commit, no push, no PR, no edits to the README, no code changes outside the phases §6 assigns to its PR, nothing outside its working directory. The scope limit does **not** cover the records this skill requires: its RESULT file, the index row when its PR is the one §6 says touches the index and, when applicable, the defect-ledger entry and the conventions file (Phase 5) — those are required, not out of scope.
 5. Before launching, record the baselines for your own Phase 6 check: a hash of the approved README (`git hash-object <README>`) and, for every working directory of the wave, its state (`git status --short --untracked-files=all`).
 
@@ -237,6 +245,17 @@ The technical rules are the project's, from the project's conventions file, read
 
 If reality diverges from the plan — a phase turns out impossible, a defect blocks the path, the work is bigger than scoped — **stop and say so** rather than improvising a different change. Small divergences you resolve yourself get recorded in your RESULT file's §3.
 
+**Your final status** — one of four, on the last line of your reply:
+
+| Status | When |
+| :--- | :--- |
+| `DONE` | Every phase of your PR implemented, the gate green and seen, RESULT written. |
+| `DONE_WITH_CONCERNS` | Implemented and green, but something deserves a look: a doubt about correctness, a spec choice that looks wrong, a pre-existing problem found nearby. Name it. |
+| `NEEDS_CONTEXT` | The spec is ambiguous, silent or contradicts the code at a point that forces a choice. Say exactly where and the options you see. Implement nothing past that point. |
+| `BLOCKED` | You cannot finish: the gate fails for a reason you cannot fix within your phases, an environment or dependency is missing, the plan is impossible as written. Say what blocks it, with the output. |
+
+Write the RESULT file in every case, `BLOCKED` and `NEEDS_CONTEXT` included, saying what was and was not done.
+
 ---
 
 ## Phase 4 — Verification
@@ -248,6 +267,8 @@ Run **the project's own gate**, the exact commands the spec's §4 names (confirm
 - **Run your PR's "How to test" block** from the spec's §4, as far as it can be run here, and record what you saw. It is what the user will try on the branch before merging, so it has to work on this branch alone.
 - **A step that needs a running environment and could not be run is not a pass.** It goes to your RESULT file's §4 *Not yet verified*, with what is needed to run it. This is the step that gets skipped; do not skip it.
 - Never report green without having seen it. If it fails, fix the cause and re-run until it passes, or stop and report the blocker with the output.
+- **Evidence before claims.** Every claim about the gate in your RESULT and your reply comes from a run you did **after your last change**: the exact command, its exit code and the counts it printed (tests passed / failed / skipped, warnings, errors). "Should pass", "looks correct" or an earlier run are not evidence. A linter passing says nothing about the build; a build passing says nothing about the tests.
+- **Prove the regression test.** For a bugfix or hotfix, show the new test is red without the fix and green with it: run it with the fix (green), undo the fix in the working tree only, run it again (it must fail, for the right reason), restore the fix, run it a third time (green). Record the three runs in RESULT §5. A test that passes without the fix proves nothing.
 
 ---
 
@@ -277,14 +298,30 @@ Write the RESULT file in the record folder, `docs/changes/<type>/<PREFIX><NNNN>-
 
 ---
 
-## Phase 6 — Verify the delegate, then report (the main agent again)
+## Phase 6 — Verify and review the delegates, then report (the main agent again)
 
 Wait until every agent of the wave has finished. Each agent's report is its claim, not proof. Before reporting, check on disk, **in each working directory of the wave** (this checkout and every worktree): its RESULT file exists in the record folder; `git status --short --untracked-files=all` (so new directories are listed file by file), compared with the baseline taken before delegation so pre-existing changes are not blamed on the delegate, matches the "Inventory of changes" in it and shows nothing outside the phases §6 gives that PR apart from the required records; no two working directories of the wave changed the same file; the README's `git hash-object` equals the hash recorded before delegation (not `git diff`, which cannot see an untracked file or the approved version); the index row exists when this PR is one that touches it; and re-run the project's gate yourself (or at least build and tests) when it is cheap. Anything that does not match goes into the report as a discrepancy — never smooth it over.
+
+**Handle each agent's status first.** `DONE` → review it (below). `DONE_WITH_CONCERNS` → read the concern; a doubt about correctness goes to the reviewers as something to check, a spec defect goes to the user. `NEEDS_CONTEXT` → a defect in the spec: fix the README with the user (back to the gate in Phase 2), then a fresh agent for that PR; never answer from memory. `BLOCKED` → bring it to the user with the output: the plan or the environment has to change, not the model.
+
+### Review each PR, and loop until it is clean
+
+Verifying the files is not reviewing the code. For each PR that came back `DONE` or `DONE_WITH_CONCERNS`, run the `code-analyst` skill on **that PR's working directory** (this checkout or its worktree), on its uncommitted changes, new untracked files included, with **the approved spec as the statement of intent**, at medium depth. Its Correctness role checks the diff against the spec — every §3 phase of the PR done, nothing more, nothing less — and its other roles check quality. PRs of the same wave are reviewed in parallel. Each PR's review is its own: never mix two PRs' diffs.
+
+- **Clean** (no `blocker` or `major` left after the refuter and your own check) → the PR is done. Its `minor`s go into the report.
+- **Findings** → the **fix loop**, at most five rounds per PR. A round is one fix by an implementer plus one review **scoped to the fix**: `code-analyst` again on that working directory, told which findings to check and that only the fix is new.
+  - **Rounds 1–3 — the same implementer.** Send the open findings, verbatim, to the agent that built the PR (`SendMessage` to its id); it still has its context. It fixes, re-runs the gate and the tests that cover the change, adds a "Review round <n>" entry to its RESULT file (findings, what it changed, the commands and their output) and replies with a status line. Where the client cannot message a running agent, a fresh one with the spec, the RESULT file and the findings.
+  - **Rounds 4–5 — a fresh implementer on `opus`**, with the spec, the RESULT file and the open findings, told: *a previous implementer tried this [n] times; you own it now; the RESULT file says what was tried*. A loop that survives three rounds usually means the implementer cannot see its own problem.
+  - **Never fix the code yourself.** Your fixes would skip review, and your context is for coordinating.
+  - **At the cap**, decide each finding still open: the reviewer is wrong or it is arguable → keep the code and say why; real but nothing builds on it → record it as known; real and a later PR builds on it → it is a spec defect, take it to the user. Each decision goes into the report and into that PR's RESULT §2 (through the implementer: one message, no code change).
+  - **Minors never enter the loop.** They go to the report, and to RESULT §2 through the implementer's next round, or one closing message when there was no round.
+
+After each round, re-check that PR's working directory as above (RESULT present, files inside its phases, README hash unchanged).
 
 Short and factual:
 
 - **Type and record folder** — feature/bugfix/hotfix, the path, and confirmation that the README and the RESULT file(s) are where they should be.
-- **PRs of this wave** — one block per PR: number of the total, the functionality, the model that implemented it (and any relaunch with `opus`, with why), branch, working directory (this checkout or the worktree path), and its **"How to test"** steps so the user can try it on the branch before merging.
+- **PRs of this wave** — one block per PR: number of the total, the functionality, the model that implemented it, its final status, the review result (clean, or how many fix rounds and what changed; any round on `opus`, with why; the findings decided at the cap), branch, working directory (this checkout or the worktree path), and its **"How to test"** steps so the user can try it on the branch before merging.
 - **What was built** — one line per §1 inventory item, closed or not, and which PR closed it.
 - **Files changed** — the full list, per PR.
 - **Gate** — the commands you ran and their real results, with the baseline.
@@ -310,4 +347,4 @@ When the user asks to continue an approved spec (Phase 0 sends you here), you do
 
 ## Credits
 
-Credits to [@michelgomessilva](https://github.com/michelgomessilva).
+Credits to [@michelgomessilva](https://github.com/michelgomessilva). The implementer statuses, the review and fix loop, evidence before claims and the root-cause steps for bugfixes are adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT).
