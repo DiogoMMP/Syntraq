@@ -122,7 +122,10 @@ claude --plugin-dir ./plugins/dev-tools
 ```
 syntraq/
 ├── .claude-plugin/marketplace.json   # o catálogo: nome do marketplace e a lista de plugins
+├── .github/                          # templates de pull request e de issues
+├── AGENTS.md                         # regras para os agentes que trabalham neste repositório
 ├── assets/                           # banner do README (versões clara e escura)
+├── docs/                             # testes, versões e registos de mudanças grandes (docs/changes/)
 ├── LICENSE                           # licença MIT
 └── plugins/
     └── <plugin>/
@@ -149,6 +152,7 @@ syntraq/
 
 - O plugin [`knowledge-base`](plugins/knowledge-base/README.md) segue o fluxo `raw/` → `wiki/` compilado por LLM descrito por [Andrej Karpathy](https://x.com/karpathy/status/2039805659525644595) na nota ["LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 - [`implement-change`](plugins/dev-tools/README.md) — créditos a [@michelgomessilva](https://github.com/michelgomessilva).
+- O ciclo de review e correção por PR da [`implement-change`](plugins/dev-tools/README.md), a exigência de provas antes de dizer que algo funciona e as regras de receção de reviews da [`address-bot-review`](plugins/git-workflow/README.md) adaptam ideias do [superpowers](https://github.com/obra/superpowers), de Jesse Vincent (licença MIT).
 
 ---
 

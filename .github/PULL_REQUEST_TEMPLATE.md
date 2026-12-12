@@ -1,0 +1,44 @@
+# 📦 Pull Request
+
+## 🔍 Tipo de alteração
+
+- [ ] Skill nova 🚀
+- [ ] Correção ou afinação de uma skill 🐞
+- [ ] Documentação 📝
+- [ ] Chore / manutenção 🔧
+- [ ] BREAKING CHANGE 💥 (skill renomeada ou removida, formato de registos alterado, configuração nova obrigatória)
+
+**Plugins afetados:** <!-- ex.: git-workflow 1.7.0 → 1.8.0 -->
+
+---
+
+## 📋 Descrição
+
+<!-- O que muda para quem usa os plugins, e porquê. -->
+
+---
+
+## 🧪 Como testar
+
+<!-- Experimentar a partir do clone, sem instalar: claude --plugin-dir ./plugins/<plugin>. Diz o pedido a fazer e o que se deve ver. -->
+
+1.
+2.
+
+---
+
+## ✅ Checklist
+
+- [ ] `claude plugin validate .` e `claude plugin validate ./plugins/<plugin>` passam
+- [ ] A `description` de cada skill alterada tem até 1024 caracteres
+- [ ] A versão de cada plugin alterado subiu num commit `chore(release)` à parte (patch, minor ou major, conforme o `AGENTS.md`)
+- [ ] Skill nova ou renomeada: descrições no `marketplace.json` e no `plugin.json`, README do plugin e tabela do README da raiz atualizados
+- [ ] Mudanças em `plugins/reports/references/`: `python plugins/reports/scripts/sync_word_skill.py --check` passa
+- [ ] Ideias adaptadas de outro projeto têm créditos (secção *Credits* na skill e linha em *Créditos* no README)
+- [ ] Markdown sem quebras de linha a meio dos parágrafos
+
+---
+
+## 🔗 Issues relacionadas
+
+<!-- "Closes #123" fecha a issue ao fazer merge na main. -->
