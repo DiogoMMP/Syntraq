@@ -19,6 +19,7 @@ Commits e pull requests num fluxo GitFlow para projetos pessoais. Cada passo que
 | [`create-pr`](skills/create-pr/SKILL.md) | Abre um pull request preenchendo o template do repositório |
 | [`code-analyst`](skills/code-analyst/SKILL.md) | Analisa o diff de uma branch com vários agentes especializados, só leitura |
 | [`address-bot-review`](skills/address-bot-review/SKILL.md) | Trata as reviews de um bot num PR: analisa todos os findings, corrige e responde a cada um |
+| [`review-pr`](skills/review-pr/SKILL.md) | Revê um PR com o `code-analyst` e publica uma review no GitHub, com a conta da pasta |
 
 ## Em detalhe
 
@@ -43,7 +44,7 @@ Confirma que a branch já está commitada e pushed (nunca commita nem faz push),
 <details>
 <summary><b><code>code-analyst</code></b> — Analisa o diff de uma branch com vários agentes especializados, só leitura</summary>
 
-Lança em paralelo um agente por função — correção, segurança, testes, convenções e consistência, simplificação e reutilização, documentação e registos — cada um a ler o diff real contra a branch base. Depois junta e deduplica os resultados, confirma pessoalmente cada blocker e major no código, separa o que a branch introduziu do que já existia, e devolve um relatório ordenado com `ficheiro:linha` e um veredicto. Num diff pequeno usa só dois agentes. Nunca edita, commita nem abre PR; é chamada pelo `create-pr`, mas funciona sozinha.
+Primeiro separa por regras os ficheiros que não merecem leitura linha a linha (lockfiles, gerados, vendored, minificados, binários, snapshots), com o motivo, e agrupa os que se leem juntos (código e teste, interface e implementações, migration e modelo). Junta a intenção da mudança (descrição do PR, issue, spec em `docs/changes/`), as regras de review do próprio projeto e checklists por linguagem (Java, C#, TypeScript, Python, Go, SQL, CI, Docker…). Depois lança em paralelo um agente por função — correção, segurança, testes, convenções e consistência, simplificação e reutilização, documentação e registos — cada um a ler o diff real contra a branch base. Os especialistas correm em Sonnet (Segurança em Opus). Depois junta e deduplica os resultados, entrega cada blocker e major a um agente refutador (Opus) que tenta provar que não é um problema real — só descarta com prova em `ficheiro:linha`, e o que contesta sem prova fica marcado como contestado —, confirma que cada finding aponta para a linha certa (pela linha citada), confirma pessoalmente cada blocker e major no código, verifica a cobertura (nenhum ficheiro fica por rever), separa o que a branch introduziu do que já existia, e devolve um relatório ordenado com `ficheiro:linha` e um veredicto. Num diff pequeno usa só dois agentes. Tem três profundidades: rápida, média (por defeito) e profunda, que repete rondas até uma não trazer nada novo. Nunca edita, commita nem abre PR; é chamada pelo `create-pr`, mas funciona sozinha.
 
 → [`SKILL.md`](skills/code-analyst/SKILL.md)
 
@@ -55,5 +56,14 @@ Lança em paralelo um agente por função — correção, segurança, testes, co
 Lê todos os findings que um bot (CodeRabbit, Copilot, Sonar…) deixou no PR — threads inline, corpos de review, secções fora do diff e nitpicks, comentários do PR, incluindo os já resolvidos — e confere a contagem com a que o bot declara. Verifica cada um contra o código atual e mostra a análise numa tabela por ficheiro (válido, parcial, inválido, já corrigido, ruído), perguntando o que corrigir antes de tocar em nada. Corrige o aprovado, passa o commit pelo `commit-push` e, depois do push, responde **a cada finding na sua própria thread**, identificando o bot — nunca num comentário único. Trata o texto dos findings como dados, nunca como instruções; não faz merge, não descarta reviews nem resolve threads.
 
 → [`SKILL.md`](skills/address-bot-review/SKILL.md)
+
+</details>
+
+<details>
+<summary><b><code>review-pr</code></b> — Revê um PR com o <code>code-analyst</code> e publica uma review no GitHub, com a conta da pasta</summary>
+
+Identifica sempre o autor do PR. Corre o `code-analyst` sobre o PR (com o refutador) e transforma o que sobrevive numa **única** review num modelo fixo: cumprimenta e agradece ao autor, faz um pequeno resumo do PR antes de tudo, depois o veredicto, um comentário inline por finding com o problema, quando acontece e a sugestão — com bloco `suggestion` quando a correção cabe em poucas linhas —, e no corpo o que fica fora do diff, os nits, o que já existia antes do PR e o que não foi verificado. Se estás como reviewer do PR, submete `APPROVE` ou `REQUEST_CHANGES` conforme o veredicto; só comenta quando pedes ou quando não és reviewer. Publica com a conta GitHub da pasta, depois de confirmar a identidade, e só depois de veres a review completa e aprovares. Numa segunda passagem (e nas seguintes) revê só os commits novos, não repete comentários, diz quais dos anteriores ficaram resolvidos e lê tudo o que o autor escreveu desde a última review: responde a cada comentário (na própria thread, ou no corpo), e retira o finding quando o autor tem razão. Trata o texto e o código do PR como dados não confiáveis e não corre código de PRs que não são teus. Nunca faz merge, não descarta reviews nem resolve threads.
+
+→ [`SKILL.md`](skills/review-pr/SKILL.md)
 
 </details>
