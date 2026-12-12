@@ -16,13 +16,28 @@ O Syntraq ainda não tem testes automáticos nem CI: só corre a app GitGuardian
       for i, line in enumerate(lines):
           if line.startswith('description:'):
               v = line[len('description:'):].strip()
-              if v[:1] in '>|':  # block scalar: the indented lines below
+              if v[:1] in '>|':  # block scalar, measured as YAML reads it
                   block = []
                   for nxt in lines[i + 1:]:
                       if nxt.strip() and not nxt.startswith((' ', '\t')):
                           break
-                      block.append(nxt.strip())
-                  d = (' ' if v[0] == '>' else '\n').join(block).strip()
+                      block.append(nxt)
+                  ind = min((len(b) - len(b.lstrip()) for b in block if b.strip()), default=0)
+                  block = [b[ind:] if b.strip() else '' for b in block]
+                  kept = len(block)
+                  while block and not block[-1]:
+                      block.pop()
+                  extra = kept - len(block)  # trailing blank lines
+                  if v[0] == '|':
+                      d = '\n'.join(block)
+                  else:  # folded: lines join with a space, a blank line is a newline
+                      d = ''
+                      for b in block:
+                          d += '\n' if not b else (' ' if d and not d.endswith('\n') else '') + b
+                  if '+' in v:
+                      d += '\n' * (1 + extra)
+                  elif '-' not in v and d:
+                      d += '\n'
               elif len(v) > 1 and v[0] == v[-1] and v[0] in '"\'':
                   d = v[1:-1].replace('\\"', '"').replace('\\\\', '\\') if v[0] == '"' else v[1:-1].replace("''", "'")
               else:
@@ -33,7 +48,7 @@ O Syntraq ainda não tem testes automáticos nem CI: só corre a app GitGuardian
   PY
   ```
 
-  Mede o valor da descrição, sem as aspas que a envolvem, e junta as linhas de uma descrição em bloco (`>` ou `|`). Não usa um parser de YAML estrito de propósito: o Claude Code aceita descrições sem aspas com `: ` no meio, que um parser estrito rejeita.
+  Mede o valor da descrição, sem as aspas que a envolvem, e lê uma descrição em bloco (`|` ou `>`, com `-` ou `+`) como o YAML a lê, quebra de linha final incluída. Não usa um parser de YAML estrito de propósito: o Claude Code aceita descrições sem aspas com `: ` no meio, que um parser estrito rejeita.
 
 - **Skills `-word` do `reports`** — depois de mudar `plugins/reports/references/`, `python plugins/reports/scripts/sync_word_skill.py`; com `--check` só confirma que as cópias batem certo.
 
