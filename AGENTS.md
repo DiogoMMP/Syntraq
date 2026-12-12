@@ -29,7 +29,7 @@ plugins/<plugin>/
 
 ## Conventions
 
-- **Skill descriptions** — the frontmatter `description` stays at 1024 characters or fewer; measure it before committing.
+- **Skill descriptions** — the frontmatter `description` stays at 1024 characters or fewer; measure it before committing (the check is in `docs/testing.md`).
 - **Adding or renaming a skill** — update the plugin's description in both `marketplace.json` and its `plugin.json`, the plugin's `README.md`, and the table in the root `README.md`.
 - **Credits** — when a skill adapts an idea from another project, add a *Credits* section to the skill naming the source and its license, and a line under *Créditos* in the root `README.md`.
 - **Skills for knowledge bases** (`knowledge-base`, `study`) never assume the KB folder uses git, and never impose a structure on `raw/`: they discover it.
@@ -41,6 +41,8 @@ plugins/<plugin>/
 - **Branching:** GitHub flow. `main` is what users install; every change lives on a short-lived `feature/<slug>`, `fix/<slug>` or `docs/<slug>` branch and reaches `main` only by pull request, merged with a merge commit.
 - **Commits:** Conventional Commits in English, with the plugin as the scope (`feat(study): …`, `fix(knowledge-base): …`). Commit messages wrap at ~72 columns. Run both `claude plugin validate` commands for what you changed before committing.
 - **Versions:** each plugin has its own semver in `plugins/<plugin>/.claude-plugin/plugin.json`, bumped by hand in a separate `chore(release): bump <plugin> to X.Y.Z` commit before the PR. Patch: fixes and tuning. Minor: a new skill, behaviour or supported harness. Major: a change that makes users act differently — a skill renamed or removed, a changed record layout, a newly required config.
+- **Records:** big changes (several plugins, the repo's structure, more than one PR) are planned and recorded in `docs/changes/` with `implement-change`; small skill tweaks need no record.
+- **Pull requests:** fill in `.github/PULL_REQUEST_TEMPLATE.md`.
 - **GitHub account:** anything `gh` posts here (PRs, comments, reviews) is posted as `DiogoMMP`; check `gh api user -q .login` first.
 
 ## Language
@@ -75,3 +77,4 @@ Answers to the user and PR descriptions in Portuguese (Portugal). Skills, code c
 
 - `README.md` — install, the plugin list, contributing and credits.
 - `plugins/<plugin>/README.md` — each plugin's skills in detail.
+- `docs/testing.md` — the checks to run and how to try a skill; `docs/releasing.md` — the versioning policy and how a release goes out.

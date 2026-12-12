@@ -122,7 +122,10 @@ claude --plugin-dir ./plugins/dev-tools
 ```
 syntraq/
 ├── .claude-plugin/marketplace.json   # o catálogo: nome do marketplace e a lista de plugins
+├── .github/                          # templates de pull request e de issues
+├── AGENTS.md                         # regras para os agentes que trabalham neste repositório
 ├── assets/                           # banner do README (versões clara e escura)
+├── docs/                             # testes, versões e registos de mudanças grandes (docs/changes/)
 ├── LICENSE                           # licença MIT
 └── plugins/
     └── <plugin>/
