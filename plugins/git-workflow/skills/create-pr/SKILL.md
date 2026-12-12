@@ -77,7 +77,7 @@ The PR body must describe **the whole branch**, not just the last commit. Read e
 
 ## Step 2b — Run the code analyst (before drafting anything)
 
-With the base resolved, invoke the `code-analyst` skill (via the `Skill` tool) on `origin/<base>...HEAD`. It launches specialist agents in parallel (correctness, security, tests, conventions, simplification, docs/records), verifies their findings and returns one ranked report. It is read-only — it changes nothing.
+With the base resolved, invoke the `code-analyst` skill (via the `Skill` tool) on `origin/<base>...HEAD`. It launches specialist agents in parallel (correctness, security, tests, conventions, simplification, docs/records), has a refuter try to disprove every blocker and major, verifies what survives and returns one ranked report. It is read-only — it changes nothing.
 
 - **Show the report in chat** as it came back, then act on its verdict:
   - *Pronto para PR* → continue to Step 3.
