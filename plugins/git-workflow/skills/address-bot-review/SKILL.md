@@ -87,17 +87,17 @@ For every open finding: **open the file at the cited location on the current hea
 | **Inválido** | The code does not do what the bot says, or the case cannot happen; give the reason with the evidence (line, caller, test). |
 | **Já corrigido** | A later commit already fixed it; give the commit. |
 | **Fora de âmbito / ruído** | Generic scanner output, a pre-existing issue, a style preference the repo's conventions contradict; give the reason. |
-| **Contra uma decisão tua** | The fix would undo something the user decided — in the change's spec (`docs/changes/`, its *Decisions*), an ADR, the conventions file or this conversation. Cite the decision; never fix it without the user. |
+| **Contra uma decisão tua** | The fix would undo something the user decided — in the change's spec (`docs/changes/`, its *Decisions*), an ADR or this conversation. Cite the decision; never fix it without the user. (A rule written in the repo's conventions file is not this verdict: see below.) |
 | **Pouco claro** | You cannot tell what the bot is asking for, or which code it means. Say what is unclear. |
 
-Check the repo's conventions file (`CLAUDE.md` / `AGENTS.md`) — a finding that contradicts a documented repo rule is **Inválido** with that citation.
+Check the repo's conventions file (`CLAUDE.md` / `AGENTS.md`) — a finding that contradicts a documented repo rule is **Inválido** with that citation; if the finding argues the rule itself is wrong, say so in the table so the user can choose to change the rule.
 
 Before calling a finding **Válido**, check it the way an external reviewer's suggestion deserves — sceptically, but carefully:
 
 - **Is it right for this codebase**, on the platform and versions this project uses (its manifest or lockfile), not in general?
 - **Would the fix break something** — a caller, a test, another platform?
 - **Is there a reason for the current code** — a comment, a commit message (`git log -L`, `git blame`), a decision in the spec?
-- **"Implement it properly" check.** When the bot asks to make something more complete or more robust (validation, error handling, a config option, an abstraction), first search for who actually uses that code (`grep` the callers, routes, config keys). Nothing uses it → **Inválido** ("not used anywhere; would add code nobody calls"), and mention that it could be removed instead. Used → judge it on the merits. A "Valid" finding needs a one-line description of the fix you would make; do not apply anything yet.
+- **"Implement it properly" check.** When the bot asks to make something more complete or more robust (validation, error handling, a config option, an abstraction), first search for who actually uses that code (`grep` the callers, routes, config keys). Nothing uses it → **Inválido** ("not used anywhere; would add code nobody calls"), and mention that it could be removed instead. Used → judge it on the merits. The caller search does not apply to a public interface — an exported library API, a public endpoint, a published CLI or schema — whose consumers live outside the repo: judge those on the merits, and treat missing validation at that boundary as a real gap. A "Valid" finding needs a one-line description of the fix you would make; do not apply anything yet.
 
 ---
 
@@ -116,7 +116,7 @@ Print the analysis in chat, in the user's language, **grouped by file**, as tabl
 
 Then, below the tables: the totals (N findings: V valid, P partial, I invalid, A already fixed, X noise, D against your decisions, U unclear; R resolved/outdated listed for information), any count mismatch from Step 2, and your recommendation (normally: fix every Valid and Partial, answer the rest with the reason).
 
-**Unclear findings come first.** When any finding is **Pouco claro**, fix nothing yet, even the clear ones — findings are often related, and a partial understanding gives a wrong fix. Ask the user about each unclear one (with what you understood and what you did not), and if they don't know either, offer to ask the bot in that finding's thread before going on. Findings **Contra uma decisão tua** are put to the user one by one: keep the decision (and decline the finding) or change it.
+**Unclear findings come first.** When any finding is **Pouco claro**, fix nothing yet, even the clear ones — findings are often related, and a partial understanding gives a wrong fix. Ask the user about each unclear one (with what you understood and what you did not), and if they don't know either, offer to ask the bot before going on — in that finding's thread, or, for a finding with no thread (review body, PR comment), in its own PR comment that starts with the bot handle and the finding's title in bold. Either question is shown to the user and posted only on their yes, and the fixes stay paused until the answer arrives. Findings **Contra uma decisão tua** are put to the user one by one: keep the decision (and decline the finding) or change it.
 
 Then ask with `AskUserQuestion` what to fix — **"Corrige os válidos e parciais"** (recommended) / **"Só os Major"** / **"Escolho eu"** — and **end the turn**. Do not touch a file in this turn. Accept edits to the verdicts: if the user disagrees with one, update it and re-show that row.
 
@@ -125,7 +125,7 @@ Then ask with `AskUserQuestion` what to fix — **"Corrige os válidos e parciai
 ## Step 5 — Fix, verify, hand over to commit-push
 
 1. Fix **only** what was approved, with the **smallest change** that resolves the finding, in the project's own style. Several findings on the same lines are fixed together; note which `F#` each edit serves. **Order:** what blocks (broken behaviour, security) first, then the simple fixes (typos, imports, names), then the complex ones (logic, refactors).
-2. **Test each fix on its own** before the next one: run the tests that cover the code it touched, so a regression points at one fix. Then run the project's own gate for everything you touched (the build/tests/lint commands from its manifest or CI, if any). A fix that breaks the gate is not done; report the output. Claims about the gate name the command and the counts it printed, from a run after the last fix.
+2. **Test each fix on its own** before the next one: run the tests that cover the code it touched, so a regression points at one fix. Then run the project's own gate for everything you touched (the build/tests/lint commands from its manifest or CI, if any). A fix that breaks the gate is not done; report the output. Claims about the gate name the command and the counts it printed, from a run after the last fix. When no automated test covers the code (or the project has none), check the fix by hand where you can (run the command, open the file, render the page) and say what you checked; otherwise mark it **not verified** in the report and the reply. Never say tests passed when none ran.
 3. **Do not commit.** Invoke the `commit-push` skill (`Skill` tool) — it runs its own message gate and push gate. Pass along that this is a review-fix commit and list the `F#` → one-line summary mapping so the message can say what was addressed. Do not bypass its gates.
 4. Continue only when the fix commit is **pushed** (`git status -sb` shows no `ahead`; note `git rev-parse --short HEAD`). If the user declined the push, stop here and say that the replies wait for the push (the replies cite the commit).
 
