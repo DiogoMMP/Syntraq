@@ -123,10 +123,12 @@ claude --plugin-dir ./plugins/dev-tools
 syntraq/
 ├── .claude-plugin/marketplace.json   # o catálogo: nome do marketplace e a lista de plugins
 ├── .github/                          # templates de pull request e de issues
+├── .githooks/                        # o hook de pre-commit, que corre o lint
 ├── AGENTS.md                         # regras para os agentes que trabalham neste repositório
 ├── assets/                           # banner do README (versões clara e escura)
 ├── docs/                             # testes, versões e registos de mudanças grandes (docs/changes/)
 ├── LICENSE                           # licença MIT
+├── scripts/                          # o lint das skills e os seus testes
 └── plugins/
     └── <plugin>/
         ├── .claude-plugin/plugin.json   # nome, descrição e versão do plugin
@@ -144,7 +146,7 @@ syntraq/
 - **Branches** — nada vai diretamente para a `main`: cada trabalho vive numa `feature/<slug>` (ou `fix/<slug>`) e entra por pull request (`create-pr`).
 - **Commits** — Conventional Commits em inglês, com o tipo e o plugin no scope: `feat(study): add mock-exam…`, `fix(knowledge-base): …`.
 - **Versões** — cada plugin tem a sua, em `plugins/<plugin>/.claude-plugin/plugin.json`, e sobe num commit `chore(release): bump <plugin> to X.Y.Z` à parte, antes de abrir o PR (`commit-push` trata disso).
-- **Validação** — antes de um commit, `claude plugin validate ./plugins/<plugin>` e `claude plugin validate .` para o marketplace.
+- **Validação** — antes de um commit, `claude plugin validate ./plugins/<plugin>` e `claude plugin validate .` para o marketplace, mais `python scripts/lint_skills.py` (que o hook corre sozinho depois de `git config core.hooksPath .githooks`).
 
 ---
 

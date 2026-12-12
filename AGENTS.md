@@ -11,10 +11,12 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 - `claude plugin validate .` — validate the marketplace manifest
 - `claude plugin validate ./plugins/<plugin>` — validate one plugin
 - `python plugins/reports/scripts/sync_word_skill.py` — copy `plugins/reports/references/` into the `-word` skills (`--check` only compares)
+- `python scripts/lint_skills.py` — lint the skills (also run by the pre-commit hook; enable it with `git config core.hooksPath .githooks`)
+- `python scripts/test_lint_skills.py` — the lint's own tests
 
 ### CI
 
-No CI workflow and no tests. Only the GitGuardian app runs on PRs. Nothing checks the skills for you: validate before every commit.
+No CI workflow yet. Only the GitGuardian app runs on PRs. The lint and its tests run by hand and in the pre-commit hook: run them, and `claude plugin validate`, before every commit.
 
 ## Architecture
 
@@ -25,11 +27,13 @@ plugins/<plugin>/
   README.md                         # the plugin's skills in detail (Portuguese)
   skills/<skill>/SKILL.md           # one skill, with templates/ or references/ beside it when needed
   references/  scripts/             # rules and scripts shared by the plugin's skills
+scripts/                            # the skill lint and its tests
+.githooks/                          # the pre-commit hook
 ```
 
 ## Conventions
 
-- **Skill descriptions** — the frontmatter `description` is one line (no `>` or `|` block) of 1024 characters or fewer; measure it before committing (the check is in `docs/testing.md`).
+- **Skill descriptions** — the frontmatter `description` is one line (no `>` or `|` block) of 1024 characters or fewer; `python scripts/lint_skills.py` checks it.
 - **Adding or renaming a skill** — update the plugin's description in both `marketplace.json` and its `plugin.json`, the plugin's `README.md`, and the table in the root `README.md`.
 - **Credits** — when a skill adapts an idea from another project, add a *Credits* section to the skill naming the source and its license, and a line under *Créditos* in the root `README.md`.
 - **Skills for knowledge bases** (`knowledge-base`, `study`) never assume the KB folder uses git, and never impose a structure on `raw/`: they discover it.
