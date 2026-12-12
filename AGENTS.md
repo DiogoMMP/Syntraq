@@ -29,7 +29,7 @@ plugins/<plugin>/
 
 ## Conventions
 
-- **Skill descriptions** — the frontmatter `description` stays at 1024 characters or fewer; measure it before committing (the check is in `docs/testing.md`).
+- **Skill descriptions** — the frontmatter `description` is one line (no `>` or `|` block) of 1024 characters or fewer; measure it before committing (the check is in `docs/testing.md`).
 - **Adding or renaming a skill** — update the plugin's description in both `marketplace.json` and its `plugin.json`, the plugin's `README.md`, and the table in the root `README.md`.
 - **Credits** — when a skill adapts an idea from another project, add a *Credits* section to the skill naming the source and its license, and a line under *Créditos* in the root `README.md`.
 - **Skills for knowledge bases** (`knowledge-base`, `study`) never assume the KB folder uses git, and never impose a structure on `raw/`: they discover it.
