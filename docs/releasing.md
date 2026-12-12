@@ -11,5 +11,5 @@ Cada plugin tem a sua versão, em `plugins/<plugin>/.claude-plugin/plugin.json`,
 ## Como se lança
 
 1. O trabalho vive numa `feature/<slug>`, `fix/<slug>` ou `docs/<slug>`.
-2. Antes do PR, a versão de cada plugin alterado sobe num commit à parte: `chore(release): bump <plugin> to X.Y.Z`. Só os plugins alterados — outro plugin com o mesmo número não faz parte do lançamento. Uma branch que só muda documentação do repositório não sobe nenhuma versão.
+2. Antes do PR, a versão de cada plugin alterado sobe num commit à parte: `chore(release): bump <plugin> to X.Y.Z`. Só os plugins alterados — outro plugin com o mesmo número não faz parte do lançamento. Uma branch que só muda documentação do repositório não sobe nenhuma versão. O CI recusa um PR que mude um plugin sem subir a versão (exceto o `README.md` do plugin); à mão, `python scripts/lint_skills.py --base origin/main`.
 3. O PR entra na `main` com merge commit. A `main` é o que se instala: quem já tem o marketplace recebe as versões novas com `/plugin marketplace update syntraq`.

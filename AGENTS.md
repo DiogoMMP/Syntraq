@@ -12,11 +12,12 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 - `claude plugin validate ./plugins/<plugin>` — validate one plugin
 - `python plugins/reports/scripts/sync_word_skill.py` — copy `plugins/reports/references/` into the `-word` skills (`--check` only compares)
 - `python scripts/lint_skills.py` — lint the skills (also run by the pre-commit hook; enable it with `git config core.hooksPath .githooks`)
+- `python scripts/lint_skills.py --base origin/main` — also check that every changed plugin has a bumped version (CI runs it on PRs; the hook does not)
 - `python scripts/test_lint_skills.py` — the lint's own tests
 
 ### CI
 
-No CI workflow yet. Only the GitGuardian app runs on PRs. The lint and its tests run by hand and in the pre-commit hook: run them, and `claude plugin validate`, before every commit.
+`.github/workflows/lint.yml` runs the lint's tests and the lint on every PR to `main` and every push to `main`, and on PRs also `python scripts/lint_skills.py --base origin/main` (a changed plugin must have a higher version, except for its README). The GitGuardian app also runs on PRs. The lint is not a substitute for `claude plugin validate`: run both before every commit.
 
 ## Architecture
 

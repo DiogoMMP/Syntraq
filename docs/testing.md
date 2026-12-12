@@ -1,10 +1,11 @@
 # Testes
 
-O Syntraq ainda não tem CI: só corre a app GitGuardian nos PRs. O lint das skills e os seus testes correm à mão e no hook de pre-commit; estas verificações correm antes de cada commit.
+O CI (`.github/workflows/lint.yml`) corre os testes do lint e o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
 
 ## Verificações
 
 - **Lint das skills** — `python scripts/lint_skills.py` verifica os manifestos, o frontmatter das skills, as descrições (uma linha, sem `>`/`|`, até 1024 caracteres sem as aspas que a envolvem), os links relativos, as quebras de linha a meio dos parágrafos e o sync das skills `-word`. Imprime uma linha por problema (`caminho:linha: [verificação] mensagem`) e sai com 1 se houver algum. Não usa parser de YAML: o Claude Code aceita descrições sem aspas com `: ` no meio, que um parser estrito rejeita.
+- **Salto de versão** — `python scripts/lint_skills.py --base origin/main` exige que cada plugin alterado desde a base (exceto o `README.md` do plugin) tenha uma versão maior no `plugin.json`. O hook não o corre (falharia em todos os commits antes do `chore(release)`); corre-o à mão antes do PR. O CI corre-o em cada PR.
 - **Testes do lint** — `python scripts/test_lint_skills.py`.
 - **Hook de pre-commit** — corre o lint antes de cada commit. Ativa-o uma vez por clone com `git config core.hooksPath .githooks`.
 - **Manifestos** — `claude plugin validate .` (o marketplace) e `claude plugin validate ./plugins/<plugin>` (cada plugin alterado), à mão.
