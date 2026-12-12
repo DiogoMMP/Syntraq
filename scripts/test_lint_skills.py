@@ -1,0 +1,301 @@
+"""Tests for lint_skills.py. Run: python scripts/test_lint_skills.py"""
+import contextlib
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).parent))
+import lint_skills  # noqa: E402
+
+
+def make_repo(files):
+    """Write `files` (path -> text) into a fresh git repository and return its root."""
+    tmp = tempfile.TemporaryDirectory()
+    root = Path(tmp.name)
+    make_repo.keep.append(tmp)
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    return root
+
+
+make_repo.keep = []
+
+
+def plugin_files(name="p", version="1.0.0"):
+    return {
+        ".claude-plugin/marketplace.json": json.dumps({"plugins": [{"name": name, "source": f"./plugins/{name}"}]}),
+        f"plugins/{name}/.claude-plugin/plugin.json": json.dumps({"name": name, "version": version}),
+    }
+
+
+def skill(description, name="a"):
+    return {f"plugins/p/skills/{name}/SKILL.md": f"---\nname: {name}\ndescription: {description}\n---\n\n# Skill\n"}
+
+
+class ManifestTests(unittest.TestCase):
+    def test_manifests_ok(self):
+        self.assertEqual(lint_skills.check_manifests(make_repo(plugin_files())), [])
+
+    def test_manifests_invalid_json(self):
+        root = make_repo({".claude-plugin/marketplace.json": "{"})
+        problems = lint_skills.check_manifests(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("invalid JSON", problems[0].message)
+
+    def test_manifests_unlisted_folder(self):
+        files = plugin_files()
+        files["plugins/q/.claude-plugin/plugin.json"] = json.dumps({"name": "q", "version": "1.0.0"})
+        problems = lint_skills.check_manifests(make_repo(files))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("not listed", problems[0].message)
+
+    def test_manifests_name_mismatch(self):
+        files = plugin_files()
+        files["plugins/p/.claude-plugin/plugin.json"] = json.dumps({"name": "other", "version": "1.0.0"})
+        problems = lint_skills.check_manifests(make_repo(files))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("differs from the marketplace entry", problems[0].message)
+
+    def test_manifests_bad_version(self):
+        problems = lint_skills.check_manifests(make_repo(plugin_files(version="1.0")))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("not MAJOR.MINOR.PATCH", problems[0].message)
+
+
+class FrontmatterTests(unittest.TestCase):
+    def test_frontmatter_ok(self):
+        self.assertEqual(lint_skills.check_frontmatter(make_repo(skill("Does X."))), [])
+
+    def test_frontmatter_missing(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "# No frontmatter\n"})
+        problems = lint_skills.check_frontmatter(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("missing YAML frontmatter", problems[0].message)
+
+    def test_frontmatter_name_mismatch(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "---\nname: b\ndescription: Does X.\n---\n"})
+        problems = lint_skills.check_frontmatter(root)
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0].line, 2)
+        self.assertIn("differs from the folder", problems[0].message)
+
+
+    def test_frontmatter_quoted_name_ok(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": '---\nname: "a"\ndescription: Does X.\n---\n'})
+        self.assertEqual(lint_skills.check_frontmatter(root), [])
+
+    def test_frontmatter_no_name(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "---\ndescription: Does X.\n---\n"})
+        problems = lint_skills.check_frontmatter(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("no 'name'", problems[0].message)
+
+    def test_frontmatter_no_description(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "---\nname: a\n---\n"})
+        problems = lint_skills.check_frontmatter(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("no 'description'", problems[0].message)
+
+    def test_frontmatter_bom_ok(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "\ufeff---\nname: a\ndescription: Does X.\n---\n"})
+        self.assertEqual(lint_skills.check_frontmatter(root), [])
+        self.assertEqual(lint_skills.check_descriptions(root), [])
+
+    def test_frontmatter_trailing_space_on_fences_ok(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "---  \nname: a\ndescription: Does X.\n---  \n"})
+        self.assertEqual(lint_skills.check_frontmatter(root), [])
+
+
+class DescriptionTests(unittest.TestCase):
+    def test_description_quoted_1024_passes(self):
+        root = make_repo(skill('"' + "a" * 1024 + '"'))
+        self.assertEqual(lint_skills.check_descriptions(root), [])
+
+    def test_description_1025_fails(self):
+        root = make_repo(skill('"' + "a" * 1025 + '"'))
+        problems = lint_skills.check_descriptions(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("1025 characters", problems[0].message)
+
+    def test_description_block_fails(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "---\nname: a\ndescription: >\n  Does X.\n---\n"})
+        problems = lint_skills.check_descriptions(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("block description", problems[0].message)
+
+    def test_description_unquoted_colon_passes(self):
+        root = make_repo(skill("Does X: then Y"))
+        self.assertEqual(lint_skills.check_descriptions(root), [])
+
+
+    def test_description_pipe_block_fails(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "---\nname: a\ndescription: |\n  Does X.\n---\n"})
+        problems = lint_skills.check_descriptions(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("block description", problems[0].message)
+
+    def test_description_single_quoted_1024_passes(self):
+        root = make_repo(skill("'" + "a" * 1024 + "'"))
+        self.assertEqual(lint_skills.check_descriptions(root), [])
+
+    def test_description_escaped_quote_counted_unescaped(self):
+        # 1023 characters plus one escaped quote: 1024 once unescaped, 1026 raw.
+        root = make_repo(skill('"' + "a" * 1023 + '\\"' + '"'))
+        self.assertEqual(lint_skills.check_descriptions(root), [])
+
+
+class LinkTests(unittest.TestCase):
+    def test_links_ok(self):
+        root = make_repo({"README.md": "[x](docs/a.md#top)\n", "docs/a.md": "Text.\n"})
+        self.assertEqual(lint_skills.check_links(root), [])
+
+    def test_links_broken(self):
+        root = make_repo({"README.md": "[x](docs/nope.md)\n"})
+        problems = lint_skills.check_links(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("broken link", problems[0].message)
+
+    def test_links_skill_example_ignored(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "[x](attempts/01.md)\n"})
+        self.assertEqual(lint_skills.check_links(root), [])
+
+    def test_links_skill_reference_broken(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "[x](references/nope.md)\n"})
+        self.assertEqual(len(lint_skills.check_links(root)), 1)
+
+    def test_links_in_code_ignored(self):
+        text = "Inline `[x](docs/nope.md)` here.\n\n```\n[x](docs/nope.md)\n```\n"
+        self.assertEqual(lint_skills.check_links(make_repo({"README.md": text})), [])
+
+
+    def test_links_ignored_targets(self):
+        text = "[x](#top)\n\n[x](https://a.b/c)\n\n[x](<a b>)\n"
+        self.assertEqual(lint_skills.check_links(make_repo({"README.md": text})), [])
+
+    def test_links_percent_encoded_path(self):
+        root = make_repo({"README.md": "[x](docs/a%20b.md)\n", "docs/a b.md": "Text.\n"})
+        self.assertEqual(lint_skills.check_links(root), [])
+
+    def test_links_skill_parent_reference_broken(self):
+        root = make_repo({"plugins/p/skills/a/SKILL.md": "[x](../references/nope.md)\n"})
+        self.assertEqual(len(lint_skills.check_links(root)), 1)
+
+    def test_links_untracked_file_checked(self):
+        root = make_repo({"README.md": "Text.\n"})
+        (root / "new.md").write_text("[x](nope.md)\n", encoding="utf-8")
+        problems = lint_skills.check_links(root)
+        self.assertEqual([p.path for p in problems], ["new.md"])
+
+    def test_links_non_ascii_folder_checked(self):
+        root = make_repo({"\u00e9/x.md": "[x](nope.md)\n"})
+        problems = lint_skills.check_links(root)
+        self.assertEqual([p.path for p in problems], ["\u00e9/x.md"])
+
+
+class HardWrapTests(unittest.TestCase):
+    def test_hard_wrap_detected(self):
+        problems = lint_skills.check_hard_wraps(make_repo({"README.md": "First line\nsecond line\n"}))
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0].line, 2)
+
+    def test_list_continuation_ok(self):
+        text = "- item\n  continuation\n\nParagraph.\n"
+        self.assertEqual(lint_skills.check_hard_wraps(make_repo({"README.md": text})), [])
+
+    def test_code_block_ignored(self):
+        text = "```\nline one\nline two\n```\n"
+        self.assertEqual(lint_skills.check_hard_wraps(make_repo({"README.md": text})), [])
+
+    def test_frontmatter_not_counted(self):
+        text = "---\nname: a\ndescription: b\n---\n\nParagraph.\n"
+        self.assertEqual(lint_skills.check_hard_wraps(make_repo({"README.md": text})), [])
+
+    def test_template_excluded(self):
+        files = {"templates/x.md": "First line\nsecond line\n", "docs/my-Template.md": "A\nB\n"}
+        self.assertEqual(lint_skills.check_hard_wraps(make_repo(files)), [])
+
+    def test_nested_fence(self):
+        text = "````\n```\nline one\n````\n\nParagraph.\n"
+        self.assertEqual(lint_skills.check_hard_wraps(make_repo({"README.md": text})), [])
+
+
+    def test_hard_wrap_non_ascii_folder_checked(self):
+        root = make_repo({"\u00e9/x.md": "First line\nsecond line\n"})
+        problems = lint_skills.check_hard_wraps(root)
+        self.assertEqual([p.path for p in problems], ["\u00e9/x.md"])
+
+    def test_hard_wrap_unicode_line_separator_not_a_wrap(self):
+        root = make_repo({"README.md": "First line\u2028second line\n"})
+        self.assertEqual(lint_skills.check_hard_wraps(root), [])
+
+    def test_hard_wrap_crlf_line_numbers(self):
+        root = make_repo({"README.md": "Ok.\r\n\r\nFirst\r\nsecond\r\n"})
+        problems = lint_skills.check_hard_wraps(root)
+        self.assertEqual([p.line for p in problems], [4])
+
+    def test_nested_fence_inner_prose_ignored(self):
+        text = "````\n```\nline one\nline two\n````\n\nParagraph.\n"
+        self.assertEqual(lint_skills.check_hard_wraps(make_repo({"README.md": text})), [])
+
+
+class WordSyncTests(unittest.TestCase):
+    SCRIPT = "plugins/reports/scripts/sync_word_skill.py"
+
+    def test_word_sync_no_script(self):
+        self.assertEqual(lint_skills.check_word_sync(make_repo({"README.md": "Text.\n"})), [])
+
+    def test_word_sync_script_fails(self):
+        root = make_repo({self.SCRIPT: "import sys\nsys.exit(1)\n"})
+        problems = lint_skills.check_word_sync(root)
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0].check, "word-sync")
+
+    def test_word_sync_script_passes(self):
+        root = make_repo({self.SCRIPT: "import sys\nsys.exit(0)\n"})
+        self.assertEqual(lint_skills.check_word_sync(root), [])
+
+
+class MainTests(unittest.TestCase):
+    def run_main(self, root):
+        with mock.patch.object(lint_skills, "ROOT", root), contextlib.redirect_stdout(io.StringIO()):
+            return lint_skills.main([])
+
+    def test_main_exit_codes(self):
+        files = plugin_files()
+        files.update(skill("Does X."))
+        self.assertEqual(self.run_main(make_repo(files)), 0)
+        files.update(skill("a" * 1025))
+        self.assertEqual(self.run_main(make_repo(files)), 1)
+
+    def test_main_output_sorted_with_summary(self):
+        files = plugin_files()
+        files["a.md"] = "Ok.\n\n[x](nope.md)\n\n[y](nope2.md)\n"
+        files["b.md"] = "First\nsecond\n"
+        buffer = io.StringIO()
+        with mock.patch.object(lint_skills, "ROOT", make_repo(files)), contextlib.redirect_stdout(buffer):
+            code = lint_skills.main([])
+        lines = buffer.getvalue().splitlines()
+        self.assertEqual(code, 1)
+        self.assertEqual([l.split(" ")[0] for l in lines[:-1]], ["a.md:3:", "a.md:5:", "b.md:2:"])
+        self.assertEqual(lines[-1], "3 problem(s) found.")
+
+    def test_main_git_failure_returns_2(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        err = io.StringIO()
+        with mock.patch.object(lint_skills, "ROOT", Path(tmp.name)), contextlib.redirect_stderr(err):
+            self.assertEqual(lint_skills.main([]), 2)
+        self.assertIn("lint_skills: cannot list files with git:", err.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

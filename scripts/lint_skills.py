@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Lint the Syntraq skills and manifests. Standard library only.
+
+Usage: python scripts/lint_skills.py
+"""
+import argparse
+import functools
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Iterator, List, NamedTuple, Optional, Tuple
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parent.parent
+
+PROSE_EXCLUDED = re.compile(r"([-*+]\s|\d+[.)](\s|$)|#|\||>|<|!\[|\[\^|---|===|\*\*\*|:::|\$\$)")
+LINK = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+SKILL_LINK = re.compile(r"^(\.\./)*(references?|templates|scripts|assets)/")
+VERSION = re.compile(r"^\d+\.\d+\.\d+$")
+
+
+class Problem(NamedTuple):
+    path: str
+    line: int
+    check: str
+    message: str
+
+    def format(self) -> str:
+        if self.line == 0:
+            return f"{self.path}: [{self.check}] {self.message}"
+        return f"{self.path}:{self.line}: [{self.check}] {self.message}"
+
+
+def rel(root: Path, path: Path) -> str:
+    return path.resolve().relative_to(root.resolve()).as_posix()
+
+
+def read_lines(path: Path) -> List[str]:
+    """Lines of a UTF-8 file (BOM dropped), split on \\n or \\r\\n only."""
+    lines = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return lines
+
+
+@functools.lru_cache(maxsize=None)
+def md_files(root: Path) -> Tuple[Path, ...]:
+    out = subprocess.run(
+        ["git", "-c", "core.quotepath=off", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
+        cwd=root, capture_output=True, text=True, check=True, encoding="utf-8",
+    ).stdout
+    return tuple(sorted(root / n for n in set(out.splitlines()) if n and (root / n).is_file()))
+
+
+@functools.lru_cache(maxsize=None)
+def md_docs(root: Path) -> Tuple[Tuple[Path, str, List[str]], ...]:
+    """Every .md file as (path, path relative to root, lines), read once."""
+    return tuple((p, rel(root, p), read_lines(p)) for p in md_files(root))
+
+
+def skill_docs(root: Path) -> Iterator[Tuple[Path, str, Optional[List[str]]]]:
+    """Every SKILL.md as (path, relative path, frontmatter lines or None); the frontmatter starts at file line 2."""
+    for path in sorted(root.glob("plugins/*/skills/*/SKILL.md")):
+        front, _ = split_frontmatter(read_lines(path))
+        yield path, rel(root, path), front
+
+
+def split_frontmatter(lines: List[str]) -> Tuple[Optional[List[str]], int]:
+    if lines and lines[0].rstrip() == "---":
+        for i in range(1, len(lines)):
+            if lines[i].rstrip() == "---":
+                return lines[1:i], i + 1
+    return None, 0
+
+
+def fence_states(lines: List[str], start: int = 0) -> List[bool]:
+    """For each line, True when it is a code fence or inside a fenced block."""
+    states = [False] * len(lines)
+    fence = None  # (character, length) of the open fence
+    for i in range(start, len(lines)):
+        s = lines[i].strip()
+        m = re.match(r"^(`{3,}|~{3,})", s)
+        if fence is None:
+            if m:
+                fence = (m.group(1)[0], len(m.group(1)))
+                states[i] = True
+        else:
+            states[i] = True
+            if s and set(s) == {fence[0]} and len(s) >= fence[1]:
+                fence = None
+    return states
+
+
+def find_field(front: List[str], field: str) -> Optional[Tuple[int, str]]:
+    """File line (1-based) and stripped value of the first `field:` line of the frontmatter."""
+    for i, line in enumerate(front):
+        if line.startswith(field + ":"):
+            return i + 2, line[len(field) + 1:].strip()
+    return None
+
+
+def unquote_scalar(v: str) -> str:
+    """Drop the quotes around a YAML scalar, undoing its escapes."""
+    if len(v) > 1 and v[0] == v[-1]:
+        if v[0] == '"':
+            return v[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+        if v[0] == "'":
+            return v[1:-1].replace("''", "'")
+    return v
+
+
+def load_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8")), None
+    except (OSError, ValueError) as e:
+        return None, e
+
+
+def check_manifests(root: Path) -> List[Problem]:
+    problems = []
+    mp = ".claude-plugin/marketplace.json"
+    data, err = load_json(root / mp)
+    if err:
+        return [Problem(mp, 0, "manifests", f"invalid JSON: {err}")]
+    plugins = data.get("plugins") if isinstance(data, dict) else None
+    if not isinstance(plugins, list):
+        return [Problem(mp, 0, "manifests", "'plugins' must be a list")]
+    listed = set()
+    for i, entry in enumerate(plugins):
+        name = entry.get("name") if isinstance(entry, dict) else None
+        source = entry.get("source") if isinstance(entry, dict) else None
+        if not isinstance(name, str) or not isinstance(source, str):
+            problems.append(Problem(mp, 0, "manifests", f"plugins[{i}] needs 'name' and 'source'"))
+            continue
+        listed.add((root / source).resolve())
+        pj = root / source / ".claude-plugin" / "plugin.json"
+        if not pj.is_file():
+            problems.append(Problem(mp, 0, "manifests", f"plugins[{i}] '{name}': {source}/.claude-plugin/plugin.json not found"))
+            continue
+        pdata, err = load_json(pj)
+        rpj = rel(root, pj)
+        if err:
+            problems.append(Problem(rpj, 0, "manifests", f"invalid JSON: {err}"))
+            continue
+        pname = pdata.get("name") if isinstance(pdata, dict) else None
+        if pname != name:
+            problems.append(Problem(rpj, 0, "manifests", f"name '{pname}' differs from the marketplace entry '{name}'"))
+        version = pdata.get("version") if isinstance(pdata, dict) else None
+        if not isinstance(version, str) or not VERSION.match(version):
+            problems.append(Problem(rpj, 0, "manifests", f"version '{version}' is not MAJOR.MINOR.PATCH"))
+    plugins_dir = root / "plugins"
+    if plugins_dir.is_dir():
+        for folder in sorted(plugins_dir.iterdir()):
+            if folder.is_dir() and folder.resolve() not in listed:
+                problems.append(Problem(f"plugins/{folder.name}", 0, "manifests", "plugin folder is not listed in .claude-plugin/marketplace.json"))
+    return problems
+
+
+def check_frontmatter(root: Path) -> List[Problem]:
+    problems = []
+    for path, rp, front in skill_docs(root):
+        if front is None:
+            problems.append(Problem(rp, 1, "frontmatter", "missing YAML frontmatter (--- ... ---)"))
+            continue
+        name = find_field(front, "name")
+        if name is None:
+            problems.append(Problem(rp, 1, "frontmatter", "frontmatter has no 'name'"))
+        else:
+            value = unquote_scalar(name[1])
+            if value != path.parent.name:
+                problems.append(Problem(rp, name[0], "frontmatter", f"name '{value}' differs from the folder '{path.parent.name}'"))
+        if find_field(front, "description") is None:
+            problems.append(Problem(rp, 1, "frontmatter", "frontmatter has no 'description'"))
+    return problems
+
+
+def check_descriptions(root: Path) -> List[Problem]:
+    problems = []
+    for _, rp, front in skill_docs(root):
+        found = find_field(front, "description") if front is not None else None
+        if found is None:
+            continue
+        line, v = found
+        if v[:1] in (">", "|"):
+            problems.append(Problem(rp, line, "descriptions", "block description (> or |): write it on one line"))
+            continue
+        v = unquote_scalar(v)
+        if len(v) > 1024:
+            problems.append(Problem(rp, line, "descriptions", f"description has {len(v)} characters (max 1024)"))
+    return problems
+
+
+def check_links(root: Path) -> List[Problem]:
+    problems = []
+    for path, rp, lines in md_docs(root):
+        parts = rp.split("/")
+        in_skill = len(parts) > 3 and parts[0] == "plugins" and parts[2] == "skills"
+        fenced = fence_states(lines)
+        for i, line in enumerate(lines):
+            if fenced[i]:
+                continue
+            text = re.sub(r"`[^`]*`", "", line)
+            for m in LINK.finditer(text):
+                u = m.group(1)
+                if SCHEME.match(u) or u.startswith("#") or "<" in u:
+                    continue
+                u = unquote(re.split(r"[#?]", u)[0])
+                if in_skill and not SKILL_LINK.match(u):
+                    continue
+                if not (path.parent / u).exists():
+                    problems.append(Problem(rp, i + 1, "links", f"broken link: {u}"))
+    return problems
+
+
+def check_hard_wraps(root: Path) -> List[Problem]:
+    problems = []
+    for _, rp, lines in md_docs(root):
+        parts = rp.split("/")
+        if "templates" in parts[:-1] or "template" in parts[-1].lower():
+            continue
+        _, start = split_frontmatter(lines)
+        fenced = fence_states(lines, start)
+        previous_prose = False
+        for i in range(start, len(lines)):
+            line = lines[i]
+            s = line.strip()
+            prose = (
+                not fenced[i]
+                and s != ""
+                and not line.startswith("    ")
+                and not line.startswith("\t")
+                and not PROSE_EXCLUDED.match(s)
+            )
+            if prose and previous_prose:
+                problems.append(Problem(rp, i + 1, "hard-wraps", "hard-wrapped line: join it with the line above (one paragraph per line)"))
+            previous_prose = prose
+    return problems
+
+
+def check_word_sync(root: Path) -> List[Problem]:
+    script = root / "plugins/reports/scripts/sync_word_skill.py"
+    if not script.exists():
+        return []
+    result = subprocess.run([sys.executable, str(script), "--check"], cwd=root, capture_output=True)
+    if result.returncode != 0:
+        return [Problem("plugins/reports/references", 0, "word-sync", "the -word skills' copies are out of date: run python plugins/reports/scripts/sync_word_skill.py")]
+    return []
+
+
+CHECKS = [check_manifests, check_frontmatter, check_descriptions, check_links, check_hard_wraps, check_word_sync]
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except AttributeError:
+        pass
+    parser = argparse.ArgumentParser(description="Lint the Syntraq skills and manifests.")
+    parser.parse_args(argv)
+    md_files.cache_clear()
+    md_docs.cache_clear()
+    try:
+        md_files(ROOT)
+    except (OSError, subprocess.CalledProcessError) as e:
+        print(f"lint_skills: cannot list files with git: {e}", file=sys.stderr)
+        return 2
+    problems: List[Problem] = []
+    for check in CHECKS:
+        problems.extend(check(ROOT))
+    problems.sort(key=lambda p: (p.path, p.line))
+    for p in problems:
+        print(p.format())
+    if problems:
+        print(f"{len(problems)} problem(s) found.")
+        return 1
+    print("OK: no problems found.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
