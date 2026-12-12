@@ -37,6 +37,8 @@ The user's request for this run wins over these defaults ("faz a análise toda c
    git diff --name-only origin/<base>...<head> -- <path>
    ```
 
+   For **uncommitted changes** (a caller asked for them, or the user chose them below), the inventory is `git diff --stat HEAD -- <path>` and `git diff --name-only HEAD -- <path>` (staged and unstaged) plus the untracked files below — never the committed `origin/<base>...<head>` range.
+
    If this is empty **and the target was the current branch**, check the working tree (`git status --short --untracked-files=all`, `git diff --stat`, `git diff --staged --stat`): when there are uncommitted changes, the user probably meant them — ask with `AskUserQuestion` whether to review them (then diff against `HEAD`, staged and unstaged) instead of reporting an empty diff.
 
    **Uncommitted changes always include new files.** `git diff HEAD` does not show untracked files, and new files are often most of a change. List them with `git ls-files --others --exclude-standard`, review each one in full as an added file, and put them in the agents' file lists marked *new, untracked*.
