@@ -13,6 +13,16 @@ This skill produces **three things, in this order**, and the order is the point:
 
 **Who does what.** You (the main agent) take the request, investigate, ask, write the spec and get it accepted (Phases 0–2). The implementation, verification and `RESULT.md` (Phases 3–5) are **delegated to fresh agents, one per PR, that receive nothing but the approved spec** (plus the project's own files it reads itself) — no chat history, no your-side reasoning. That is deliberate: if the README cannot carry the change on its own, the plan was not ready, and it is better to find out from an implementer who has only the page than to have your memory silently fill the gaps. Phase 6 (verify and report) is yours again.
 
+**Which model does what.** The spec is where the hard thinking happens, so it is written by the strongest model: Phases 0–2 and Phase 6 run in the main session, which should be Opus. The implementers get a spec that leaves nothing to invent (see "§3 leaves nothing to invent"), and that is what lets a cheaper model build it well. The implementer model is resolved in this order, first match wins:
+
+1. **The user's request** for this run — "implementa com opus", "usa sonnet nos agentes".
+2. **The project's conventions file** — a line such as `Agent models (Claude Code): implementer=sonnet` in `AGENTS.md` / `CLAUDE.md`. It is versioned and visible to everyone working on the repo; mark it as Claude Code's, because other agents (Codex, Cursor) do not know these names.
+3. **The default: `sonnet`.**
+
+Pass the result as the `model` parameter of every implementer `Agent` call, and say in the gate summary which model will implement and where that choice came from. Do not use the agent's memory as a source: it lives on one machine and nobody else sees it. When the session is not Opus, say so once at the start: the spec is the part that needs it. A client whose agent tool has no `model` parameter runs the implementers on whatever it has; say so.
+
+An implementer that comes back with "the spec is ambiguous" is a spec defect, not a model problem: fix the spec (Phase 3 explains how), never relaunch with a bigger model to paper over it. Only when the gate fails twice on a spec with no gap may you relaunch that PR's agent once with `opus`, and say so in the report.
+
 **One spec, one or more PRs.** The spec plans the whole change, and its §6 splits it into pull requests that are each **one testable functionality**, small enough to review well (see "Slicing the change into PRs" in Phase 2). PRs that do not depend on each other are implemented **at the same time**, each in its own git worktree on its own branch from the base; a PR that depends on another waits until that one is merged. Each run of this skill delivers one **wave** — every PR whose dependencies are already merged. Later waves come from later runs ("continua o F0007", "faz os próximos PRs"; see "Continuing a multi-PR change"). Most changes fit in a single PR, and then it is one run, as always.
 
 Both documents live in the **same folder**. The same process — plan gate, README before code, RESULT after — applies identically to all three change types below. Urgency is not a reason to skip the record; a hotfix done at 2am is exactly when a written "what and why" matters most.
@@ -180,7 +190,7 @@ Split the change into PRs before writing §6. A change that fits in one PR stays
 
    **Before the gate, read §3 as the implementer would.** Go through it phase by phase with only the README and the repo in mind, and list every point where you would still have to choose something: a name, a signature, a file location, a value, a message, a library, a behaviour on an edge case. Settle each one — ask with `AskUserQuestion` if it is the user's call, otherwise decide and record it under *Decisions* — and write it into §3. Then check §6 against the slicing rules: every inventory item is in a PR, every PR has a "How to test" block, no two PRs of the same wave share a file, and the closing PR is named.
 
-3. **PLAN GATE — show a summary, point at the file, wait.** Post in chat a short summary that fits on one screen: the situation, the key decisions and why, the PRs (one line each: functionality, estimated lines, depends on, wave) and the branches and worktrees the first wave will create, what's deliberately out of scope, and the record's file path. **Do not paste the whole README into chat** — say the full plan is in that file if the user wants to read it in detail. Then **ask whether the user accepts the spec** with `AskUserQuestion` ("Aceitas a spec?" → **"Sim, implementa"** / **"Não, quero alterar"**) and **end the turn. Do not start Phase 3 while this is open**, and do not touch any code. Never treat silence, or an earlier "implementa isto" about the *request*, as acceptance of the *spec* — they have not seen it yet.
+3. **PLAN GATE — show a summary, point at the file, wait.** Post in chat a short summary that fits on one screen: the situation, the key decisions and why, the PRs (one line each: functionality, estimated lines, depends on, wave) and the branches and worktrees the first wave will create, the model that will implement and where that choice came from (user / conventions file / default), what's deliberately out of scope, and the record's file path. **Do not paste the whole README into chat** — say the full plan is in that file if the user wants to read it in detail. Then **ask whether the user accepts the spec** with `AskUserQuestion` ("Aceitas a spec?" → **"Sim, implementa"** / **"Não, quero alterar"**) and **end the turn. Do not start Phase 3 while this is open**, and do not touch any code. Never treat silence, or an earlier "implementa isto" about the *request*, as acceptance of the *spec* — they have not seen it yet.
 
 4. **Accept edits.** If the user asks to change the plan — from the summary alone, or after opening the file — revise the README itself (it's still a draft) and re-show an updated summary and the question again. Only an explicit acceptance ("sim", "ok", "avança", "implementa") opens the gate to Phase 3. On acceptance, set the README's state to approved (that is the one edit allowed after the gate).
 
@@ -190,7 +200,7 @@ Split the change into PRs before writing §6. A change that fits in one PR stays
 
 ## Phase 3 — Implementation (delegated to a fresh agent)
 
-**You do not implement.** Once the spec is accepted, implement the current **wave** — every PR in §6 whose dependencies are all merged (on the first run, the PRs with no dependencies). Each PR gets **one** agent of its own, launched with the `Agent` tool: `subagent_type: "general-purpose"`, **never `"fork"`** (a fork inherits this conversation, which is exactly what must not happen).
+**You do not implement.** Once the spec is accepted, implement the current **wave** — every PR in §6 whose dependencies are all merged (on the first run, the PRs with no dependencies). Each PR gets **one** agent of its own, launched with the `Agent` tool: `subagent_type: "general-purpose"`, **never `"fork"`** (a fork inherits this conversation, which is exactly what must not happen), and `model` set to the implementer model resolved in "Which model does what" (`sonnet` unless the user or the conventions file says otherwise).
 
 **Where each PR is built.** The first PR of the wave is built in this checkout, on its branch (the spec is already here). Every other PR of the wave gets its own git worktree, outside the repository, on a new branch cut from the freshly fetched base:
 
@@ -274,7 +284,7 @@ Wait until every agent of the wave has finished. Each agent's report is its clai
 Short and factual:
 
 - **Type and record folder** — feature/bugfix/hotfix, the path, and confirmation that the README and the RESULT file(s) are where they should be.
-- **PRs of this wave** — one block per PR: number of the total, the functionality, branch, working directory (this checkout or the worktree path), and its **"How to test"** steps so the user can try it on the branch before merging.
+- **PRs of this wave** — one block per PR: number of the total, the functionality, the model that implemented it (and any relaunch with `opus`, with why), branch, working directory (this checkout or the worktree path), and its **"How to test"** steps so the user can try it on the branch before merging.
 - **What was built** — one line per §1 inventory item, closed or not, and which PR closed it.
 - **Files changed** — the full list, per PR.
 - **Gate** — the commands you ran and their real results, with the baseline.
