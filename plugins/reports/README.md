@@ -1,5 +1,7 @@
 # `reports` — Relatórios académicos
 
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=reports-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=reports-v&expanded=true)
+
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
 Relatórios académicos (estágio, tese, trabalhos de cadeira), em Word ou LaTeX: começar a partir do teu template, escrever secções e rever. A regra de ouro: **nunca escrevem diretamente no teu texto**. Tudo chega como sugestão e comentário, e és tu a aceitar ou recusar. A única exceção é a `report-new`, que escreve a capa e o esqueleto dos capítulos diretamente, mas só num documento novo criado a partir do template.

@@ -37,6 +37,11 @@ def plugin_files(name="p", version="1.0.0"):
     }
 
 
+def changelog_file(name="p", version="1.0.0"):
+    text = f"# Histórico de versões — {name}\n\nMudanças de cada versão do plugin `{name}`.\n\n## {version} (2026-01-01)\n\nPrimeira versão.\n"
+    return {f"plugins/{name}/CHANGELOG.md": text}
+
+
 def skill(description, name="a"):
     return {f"plugins/p/skills/{name}/SKILL.md": f"---\nname: {name}\ndescription: {description}\n---\n\n# Skill\n"}
 
@@ -294,8 +299,10 @@ class ChangelogTests(unittest.TestCase):
         files["plugins/p/CHANGELOG.md"] = text
         return make_repo(files)
 
-    def test_changelog_absent_passes(self):
-        self.assertEqual(lint_skills.check_changelogs(make_repo(plugin_files())), [])
+    def test_changelog_missing_fails(self):
+        problems = lint_skills.check_changelogs(make_repo(plugin_files()))
+        self.assertEqual([(p.path, p.line, p.check) for p in problems], [("plugins/p/CHANGELOG.md", 0, "changelog")])
+        self.assertIn("missing CHANGELOG.md", problems[0].message)
 
     def test_changelog_ok(self):
         text = self.changelog("p", ("1.1.0", "2026-02-01", "Text."), ("1.0.0", "2026-01-01", "First."))
@@ -347,6 +354,7 @@ class ChangelogTests(unittest.TestCase):
 class VersionTests(unittest.TestCase):
     def base_repo(self):
         files = plugin_files()
+        files.update(changelog_file())
         files["plugins/p/README.md"] = "Text.\n"
         files["plugins/p/skills/a/SKILL.md"] = "Text.\n"
         root = make_repo(files)
@@ -416,6 +424,7 @@ class MainTests(unittest.TestCase):
 
     def test_main_exit_codes(self):
         files = plugin_files()
+        files.update(changelog_file())
         files.update(skill("Does X."))
         self.assertEqual(self.run_main(make_repo(files)), 0)
         files.update(skill("a" * 1025))
@@ -423,6 +432,7 @@ class MainTests(unittest.TestCase):
 
     def test_main_output_sorted_with_summary(self):
         files = plugin_files()
+        files.update(changelog_file())
         files["a.md"] = "Ok.\n\n[x](nope.md)\n\n[y](nope2.md)\n"
         files["b.md"] = "First\nsecond\n"
         buffer = io.StringIO()

@@ -1,5 +1,7 @@
 # `study` — Estudo
 
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=study-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=study-v&expanded=true)
+
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
 Skills de estudo que trabalham por cima de uma knowledge base em modo research (criada pelo [`knowledge-base`](../knowledge-base/README.md)): leem o que está em `raw/` — slides, livros, fichas, exames antigos, sem impor nenhuma estrutura — e na `wiki/`, escrevem o conhecimento na wiki e o material de estudo numa pasta de finalidade de `outputs/<cadeira>/` (o nome não vem fixo: é registado no `outputs/README.md` da KB, na língua dela — por exemplo `estudo/`).
