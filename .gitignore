@@ -24,3 +24,6 @@ tmp/
 
 # Claude Code local overrides
 .claude/settings.local.json
+
+# Eval results (claude plugin eval)
+plugins/*/evals/results/
