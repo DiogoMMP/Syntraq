@@ -48,7 +48,7 @@ claude --plugin-dir ./plugins/dev-tools
 
 ## Plugins
 
-### [`git-workflow`](plugins/git-workflow/README.md) — Git & GitHub [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=git-workflow-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=git-workflow-v&expanded=true)
+### [`git-workflow`](plugins/git-workflow/README.md) — Git & GitHub [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=git-workflow-v*&label=vers%C3%A3o)](plugins/git-workflow/CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -59,7 +59,7 @@ claude --plugin-dir ./plugins/dev-tools
 | `review-pr` | Revê um PR e publica uma review no GitHub com a conta da pasta: aprova ou pede alterações quando és reviewer |
 | `release-notes` | Escreve as notas de uma versão (CHANGELOG ou release) em linguagem que quem não é técnico percebe, a partir dos commits; é chamada pela `commit-push` quando sobe uma versão |
 
-### [`dev-tools`](plugins/dev-tools/README.md) — Desenvolvimento [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=dev-tools-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=dev-tools-v&expanded=true)
+### [`dev-tools`](plugins/dev-tools/README.md) — Desenvolvimento [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=dev-tools-v*&label=vers%C3%A3o)](plugins/dev-tools/CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -69,7 +69,7 @@ claude --plugin-dir ./plugins/dev-tools
 | `clean-architecture` | Cria (ou reorganiza) um projeto em Clean Architecture |
 | `write-tests` | Escreve testes unitários e/ou de integração, em qualquer stack |
 
-### [`project-docs`](plugins/project-docs/README.md) — Documentação técnica [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=project-docs-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=project-docs-v&expanded=true)
+### [`project-docs`](plugins/project-docs/README.md) — Documentação técnica [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=project-docs-v*&label=vers%C3%A3o)](plugins/project-docs/CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -77,7 +77,7 @@ claude --plugin-dir ./plugins/dev-tools
 | `update-docs` | Põe a documentação em dia com uma alteração, tocando só nas secções que o diff afeta |
 | `create-adr` | Regista uma decisão de arquitetura (ADR) na pasta de ADRs do repositório |
 
-### [`knowledge-base`](plugins/knowledge-base/README.md) — Knowledge base pessoal [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=knowledge-base-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=knowledge-base-v&expanded=true)
+### [`knowledge-base`](plugins/knowledge-base/README.md) — Knowledge base pessoal [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=knowledge-base-v*&label=vers%C3%A3o)](plugins/knowledge-base/CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -89,7 +89,7 @@ claude --plugin-dir ./plugins/dev-tools
 | `wiki-lint` | Health check da `wiki/` (links partidos, órfãos, etc.) |
 | `dashboard` | `dashboard.html` na raiz da KB, com menus: visão geral, uma página por UC, fontes, wiki, outputs e atividade |
 
-### [`study`](plugins/study/README.md) — Estudo [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=study-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=study-v&expanded=true)
+### [`study`](plugins/study/README.md) — Estudo [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=study-v*&label=vers%C3%A3o)](plugins/study/CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -105,7 +105,7 @@ claude --plugin-dir ./plugins/dev-tools
 | `flashcards` | Cria flashcards para o Anki |
 | `study-plan` | Faz o plano de estudo, dia a dia, até aos exames |
 
-### [`reports`](plugins/reports/README.md) — Relatórios académicos [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=reports-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=reports-v&expanded=true)
+### [`reports`](plugins/reports/README.md) — Relatórios académicos [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=reports-v*&label=vers%C3%A3o)](plugins/reports/CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |

@@ -1,6 +1,6 @@
 # `knowledge-base` — Knowledge base pessoal
 
-[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=knowledge-base-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=knowledge-base-v&expanded=true)
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=knowledge-base-v*&label=vers%C3%A3o)](CHANGELOG.md)
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 

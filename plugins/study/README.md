@@ -1,6 +1,6 @@
 # `study` — Estudo
 
-[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=study-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=study-v&expanded=true)
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=study-v*&label=vers%C3%A3o)](CHANGELOG.md)
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
