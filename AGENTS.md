@@ -16,10 +16,12 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 - `python scripts/test_lint_skills.py` — the lint's own tests
 - `python scripts/release_plugins.py` — show the tags and releases the release workflow would create (`--publish` creates them; CI does it on main)
 - `python scripts/test_release_plugins.py` — its tests
+- `python scripts/run_evals.py` — run the behaviour evals (`claude plugin eval`) of the skills changed since `origin/main`, by hand before committing a skill change (`--skill`, `--plugin`, `--all`, `--dry-run`)
+- `python scripts/test_run_evals.py` — its tests
 
 ### CI
 
-`.github/workflows/lint.yml` runs the lint's tests and the lint on every PR to `main` and every push to `main`, and on PRs also `python scripts/lint_skills.py --base origin/main` (a changed plugin must have a higher version, except for its README and CHANGELOG). The GitGuardian app also runs on PRs. `.github/workflows/release.yml` creates the tags and releases on every push to `main` that changes a CHANGELOG or a `plugin.json`. The lint is not a substitute for `claude plugin validate`: run both before every commit.
+`.github/workflows/lint.yml` runs the lint's tests and the lint on every PR to `main` and every push to `main`, and on PRs also `python scripts/lint_skills.py --base origin/main` (a changed plugin must have a higher version, except for its README, CHANGELOG and evals/). The GitGuardian app also runs on PRs. `.github/workflows/release.yml` creates the tags and releases on every push to `main` that changes a CHANGELOG or a `plugin.json`. The lint is not a substitute for `claude plugin validate`: run both before every commit. The behaviour evals never run in CI.
 
 ## Architecture
 
@@ -30,6 +32,7 @@ plugins/<plugin>/
   README.md                         # the plugin's skills in detail (Portuguese)
   CHANGELOG.md                      # the plugin's versions, newest first (Portuguese)
   skills/<skill>/SKILL.md           # one skill, with templates/ or references/ beside it when needed
+  evals/<skill>--<case>/            # behaviour evals (claude plugin eval)
   references/  scripts/             # rules and scripts shared by the plugin's skills
 scripts/                            # the skill lint and its tests
 .githooks/                          # the pre-commit hook
@@ -39,6 +42,7 @@ scripts/                            # the skill lint and its tests
 
 - **Skill descriptions** — the frontmatter `description` is one line (no `>` or `|` block) of 1024 characters or fewer, in double quotes when it contains `: `; `python scripts/lint_skills.py` checks it.
 - **Adding or renaming a skill** — update the plugin's description in both `marketplace.json` and its `plugin.json`, the plugin's `README.md`, and the table in the root `README.md`.
+- **Evals** — every skill has a trigger case, `plugins/<plugin>/evals/<skill>--trigger/`; pressure scenarios are `<skill>--<scenario>/`. Format in `docs/testing.md`. Run `python scripts/run_evals.py` before committing a skill change.
 - **Credits** — when a skill adapts an idea from another project, add a *Credits* section to the skill naming the source and its license, and a line under *Créditos* in the root `README.md`.
 - **Skills for knowledge bases** (`knowledge-base`, `study`) never assume the KB folder uses git, and never impose a structure on `raw/`: they discover it.
 - **Questions to the user inside a skill** always go through `AskUserQuestion`, recommended option first.
