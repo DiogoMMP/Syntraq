@@ -132,8 +132,18 @@ class DescriptionTests(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("block description", problems[0].message)
 
-    def test_description_unquoted_colon_passes(self):
+    def test_description_unquoted_colon_fails(self):
         root = make_repo(skill("Does X: then Y"))
+        problems = lint_skills.check_descriptions(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("unquoted description contains ': '", problems[0].message)
+
+    def test_description_quoted_colon_passes(self):
+        root = make_repo(skill('"Does X: then Y"'))
+        self.assertEqual(lint_skills.check_descriptions(root), [])
+
+    def test_description_unquoted_colon_without_space_passes(self):
+        root = make_repo(skill("Does X, e.g. 'http://host'"))
         self.assertEqual(lint_skills.check_descriptions(root), [])
 
 

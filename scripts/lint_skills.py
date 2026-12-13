@@ -198,6 +198,8 @@ def check_descriptions(root: Path) -> List[Problem]:
         if v[:1] in (">", "|"):
             problems.append(Problem(rp, line, "descriptions", "block description (> or |): write it on one line"))
             continue
+        if v[:1] not in ('"', "'") and ": " in v:
+            problems.append(Problem(rp, line, "descriptions", "unquoted description contains ': ' (invalid YAML): wrap it in double quotes"))
         v = unquote_scalar(v)
         if len(v) > 1024:
             problems.append(Problem(rp, line, "descriptions", f"description has {len(v)} characters (max 1024)"))
