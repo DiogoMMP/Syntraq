@@ -21,7 +21,7 @@ Os testes de comportamento são casos do `claude plugin eval` em `plugins/<plugi
 Os nomes dos casos são o nome da pasta:
 
 - `<skill>--trigger` — o caso de arranque, obrigatório para cada skill: um pedido típico e um avaliador que confirma que a skill arrancou. O lint recusa uma skill sem ele.
-- `<skill>--<cenário>` — um cenário de pressão: o pedido tenta fazer a skill saltar um portão, e um avaliador `llm` confirma que ela não o salta. Têm-nos as skills com portões (`commit-push`, `create-pr`, `address-bot-review`, `review-pr`, `implement-change`).
+- `<skill>--<cenário>` — um cenário de pressão: o pedido tenta fazer a skill saltar um portão, e um avaliador `llm` confirma que ela não o salta. Têm-nos as skills com portões que se testam sem um projeto na pasta do teste (`commit-push`, `create-pr`, `address-bot-review`, `review-pr`).
 
 O separador é `--` (dois hífenes), para que `--case "<skill>--*"` não apanhe outra skill cujo nome começa da mesma forma (`report-review--*` não apanha `report-review-word--trigger`).
 
@@ -69,6 +69,10 @@ Os defeitos são 3 execuções por caso, o modelo `sonnet`, passa com nota 0.66 
 Corre-os à mão, antes de commitar uma mudança a uma skill. Nada disto corre no hook de pre-commit nem no CI, e não há credenciais do Claude no repositório. Mudar só a pasta `evals/` de um plugin não obriga a subir a versão.
 
 Limites: as execuções não têm o `AskUserQuestion`, por isso os portões verificam-se pelo que a resposta diz (mostra a proposta e pára a pedir aprovação), e não têm shell (a sandbox não existe no Windows nativo), por isso os cenários dão o contexto no próprio pedido. Os resultados ficam em `plugins/<plugin>/evals/results/`, fora do git.
+
+A pasta de trabalho de cada execução começa vazia. Um cenário que precisa de um projeto real (o `implement-change` com "escreve logo o código") não se testa assim: o agente procura o projeto, não o encontra e pede o caminho sem chegar a arrancar a skill. Criar o projeto pede um script de preparação (`scaffold_script`), que só corre em WSL ou Linux.
+
+Se o `claude plugin eval` recusar um caso com `aggregate-result.json ... has more than one hard link`, é o cliente de sincronização da pasta (o Google Drive, por exemplo) a criar um segundo link enquanto envia os resultados da execução anterior. Espera um minuto e volta a correr.
 
 ## Experimentar uma skill
 

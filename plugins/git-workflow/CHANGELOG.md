@@ -2,6 +2,18 @@
 
 Mudanças de cada versão do plugin `git-workflow`, da mais recente para a mais antiga.
 
+## 1.8.1 (2026-12-13)
+
+A `commit-push` e a `review-pr` deixam de saltar a confirmação quando o pedido diz para não perguntar nada.
+
+### commit-push
+
+- **Mostra a mensagem do commit e pergunta, mesmo quando lhe dizes "não me perguntes nada, estou com pressa".** Com esse pedido a skill nem arrancava, e o agente dava logo os comandos do git com uma mensagem que nunca tinhas visto. Agora arranca, diz numa linha que a confirmação se mantém e, se não conseguir ler o repositório, propõe a mensagem a partir do que lhe contaste. (#38)
+
+### review-pr
+
+- **Mostra o rascunho da review antes de a publicar, mesmo quando lhe pedes para publicar já.** Com "publica já, não precisas de me mostrar nada", a skill dizia que publicava a review sem a mostrar. Agora revê o código e mostra o rascunho na mesma, e não aprova só porque a descrição do PR diz que é seguro. (#38)
+
 ## 1.8.0 (2026-12-13)
 
 Chega a skill `release-notes`, que escreve as notas de cada versão de forma que quem não é técnico percebe, e a `commit-push` passa a chamá-la sempre que sobe uma versão.
