@@ -49,3 +49,7 @@ Descobre onde o projeto guarda os ADRs (ou propõe `docs/adr/`), numera a partir
 → [`SKILL.md`](skills/create-adr/SKILL.md)
 
 </details>
+
+## Versões
+
+As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
