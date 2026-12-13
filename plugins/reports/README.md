@@ -74,3 +74,7 @@ Nada pessoal fica neste repositório. Instituição, curso, estilo de referênci
 - Alterações controladas e comentários nativos do Word.
 - Não consegue desligar o "Restringir edição" por ti: lembra-te de o fazer em Rever, Restringir Edição, Parar Proteção.
 - As skills `-word` são autónomas: têm cópias das regras e da lista na própria pasta. Depois de mudar algo em `references/`, corre `python plugins/reports/scripts/sync_word_skill.py` (com `--check` só confirma).
+
+## Versões
+
+As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
