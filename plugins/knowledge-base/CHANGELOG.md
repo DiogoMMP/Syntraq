@@ -2,6 +2,12 @@
 
 Mudanças de cada versão do plugin `knowledge-base`, da mais recente para a mais antiga.
 
+## 2.4.3 (2026-12-13)
+
+A skill `dashboard` volta a ser reconhecida: o Claude Code já lê a sua descrição e chama-a quando pedes o dashboard.
+
+- **A skill `dashboard` carrega outra vez com o nome e a descrição.** Um `: ` no meio da descrição partia o cabeçalho da skill, e o Claude Code carregava-a sem nenhum dos seus campos, por isso não a chamava sozinho quando pedias o dashboard. A descrição está agora entre aspas.
+
 ## 2.4.2 (2026-12-01)
 
 A ligação do dashboard à pasta da KB deixa de falhar em silêncio: quando algo corre mal, a página diz o que aconteceu e o que fazer.

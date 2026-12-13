@@ -37,7 +37,7 @@ scripts/                            # the skill lint and its tests
 
 ## Conventions
 
-- **Skill descriptions** — the frontmatter `description` is one line (no `>` or `|` block) of 1024 characters or fewer; `python scripts/lint_skills.py` checks it.
+- **Skill descriptions** — the frontmatter `description` is one line (no `>` or `|` block) of 1024 characters or fewer, in double quotes when it contains `: `; `python scripts/lint_skills.py` checks it.
 - **Adding or renaming a skill** — update the plugin's description in both `marketplace.json` and its `plugin.json`, the plugin's `README.md`, and the table in the root `README.md`.
 - **Credits** — when a skill adapts an idea from another project, add a *Credits* section to the skill naming the source and its license, and a line under *Créditos* in the root `README.md`.
 - **Skills for knowledge bases** (`knowledge-base`, `study`) never assume the KB folder uses git, and never impose a structure on `raw/`: they discover it.
