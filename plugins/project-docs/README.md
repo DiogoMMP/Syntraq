@@ -1,5 +1,7 @@
 # `project-docs` — Documentação técnica
 
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=project-docs-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=project-docs-v&expanded=true)
+
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
 A documentação técnica de um repositório, escrita a partir do código e mantida verdadeira: gerar a árvore de documentação, atualizar só o que uma alteração tocou e registar as decisões de arquitetura. A regra de ouro: **só entra o que foi medido ou citado de ficheiros reais**. Contagens são contadas, "não existe X" regista a pesquisa que o provou, e o que não se sabe vira `TODO`, nunca uma inferência. Funcionam em qualquer stack, adaptam-se à estrutura de documentação que o projeto já tem e nunca fazem commit — isso fica para o [`git-workflow`](../git-workflow/README.md).

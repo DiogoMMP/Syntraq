@@ -1,5 +1,7 @@
 # `dev-tools` — Desenvolvimento
 
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=dev-tools-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=dev-tools-v&expanded=true)
+
 Parte do [Syntraq](../../README.md) — *Power up your agents*. 
 
 Do pedido à entrega: implementar mudanças com um registo escrito, estruturar projetos em Clean Architecture, escrever os testes que importam e documentar o projeto para pessoas (`README.md`) e para agentes (`AGENTS.md`). Funcionam em qualquer stack e nunca fazem commit — isso fica para o [`git-workflow`](../git-workflow/README.md).

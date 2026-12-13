@@ -1,5 +1,7 @@
 # `git-workflow` — Git & GitHub
 
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=git-workflow-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=git-workflow-v&expanded=true)
+
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
 Commits e pull requests num fluxo GitFlow para projetos pessoais. Cada passo que mexe no repositório — o commit, o push, o PR — só acontece depois de veres e aprovares o que vai ser feito.
