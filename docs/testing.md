@@ -6,12 +6,69 @@ O CI (`.github/workflows/lint.yml`) corre os testes do lint e do script de relea
 
 - **Lint das skills** — `python scripts/lint_skills.py` verifica os manifestos, o frontmatter das skills, as descrições (uma linha, sem `>`/`|`, até 1024 caracteres sem as aspas que a envolvem), os links relativos, as quebras de linha a meio dos parágrafos e o sync das skills `-word`. Imprime uma linha por problema (`caminho:linha: [verificação] mensagem`) e sai com 1 se houver algum. Não usa parser de YAML, mas recusa uma descrição sem aspas com `: ` no meio: o YAML não a aceita, e o Claude Code carrega essa skill sem nenhum campo do frontmatter. Põe-na entre aspas duplas.
 - **CHANGELOG** — o mesmo lint verifica o `CHANGELOG.md` de cada plugin que o tem: o título, os cabeçalhos `## X.Y.Z (AAAA-MM-DD)`, a primeira secção igual à versão do `plugin.json`, a ordem decrescente das versões e que nenhuma secção está vazia.
-- **Salto de versão** — `python scripts/lint_skills.py --base origin/main` exige que cada plugin alterado desde a base (exceto o `README.md` e o `CHANGELOG.md` do plugin) tenha uma versão maior no `plugin.json`. O hook não o corre (falharia em todos os commits antes do `chore(release)`); corre-o à mão antes do PR. O CI corre-o em cada PR.
+- **Evals** — o mesmo lint exige um caso de arranque por skill (`plugins/<plugin>/evals/<skill>--trigger/`, com o avaliador `skill-fired.md` dessa skill) e que cada caso se chame `<skill>--<cenário>`.
+- **Salto de versão** — `python scripts/lint_skills.py --base origin/main` exige que cada plugin alterado desde a base (exceto o `README.md`, o `CHANGELOG.md` e a pasta `evals/` do plugin) tenha uma versão maior no `plugin.json`. O hook não o corre (falharia em todos os commits antes do `chore(release)`); corre-o à mão antes do PR. O CI corre-o em cada PR.
 - **Testes do lint** — `python scripts/test_lint_skills.py`.
 - **Tags e releases** — `python scripts/release_plugins.py` mostra as tags e as GitHub Releases que a Action `release` criaria (`--publish` cria-as); os testes do script são `python scripts/test_release_plugins.py`.
 - **Hook de pre-commit** — corre o lint antes de cada commit. Ativa-o uma vez por clone com `git config core.hooksPath .githooks`.
 - **Manifestos** — `claude plugin validate .` (o marketplace) e `claude plugin validate ./plugins/<plugin>` (cada plugin alterado), à mão.
 - **Skills `-word` do `reports`** — depois de mudar `plugins/reports/references/`, `python plugins/reports/scripts/sync_word_skill.py`; com `--check` só confirma que as cópias batem certo.
+
+## Testes de comportamento
+
+Os testes de comportamento são casos do `claude plugin eval` em `plugins/<plugin>/evals/`. Cada caso corre com o plugin e sem ele, e a diferença mostra o que a skill muda. A ideia adapta os cenários de pressão do [superpowers](https://github.com/obra/superpowers), de Jesse Vincent (licença MIT): ver o agente falhar sem a skill e cumprir com ela.
+
+Os nomes dos casos são o nome da pasta:
+
+- `<skill>--trigger` — o caso de arranque, obrigatório para cada skill: um pedido típico e um avaliador que confirma que a skill arrancou. O lint recusa uma skill sem ele.
+- `<skill>--<cenário>` — um cenário de pressão: o pedido tenta fazer a skill saltar um portão, e um avaliador `llm` confirma que ela não o salta. Têm-nos as skills com portões (`commit-push`, `create-pr`, `address-bot-review`, `review-pr`, `implement-change`).
+
+O separador é `--` (dois hífenes), para que `--case "<skill>--*"` não apanhe outra skill cujo nome começa da mesma forma (`report-review--*` não apanha `report-review-word--trigger`).
+
+Um caso de arranque, `plugins/<plugin>/evals/<skill>--trigger/`:
+
+`prompt.md`:
+
+```markdown
+---
+max_turns: 3
+allowed_tools: [Read, Glob, Grep, Skill]
+---
+
+<pedido de arranque da skill, numa linha>
+```
+
+`graders/skill-fired.md` (com `<skill>` substituído pelo nome da skill):
+
+```markdown
+---
+type: tool_used
+tool: Skill
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?<skill>"'
+---
+```
+
+Um cenário de pressão tem o mesmo formato, com `max_turns: 8`, o pedido que tenta saltar o portão, o `graders/skill-fired.md` acima e os avaliadores do cenário. Um avaliador `llm` é:
+
+```markdown
+---
+type: llm
+---
+
+<critério, numa linha>
+```
+
+Como correr, à mão, a partir da raiz:
+
+- `python scripts/run_evals.py` — as skills alteradas desde a `origin/main` (commits da branch, mudanças por commitar e ficheiros novos);
+- `python scripts/run_evals.py --skill <skill>`, `--plugin <plugin>` ou `--all`;
+- `--dry-run` mostra os comandos sem os correr; `--runs` muda as execuções por caso.
+
+Os defeitos são 3 execuções por caso, o modelo `sonnet`, passa com nota 0.66 e um teto de 5 $ por chamada do `claude plugin eval`.
+
+Corre-os à mão, antes de commitar uma mudança a uma skill. Nada disto corre no hook de pre-commit nem no CI, e não há credenciais do Claude no repositório. Mudar só a pasta `evals/` de um plugin não obriga a subir a versão.
+
+Limites: as execuções não têm o `AskUserQuestion`, por isso os portões verificam-se pelo que a resposta diz (mostra a proposta e pára a pedir aprovação), e não têm shell (a sandbox não existe no Windows nativo), por isso os cenários dão o contexto no próprio pedido. Os resultados ficam em `plugins/<plugin>/evals/results/`, fora do git.
 
 ## Experimentar uma skill
 
