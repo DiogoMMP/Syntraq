@@ -1,6 +1,6 @@
 # `project-docs` — Documentação técnica
 
-[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=project-docs-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=project-docs-v&expanded=true)
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=project-docs-v*&label=vers%C3%A3o)](CHANGELOG.md)
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 

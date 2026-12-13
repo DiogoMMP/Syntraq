@@ -1,6 +1,6 @@
 # `reports` — Relatórios académicos
 
-[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=reports-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=reports-v&expanded=true)
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=reports-v*&label=vers%C3%A3o)](CHANGELOG.md)
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 

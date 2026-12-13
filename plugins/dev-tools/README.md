@@ -1,6 +1,6 @@
 # `dev-tools` — Desenvolvimento
 
-[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=dev-tools-v*&label=vers%C3%A3o)](https://github.com/DiogoMMP/Syntraq/releases?q=dev-tools-v&expanded=true)
+[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=dev-tools-v*&label=vers%C3%A3o)](CHANGELOG.md)
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*. 
 
