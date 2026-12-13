@@ -114,3 +114,7 @@ Exemplo com uma KB de demonstração (dados fictícios):
 ## Créditos
 
 - A abordagem `raw/` → `wiki/` compilada por LLM é a descrita por [Andrej Karpathy](https://x.com/karpathy/status/2039805659525644595) na nota ["LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) — a inspiração original deste plugin.
+
+## Versões
+
+As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
