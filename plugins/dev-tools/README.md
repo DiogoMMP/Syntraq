@@ -71,3 +71,7 @@ Pergunta primeiro o alvo (um ficheiro/função/feature à tua escolha, ou uma va
 ## Créditos
 
 - **implement-change** — créditos a [@michelgomessilva](https://github.com/michelgomessilva).
+
+## Versões
+
+As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
