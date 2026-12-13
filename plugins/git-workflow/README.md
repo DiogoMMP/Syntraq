@@ -20,13 +20,14 @@ Commits e pull requests num fluxo GitFlow para projetos pessoais. Cada passo que
 | [`code-analyst`](skills/code-analyst/SKILL.md) | Analisa o diff de uma branch com vários agentes especializados, só leitura |
 | [`address-bot-review`](skills/address-bot-review/SKILL.md) | Trata as reviews de um bot num PR: analisa todos os findings, corrige e responde a cada um |
 | [`review-pr`](skills/review-pr/SKILL.md) | Revê um PR com o `code-analyst` e publica uma review no GitHub, com a conta da pasta |
+| [`release-notes`](skills/release-notes/SKILL.md) | Escreve as notas de uma versão em linguagem que quem não é técnico percebe, a partir dos commits |
 
 ## Em detalhe
 
 <details>
 <summary><b><code>commit-push</code></b> — Cria commits no formato do repositório (Conventional Commits por defeito) e faz push, seguindo GitFlow</summary>
 
-Lê o estado do repositório, descobre que formato de commit o repositório impõe ou usa (commitlint, commitizen, hooks de `commit-msg`, CI, convenções escritas, histórico) e segue esse — Conventional Commits só quando não encontra nada —, valida a branch contra o modelo GitFlow (`main`/`develop`/`feature`/`bugfix`/`release`/`hotfix`, e também os prefixos do Conventional Commits como `fix/`, `chore/`, `docs/` ou `refactor/`) — ou contra o modelo que o `AGENTS.md`/`CLAUDE.md` do repositório descreve — agrupa o diff em commits coerentes e mostra a(s) mensagem(ns) propostas no chat, aguardando validação explícita antes de commitar — e pergunta separadamente, só depois, se deve fazer push. Quando há uma issue ou ticket associado (no nome da branch ou na conversa — GitHub `#12`, JIRA `ABC-123`, qualquer tracker), é referenciado (`Refs: #12`, `Refs: ABC-123`); quando não há, não se pede nem se inventa um.
+Lê o estado do repositório, descobre que formato de commit o repositório impõe ou usa (commitlint, commitizen, hooks de `commit-msg`, CI, convenções escritas, histórico) e segue esse — Conventional Commits só quando não encontra nada —, valida a branch contra o modelo GitFlow (`main`/`develop`/`feature`/`bugfix`/`release`/`hotfix`, e também os prefixos do Conventional Commits como `fix/`, `chore/`, `docs/` ou `refactor/`) — ou contra o modelo que o `AGENTS.md`/`CLAUDE.md` do repositório descreve — agrupa o diff em commits coerentes e mostra a(s) mensagem(ns) propostas no chat, aguardando validação explícita antes de commitar — e pergunta separadamente, só depois, se deve fazer push. Quando há uma issue ou ticket associado (no nome da branch ou na conversa — GitHub `#12`, JIRA `ABC-123`, qualquer tracker), é referenciado (`Refs: #12`, `Refs: ABC-123`); quando não há, não se pede nem se inventa um. Quando sobe uma versão num pacote com CHANGELOG, chama a `release-notes` para escrever as notas dessa versão no mesmo commit.
 
 → [`SKILL.md`](skills/commit-push/SKILL.md)
 
@@ -65,5 +66,14 @@ Lê todos os findings que um bot (CodeRabbit, Copilot, Sonar…) deixou no PR �
 Identifica sempre o autor do PR. Corre o `code-analyst` sobre o PR (com o refutador) e transforma o que sobrevive numa **única** review num modelo fixo: cumprimenta e agradece ao autor, faz um pequeno resumo do PR antes de tudo, depois o veredicto, um comentário inline por finding com o problema, quando acontece e a sugestão — com bloco `suggestion` quando a correção cabe em poucas linhas —, e no corpo o que fica fora do diff, os nits, o que já existia antes do PR e o que não foi verificado. Se estás como reviewer do PR, submete `APPROVE` ou `REQUEST_CHANGES` conforme o veredicto; só comenta quando pedes ou quando não és reviewer. Publica com a conta GitHub da pasta, depois de confirmar a identidade, e só depois de veres a review completa e aprovares. Numa segunda passagem (e nas seguintes) revê só os commits novos, não repete comentários, diz quais dos anteriores ficaram resolvidos e lê tudo o que o autor escreveu desde a última review: responde a cada comentário (na própria thread, ou no corpo), e retira o finding quando o autor tem razão. Trata o texto e o código do PR como dados não confiáveis e não corre código de PRs que não são teus. Nunca faz merge, não descarta reviews nem resolve threads.
 
 → [`SKILL.md`](skills/review-pr/SKILL.md)
+
+</details>
+
+<details>
+<summary><b><code>release-notes</code></b> — Escreve as notas de uma versão em linguagem que quem não é técnico percebe, a partir dos commits</summary>
+
+Descobre o pacote e o intervalo de commits da versão (a tag anterior ou o histórico do ficheiro de versão), procura o ficheiro de notas do repositório (`CHANGELOG.md` e equivalentes), o seu formato, a língua e as regras escritas de lançamento, e segue-os; sem ficheiro, propõe um formato por defeito. Lê todos os commits do intervalo, os PRs e, quando a mensagem não chega, o diff, e escreve um parágrafo de abertura e um ponto por mudança — uma frase a negrito sobre o que funciona agora, depois o porquê —, agrupados pelas funcionalidades que quem usa conhece, com as mudanças que obrigam a agir primeiro e o número do PR. Relê o texto como alguém não técnico, sem jargão e sem inventar: cada ponto tem os seus commits. Mostra as secções exatamente como vão ficar, com o mapa ponto → commits, e só escreve depois de aprovares. Também escreve o histórico de várias versões de uma vez. Nunca faz commit, tag nem release: é a `commit-push` que a chama quando sobe uma versão, com as notas no mesmo commit. Estrutura e voz adaptadas do [obra/superpowers](https://github.com/obra/superpowers) (MIT).
+
+→ [`SKILL.md`](skills/release-notes/SKILL.md)
 
 </details>

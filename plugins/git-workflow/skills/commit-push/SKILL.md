@@ -1,7 +1,7 @@
 ---
 name: commit-push
 description: "Create git commits (and optionally push) following a GitFlow-style branching strategy for personal projects. First discovers the commit format the repo enforces or uses (commitlint, commitizen, hooks, CI, written conventions, history), with Conventional Commits only as the fallback. Checks whether the change warrants a version bump (package.json, a .csproj, plugin.json… — skipped when the repo versions automatically, e.g. semantic-release or GitVersion), links the issue or ticket key (#12, ABC-123) when one is named, ALWAYS shows the full proposed message(s) and waits for explicit validation before committing, and ALWAYS asks separately before pushing. Use whenever the user wants to commit, stage and commit, split work into commits, write a commit message, or push — e.g. 'commit', 'commit this', 'faz commit', 'commit e push', 'commita as alterações', 'push', 'write the commit message', 'guarda isto no git'. Also use when finishing a task and the user asks to save the work to git."
-allowed-tools: ["Bash", "AskUserQuestion", "Read", "Grep", "Glob"]
+allowed-tools: ["Bash", "AskUserQuestion", "Read", "Grep", "Glob", "Skill"]
 ---
 
 # Commit & Push — GitFlow
@@ -132,6 +132,8 @@ Not every commit bumps a version — most don't. Check before assuming either wa
 
 5. **If the user says bump:** update every version file that belongs to the package being changed, so they don't drift — and only those: in a repo with several packages or plugins (a monorepo, a plugin marketplace), another package that happens to have the same version number is not part of this release. Prefer the ecosystem's own bump command when one exists (`npm version --no-git-tag-version <bump>`, `cargo set-version`, `poetry version <bump>`) over hand-editing, and hand-edit only where no such command exists (e.g. a `.csproj`'s `<Version>`, or `.claude-plugin/plugin.json`). Decide whether it's its own commit (`chore(release): bump version to X.Y.Z` — the norm when cutting a release on `release/*`) or folded into the feature/fix commit it belongs to (when the project bumps per-change), and say which and why when you show the proposal in Step 6.
 
+6. **Release notes.** When this step bumped a version and the package has a notes file (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md` or `RELEASE-NOTES.md`, at the package's root or the repo's), or the repo's rules say each release gets notes, invoke the `release-notes` skill (Skill tool) for that version before Step 5. The section it writes is staged in the same commit as the bump. If the skill is not installed, say so and leave the notes to the user.
+
 ---
 
 ## Step 5 — Write the message(s)
@@ -260,6 +262,6 @@ Short and factual:
 
 - The commits created — `git log --oneline -N` output.
 - Branch, and whether it was pushed or is still local.
-- **Version**, if Step 4 changed one — old → new, which file(s), and whether it landed in its own commit or folded into another. Say explicitly if you checked and decided **not** to bump, and why.
+- **Version**, if Step 4 changed one — old → new, which file(s), whether it landed in its own commit or folded into another, and whether release notes were written, and where. Say explicitly if you checked and decided **not** to bump, and why.
 - Anything left uncommitted on purpose (and why), or files you refused to stage.
 - If a PR is the next GitFlow step (`feature/*` → `develop`, `release/*` → `main`), mention it — but only open one if the user asks.

@@ -57,6 +57,7 @@ claude --plugin-dir ./plugins/dev-tools
 | `code-analyst` | Analisa o diff de uma branch com vários agentes especializados em paralelo (só leitura); é chamada pelo `create-pr` |
 | `address-bot-review` | Trata as reviews de um bot num PR: lê todos os findings, analisa, corrige o que é válido e responde finding a finding |
 | `review-pr` | Revê um PR e publica uma review no GitHub com a conta da pasta: aprova ou pede alterações quando és reviewer |
+| `release-notes` | Escreve as notas de uma versão (CHANGELOG ou release) em linguagem que quem não é técnico percebe, a partir dos commits; é chamada pela `commit-push` quando sobe uma versão |
 
 ### [`dev-tools`](plugins/dev-tools/README.md) — Desenvolvimento
 
@@ -154,7 +155,7 @@ syntraq/
 
 - O plugin [`knowledge-base`](plugins/knowledge-base/README.md) segue o fluxo `raw/` → `wiki/` compilado por LLM descrito por [Andrej Karpathy](https://x.com/karpathy/status/2039805659525644595) na nota ["LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 - [`implement-change`](plugins/dev-tools/README.md) — créditos a [@michelgomessilva](https://github.com/michelgomessilva).
-- O ciclo de review e correção por PR da [`implement-change`](plugins/dev-tools/README.md), a exigência de provas antes de dizer que algo funciona e as regras de receção de reviews da [`address-bot-review`](plugins/git-workflow/README.md) adaptam ideias do [superpowers](https://github.com/obra/superpowers), de Jesse Vincent (licença MIT).
+- O ciclo de review e correção por PR da [`implement-change`](plugins/dev-tools/README.md), a exigência de provas antes de dizer que algo funciona, as regras de receção de reviews da [`address-bot-review`](plugins/git-workflow/README.md) e a forma de escrever notas de versão da [`release-notes`](plugins/git-workflow/README.md) adaptam ideias do [superpowers](https://github.com/obra/superpowers), de Jesse Vincent (licença MIT).
 
 ---
 
