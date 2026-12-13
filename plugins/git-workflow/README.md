@@ -77,3 +77,7 @@ Descobre o pacote e o intervalo de commits da versão (a tag anterior ou o hist�
 → [`SKILL.md`](skills/release-notes/SKILL.md)
 
 </details>
+
+## Versões
+
+As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
