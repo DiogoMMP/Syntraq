@@ -140,3 +140,7 @@ Pergunta as datas dos exames, as horas que tens por dia e como estudas (mais lei
 → [`SKILL.md`](skills/study-plan/SKILL.md)
 
 </details>
+
+## Versões
+
+As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
