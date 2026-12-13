@@ -16,7 +16,7 @@ allowed-tools: ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "AskUserQuestio
 - **The new version.** From the version file (`package.json`, `.claude-plugin/plugin.json`, `pyproject.toml`, `*.csproj`, `Cargo.toml`…), or as the user said it.
 - **The range of commits**, in this order:
   1. the tag of the previous version, if the repository uses tags (`git tag -l`);
-  2. the commit where the version file got the previous version, on the first-parent history of the main branch (`git log --first-parent -G'"version"' -- <version file>`, confirmed with `git show <commit>:<file>`);
+  2. the commit where the version file got the previous version, on the first-parent history of the main branch: list the commits that touch the version file (`git log --first-parent --format=%h -- <version file>`) and read the version in each with `git show <commit>:<file>`, whatever its format (`"version": "1.1.0"` in JSON, `version = "1.1.0"` in TOML, `<Version>1.1.0</Version>` in XML);
   3. for the package's first version (no previous tag, and the version file never had a previous version), every commit up to the new version that touches the package folder; the lead paragraph then says it is the first published version;
   4. otherwise, ask with `AskUserQuestion`.
 - **Writing the history of several versions.** One range per version, from the oldest to the newest.
@@ -45,6 +45,7 @@ allowed-tools: ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "AskUserQuestio
 ## Step 3 — Read every change in the range
 
 - **The commits.** `git log --format='%h %s%n%n%b' <from>..<to> -- <package folder>`. The PR number comes from a `Merge pull request #N` merge, or from `(#N)` in the subject.
+- **Changes not committed yet.** When `commit-push` called this skill, the change that justifies the version may not be committed yet: `commit-push` decides the bump before it creates any commit. The range then ends at `HEAD`, and the skill also reads the package's uncommitted changes, staged and unstaged (`git diff HEAD -- <package folder>`), and its new untracked files (`git ls-files --others --exclude-standard -- <package folder>`). In the map, those bullets are marked "not committed yet" instead of a commit hash.
 - **When the message is not enough.** Read the diff (`git show <hash> -- <folder>`), the documentation the commit touches and, if `gh` is available, the PR (`gh pr view N`).
 - **What to skip.** Version-bump commits and merges with nothing of their own.
 - **Internal-only changes** (CI, refactors, tests) go in a final maintenance section, one line each, only if the repository's format has a place for them. Otherwise they stay out, and the report (Step 7) lists them.
@@ -58,7 +59,7 @@ allowed-tools: ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "AskUserQuestio
 - **Plain words.** No function names, file paths, "refactor", "regex" or "parser", except what the reader types or sees (a command, an option). A necessary term is explained in a few words.
 - **Voice.** Active, present tense. Say what is better, not what was bad.
 - **Changes that need action first.** Mark them "**Atenção:**", or the equivalent in the file's language, with what the person has to do, and put them first.
-- **Nothing invented.** Every bullet comes from commits in the range. No advertising adjectives ("powerful", "seamless"), and numbers only when they were measured.
+- **Nothing invented.** Every bullet comes from commits in the range, or from the uncommitted changes read in Step 3. No advertising adjectives ("powerful", "seamless"), and numbers only when they were measured.
 - **Credits.** Thank outside contributors by handle, when the PR is from someone other than the repository's maintainer.
 - **Size.** Proportional. A patch with one fix is one paragraph and one bullet.
 
@@ -66,7 +67,7 @@ allowed-tools: ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "AskUserQuestio
 
 - Every bullet answers "what changes for me?".
 - No jargon is left.
-- Every bullet has its commits in the map.
+- Every bullet has its commits, or its "not committed yet" mark, in the map.
 
 ## Step 6 — Show it and wait
 
