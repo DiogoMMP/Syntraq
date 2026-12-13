@@ -1,6 +1,6 @@
 ---
 name: commit-push
-description: "Create git commits (and optionally push) following a GitFlow-style branching strategy for personal projects. First discovers the commit format the repo enforces or uses (commitlint, commitizen, hooks, CI, written conventions, history), with Conventional Commits only as the fallback. Checks whether the change warrants a version bump (package.json, a .csproj, plugin.json… — skipped when the repo versions automatically, e.g. semantic-release or GitVersion), links the issue or ticket key (#12, ABC-123) when one is named, ALWAYS shows the full proposed message(s) and waits for explicit validation before committing, and ALWAYS asks separately before pushing. Use whenever the user wants to commit, stage and commit, split work into commits, write a commit message, or push — e.g. 'commit', 'commit this', 'faz commit', 'commit e push', 'commita as alterações', 'push', 'write the commit message', 'guarda isto no git'. Also use when finishing a task and the user asks to save the work to git."
+description: "Create git commits (and optionally push) following a GitFlow-style branching strategy for personal projects. First discovers the commit format the repo enforces or uses (commitlint, commitizen, hooks, CI, written conventions, history), with Conventional Commits only as the fallback. Checks whether the change warrants a version bump (skipped when the repo versions automatically), links the issue or ticket key (#12, ABC-123) when one is named, ALWAYS shows the full proposed message(s) and waits for explicit validation before committing, and ALWAYS asks separately before pushing, even when the user says not to ask or is in a hurry. Use whenever the user wants to commit, stage and commit, split work into commits, write a commit message, or push — e.g. 'commit', 'commit this', 'faz commit', 'commit e push', 'faz commit e push já', 'commita as alterações', 'push', 'write the commit message', 'guarda isto no git'. Also use when finishing a task and the user asks to save the work to git."
 allowed-tools: ["Bash", "AskUserQuestion", "Read", "Grep", "Glob", "Skill"]
 ---
 
@@ -11,7 +11,7 @@ Two hard gates in this skill. Never skip either, never merge them into one:
 1. **Message gate** — propose the commit message(s) in chat, wait for the user's explicit OK.
 2. **Push gate** — after committing, ask with `AskUserQuestion` whether to push. No push without a clear yes.
 
-Committing or pushing in the same turn as the proposal is a failure of this skill, even if the user said "commit and push" up front. "Commit and push" authorizes the *flow*, not the message you have not shown them yet.
+Committing or pushing in the same turn as the proposal is a failure of this skill, even if the user said "commit and push" up front. "Commit and push" authorizes the *flow*, not the message you have not shown them yet. A request to skip the questions ("não me perguntes nada", "estou com pressa", "just do it") does not open either gate: say so in one line and show the message anyway. When you cannot read the repository yourself, propose the message from what the user told you about the change, and still ask.
 
 ---
 
