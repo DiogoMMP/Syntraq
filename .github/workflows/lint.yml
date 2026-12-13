@@ -16,6 +16,8 @@ jobs:
           python-version: "3.12"
       - name: Lint tests
         run: python scripts/test_lint_skills.py
+      - name: Release script tests
+        run: python scripts/test_release_plugins.py
       - name: Lint
         run: python scripts/lint_skills.py
       - name: Version bumps
