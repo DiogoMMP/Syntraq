@@ -272,6 +272,68 @@ def commit_all(root, message):
     subprocess.run(["git", *GIT_ID, "commit", "-q", "-m", message], cwd=root, check=True)
 
 
+class ChangelogTests(unittest.TestCase):
+    def changelog(self, name="p", *sections, title=None):
+        text = (title or f"# Histórico de versões — {name}") + f"\n\nMudanças de cada versão do plugin `{name}`.\n"
+        for version, date, body in sections:
+            text += f"\n## {version} ({date})\n\n{body}\n"
+        return text
+
+    def repo(self, version, text):
+        files = plugin_files(version=version)
+        files["plugins/p/CHANGELOG.md"] = text
+        return make_repo(files)
+
+    def test_changelog_absent_passes(self):
+        self.assertEqual(lint_skills.check_changelogs(make_repo(plugin_files())), [])
+
+    def test_changelog_ok(self):
+        text = self.changelog("p", ("1.1.0", "2026-02-01", "Text."), ("1.0.0", "2026-01-01", "First."))
+        self.assertEqual(lint_skills.check_changelogs(self.repo("1.1.0", text)), [])
+
+    def test_changelog_wrong_title(self):
+        text = self.changelog("p", ("1.0.0", "2026-01-01", "Text."), title="# Histórico de versões — q")
+        problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+        self.assertEqual([(p.line, p.check) for p in problems], [(1, "changelog")])
+
+    def test_changelog_bad_heading(self):
+        for heading in ("## v1.1.0", "## 1.1.0 - 2026-01-01"):
+            text = self.changelog("p", ("1.0.0", "2026-01-01", "Text.")) + f"\n{heading}\n\nText.\n"
+            problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+            self.assertEqual(len(problems), 1)
+            self.assertEqual(problems[0].line, text.splitlines().index(heading) + 1)
+            self.assertIn("bad version heading", problems[0].message)
+
+    def test_changelog_top_not_current(self):
+        text = self.changelog("p", ("1.1.0", "2026-02-01", "Text."))
+        problems = lint_skills.check_changelogs(self.repo("1.2.0", text))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("plugin.json is at 1.2.0", problems[0].message)
+
+    def test_changelog_order(self):
+        text = self.changelog("p", ("1.0.0", "2026-01-01", "Text."), ("1.1.0", "2026-02-01", "Text."))
+        problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0].line, text.splitlines().index("## 1.1.0 (2026-02-01)") + 1)
+        self.assertIn("not lower", problems[0].message)
+
+    def test_changelog_duplicate(self):
+        text = self.changelog("p", ("1.0.0", "2026-01-01", "Text."), ("1.0.0", "2026-01-01", "Text."))
+        problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("not lower", problems[0].message)
+
+    def test_changelog_empty_section(self):
+        text = self.changelog("p", ("1.0.0", "2026-01-01", ""))
+        problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("has no text", problems[0].message)
+
+    def test_changelog_heading_in_code_block_ignored(self):
+        text = self.changelog("p", ("1.0.0", "2026-01-01", "Text.\n\n```markdown\n## qualquer coisa\n```"))
+        self.assertEqual(lint_skills.check_changelogs(self.repo("1.0.0", text)), [])
+
+
 class VersionTests(unittest.TestCase):
     def base_repo(self):
         files = plugin_files()
@@ -306,6 +368,12 @@ class VersionTests(unittest.TestCase):
     def test_versions_readme_only_passes(self):
         root = self.base_repo()
         self.write(root, "plugins/p/README.md", "Changed.\n")
+        commit_all(root, "head")
+        self.assertEqual(lint_skills.check_versions(root, "base"), [])
+
+    def test_versions_changelog_only_passes(self):
+        root = self.base_repo()
+        self.write(root, "plugins/p/CHANGELOG.md", "Changed.\n")
         commit_all(root, "head")
         self.assertEqual(lint_skills.check_versions(root, "base"), [])
 

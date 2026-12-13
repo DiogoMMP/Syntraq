@@ -11,5 +11,32 @@ Cada plugin tem a sua versão, em `plugins/<plugin>/.claude-plugin/plugin.json`,
 ## Como se lança
 
 1. O trabalho vive numa `feature/<slug>`, `fix/<slug>` ou `docs/<slug>`.
-2. Antes do PR, a versão de cada plugin alterado sobe num commit à parte: `chore(release): bump <plugin> to X.Y.Z`. Só os plugins alterados — outro plugin com o mesmo número não faz parte do lançamento. Uma branch que só muda documentação do repositório não sobe nenhuma versão. O CI recusa um PR que mude um plugin sem subir a versão (exceto o `README.md` do plugin); à mão, `python scripts/lint_skills.py --base origin/main`.
+2. Antes do PR, a versão de cada plugin alterado sobe num commit à parte: `chore(release): bump <plugin> to X.Y.Z`. Só os plugins alterados — outro plugin com o mesmo número não faz parte do lançamento. O mesmo commit leva a secção nova no topo do `plugins/<plugin>/CHANGELOG.md`, no formato e na voz abaixo. Uma branch que só muda documentação do repositório não sobe nenhuma versão. O CI recusa um PR que mude um plugin sem subir a versão (exceto o `README.md` e o `CHANGELOG.md` do plugin); à mão, `python scripts/lint_skills.py --base origin/main`.
 3. O PR entra na `main` com merge commit. A `main` é o que se instala: quem já tem o marketplace recebe as versões novas com `/plugin marketplace update syntraq`.
+4. Depois do merge, a Action `release` cria a tag `<plugin>-vX.Y.Z` e a GitHub Release com o texto da secção. Se falhar, corre-se outra vez em *Actions → release → Run workflow*, e só cria o que falta. À mão, `python scripts/release_plugins.py` mostra o que seria criado.
+
+## O CHANGELOG
+
+Cada plugin tem um `CHANGELOG.md`, em português de Portugal, com uma secção por versão, da mais recente para a mais antiga. Termos técnicos, nomes de skills, comandos e caminhos ficam como estão.
+
+```markdown
+# Histórico de versões — <plugin>
+
+Mudanças de cada versão do plugin `<plugin>`, da mais recente para a mais antiga.
+
+## X.Y.Z (AAAA-MM-DD)
+
+<parágrafo de abertura: o que esta versão faz por quem usa, a maior mudança primeiro>
+
+### <nome-da-skill>
+
+- **<frase que diz o que funciona agora>.** <o que estava mal ou faltava, e porquê>. (#N)
+```
+
+- O título é `# Histórico de versões — <plugin>`, com travessão.
+- O cabeçalho de versão é exatamente `## X.Y.Z (AAAA-MM-DD)`, com a data do commit da `main` onde a versão entrou.
+- Usa-se uma secção `### <skill>` por skill afetada quando a versão mexe em duas ou mais skills; quando mexe numa só, ou só em ficheiros partilhados, os pontos vêm logo a seguir ao parágrafo. Scripts, referências partilhadas e manifestos vão em `### Manutenção`, no fim.
+- `(#N)` é o número do PR; sem PR, o ponto termina sem parênteses.
+- Voz ativa e concreta, para quem usa ("A skill pergunta agora…"), sem descrever internals.
+- Na primeira versão do plugin, o parágrafo diz que é a primeira versão publicada, e há um ponto por skill com o que ela faz.
+- O lint verifica o título, os cabeçalhos, que a primeira secção é a versão do `plugin.json`, a ordem decrescente e que nenhuma secção está vazia. Corrigir o texto de uma versão antiga não é uma versão nova: uma mudança só ao `CHANGELOG.md` não obriga a subir a versão.

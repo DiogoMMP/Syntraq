@@ -4,7 +4,7 @@
 Usage: python scripts/lint_skills.py [--base REF]
 
 With --base REF, also check that every plugin changed since the merge base with REF
-(other than its README.md) has a higher version in its plugin.json.
+(other than its README.md or CHANGELOG.md) has a higher version in its plugin.json.
 """
 import argparse
 import functools
@@ -23,6 +23,14 @@ LINK = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 SKILL_LINK = re.compile(r"^(\.\./)*(references?|templates|scripts|assets)/")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
+CHANGELOG_HEADING = re.compile(r"^## (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\)$")
+
+
+class Section(NamedTuple):
+    version: str
+    date: str
+    line: int
+    body: str
 
 
 class Problem(NamedTuple):
@@ -259,6 +267,68 @@ def version_tuple(v) -> Optional[Tuple[int, ...]]:
     return None
 
 
+def parse_changelog(lines: List[str]) -> Tuple[List[Section], List[Tuple[int, str]]]:
+    """The version sections of a CHANGELOG, in file order, and its malformed '## ' headings as (line, message)."""
+    fenced = fence_states(lines)
+    heads = []  # (index, version, date) of each '## ' line outside code blocks
+    errors = []
+    for i, line in enumerate(lines):
+        if fenced[i] or not line.startswith("## "):
+            continue
+        m = CHANGELOG_HEADING.match(line)
+        if m:
+            heads.append((i, m.group(1), m.group(2)))
+        else:
+            errors.append((i + 1, "bad version heading: write it as '## X.Y.Z (YYYY-MM-DD)'"))
+    sections = []
+    for n, (i, version, date) in enumerate(heads):
+        end = len(lines)
+        for j in range(i + 1, len(lines)):
+            if not fenced[j] and lines[j].startswith("## "):
+                end = j
+                break
+        sections.append(Section(version, date, i + 1, "\n".join(lines[i + 1:end]).strip("\n")))
+    return sections, errors
+
+
+def check_changelogs(root: Path) -> List[Problem]:
+    problems = []
+    data, err = load_json(root / ".claude-plugin/marketplace.json")
+    plugins = data.get("plugins") if err is None and isinstance(data, dict) else None
+    if not isinstance(plugins, list):
+        return problems  # reported by the manifests check
+    for entry in plugins:
+        name = entry.get("name") if isinstance(entry, dict) else None
+        source = entry.get("source") if isinstance(entry, dict) else None
+        if not isinstance(name, str) or not isinstance(source, str):
+            continue
+        path = root / source / "CHANGELOG.md"
+        if not path.is_file():
+            continue
+        rp = rel(root, path)
+        lines = read_lines(path)
+        title = f"# Histórico de versões — {name}"
+        if not lines or lines[0] != title:
+            problems.append(Problem(rp, 1, "changelog", f"first line must be '{title}'"))
+        sections, errors = parse_changelog(lines)
+        for line, message in errors:
+            problems.append(Problem(rp, line, "changelog", message))
+        if not sections:
+            problems.append(Problem(rp, 0, "changelog", "no version section"))
+            continue
+        pdata, _ = load_json(root / source / ".claude-plugin" / "plugin.json")
+        pv = pdata.get("version") if isinstance(pdata, dict) else None
+        if version_tuple(pv) is not None and sections[0].version != pv:
+            problems.append(Problem(rp, sections[0].line, "changelog", f"the first section is {sections[0].version} but plugin.json is at {pv}: add a '## {pv} (YYYY-MM-DD)' section at the top"))
+        for above, sec in zip(sections, sections[1:]):
+            if version_tuple(sec.version) >= version_tuple(above.version):
+                problems.append(Problem(rp, sec.line, "changelog", f"version {sec.version} is not lower than the one above it"))
+        for sec in sections:
+            if not sec.body:
+                problems.append(Problem(rp, sec.line, "changelog", f"version {sec.version} has no text"))
+    return problems
+
+
 def check_versions(root: Path, base: str) -> List[Problem]:
     def git(*args):
         return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8")
@@ -273,7 +343,7 @@ def check_versions(root: Path, base: str) -> List[Problem]:
     changed = set()
     for name in diff.stdout.splitlines():
         parts = name.split("/", 2)
-        if len(parts) == 3 and parts[0] == "plugins" and parts[2] != "README.md":
+        if len(parts) == 3 and parts[0] == "plugins" and parts[2] not in ("README.md", "CHANGELOG.md"):
             changed.add(parts[1])
     problems = []
     for p in sorted(changed):
@@ -297,7 +367,7 @@ def check_versions(root: Path, base: str) -> List[Problem]:
     return problems
 
 
-CHECKS = [check_manifests, check_frontmatter, check_descriptions, check_links, check_hard_wraps, check_word_sync]
+CHECKS = [check_manifests, check_changelogs, check_frontmatter, check_descriptions, check_links, check_hard_wraps, check_word_sync]
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -306,7 +376,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except AttributeError:
         pass
     parser = argparse.ArgumentParser(description="Lint the Syntraq skills and manifests.")
-    parser.add_argument("--base", metavar="REF", help="also check that each plugin changed since the merge base with REF has a higher version")
+    parser.add_argument("--base", metavar="REF", help="also check that each plugin changed since the merge base with REF (other than its README.md or CHANGELOG.md) has a higher version")
     args = parser.parse_args(argv)
     md_files.cache_clear()
     md_docs.cache_clear()
