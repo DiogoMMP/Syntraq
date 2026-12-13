@@ -46,6 +46,13 @@ def skill(description, name="a"):
     return {f"plugins/p/skills/{name}/SKILL.md": f"---\nname: {name}\ndescription: {description}\n---\n\n# Skill\n"}
 
 
+def trigger_eval(name="a"):
+    return {
+        f"plugins/p/evals/{name}--trigger/prompt.md": "---\nmax_turns: 3\nallowed_tools: [Read, Glob, Grep, Skill]\n---\n\nDo it.\n",
+        f"plugins/p/evals/{name}--trigger/graders/skill-fired.md": f"---\ntype: tool_used\ntool: Skill\ninput_match: '\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?{name}\"'\n---\n",
+    }
+
+
 class ManifestTests(unittest.TestCase):
     def test_manifests_ok(self):
         self.assertEqual(lint_skills.check_manifests(make_repo(plugin_files())), [])
@@ -351,12 +358,48 @@ class ChangelogTests(unittest.TestCase):
         self.assertEqual(lint_skills.check_changelogs(self.repo("1.0.0", text)), [])
 
 
+class EvalTests(unittest.TestCase):
+    def repo(self, extra=None, with_trigger=True):
+        files = plugin_files()
+        files.update(changelog_file())
+        files.update(skill("Does X."))
+        if with_trigger:
+            files.update(trigger_eval())
+        files.update(extra or {})
+        return make_repo(files)
+
+    def test_trigger_present_passes(self):
+        self.assertEqual(lint_skills.check_evals(self.repo()), [])
+
+    def test_trigger_missing_fails(self):
+        problems = lint_skills.check_evals(self.repo(with_trigger=False))
+        self.assertEqual([(p.path, p.check) for p in problems], [("plugins/p/skills/a/SKILL.md", "evals")])
+        self.assertIn("no trigger eval", problems[0].message)
+
+    def test_trigger_grader_for_other_skill_fails(self):
+        other = trigger_eval("b")["plugins/p/evals/b--trigger/graders/skill-fired.md"]
+        problems = lint_skills.check_evals(self.repo({"plugins/p/evals/a--trigger/graders/skill-fired.md": other}))
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0].path, "plugins/p/evals/a--trigger")
+        self.assertIn("has no skill-fired grader", problems[0].message)
+
+    def test_case_not_named_after_skill_fails(self):
+        problems = lint_skills.check_evals(self.repo({"plugins/p/evals/x--y/prompt.md": "Do it.\n"}))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("must be named", problems[0].message)
+
+    def test_results_and_mocks_dirs_ignored(self):
+        extra = {"plugins/p/evals/results/2026/report.html": "x", "plugins/p/evals/mocks/m.json": "{}"}
+        self.assertEqual(lint_skills.check_evals(self.repo(extra)), [])
+
+
 class VersionTests(unittest.TestCase):
     def base_repo(self):
         files = plugin_files()
         files.update(changelog_file())
         files["plugins/p/README.md"] = "Text.\n"
         files["plugins/p/skills/a/SKILL.md"] = "Text.\n"
+        files.update(trigger_eval())
         root = make_repo(files)
         commit_all(root, "base")
         subprocess.run(["git", "tag", "base"], cwd=root, check=True)
@@ -395,6 +438,12 @@ class VersionTests(unittest.TestCase):
         commit_all(root, "head")
         self.assertEqual(lint_skills.check_versions(root, "base"), [])
 
+    def test_evals_change_without_bump_passes(self):
+        root = self.base_repo()
+        self.write(root, "plugins/p/evals/a--trigger/prompt.md", "x")
+        commit_all(root, "head")
+        self.assertEqual(lint_skills.check_versions(root, "base"), [])
+
     def test_versions_new_plugin_passes(self):
         root = self.base_repo()
         self.write(root, "plugins/q/.claude-plugin/plugin.json", json.dumps({"name": "q", "version": "1.0.0"}))
@@ -426,6 +475,7 @@ class MainTests(unittest.TestCase):
         files = plugin_files()
         files.update(changelog_file())
         files.update(skill("Does X."))
+        files.update(trigger_eval())
         self.assertEqual(self.run_main(make_repo(files)), 0)
         files.update(skill("a" * 1025))
         self.assertEqual(self.run_main(make_repo(files)), 1)

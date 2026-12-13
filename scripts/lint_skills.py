@@ -332,6 +332,38 @@ def check_changelogs(root: Path) -> List[Problem]:
     return problems
 
 
+def check_evals(root: Path) -> List[Problem]:
+    problems = []
+    data, err = load_json(root / ".claude-plugin/marketplace.json")
+    plugins = data.get("plugins") if err is None and isinstance(data, dict) else None
+    if not isinstance(plugins, list):
+        return problems  # reported by the manifests check
+    for entry in plugins:
+        name = entry.get("name") if isinstance(entry, dict) else None
+        source = entry.get("source") if isinstance(entry, dict) else None
+        if not isinstance(name, str) or not isinstance(source, str):
+            continue
+        skills_dir = root / source / "skills"
+        skills = sorted(d.name for d in skills_dir.iterdir() if (d / "SKILL.md").is_file()) if skills_dir.is_dir() else []
+        evals = root / source / "evals"
+        for s in skills:
+            trigger = evals / f"{s}--trigger"
+            if not (trigger / "prompt.md").is_file():
+                problems.append(Problem(rel(root, skills_dir / s / "SKILL.md"), 0, "evals", f"no trigger eval: add evals/{s}--trigger/ (format in docs/testing.md)"))
+                continue
+            grader = trigger / "graders" / "skill-fired.md"
+            text = grader.read_text(encoding="utf-8", errors="replace") if grader.is_file() else ""
+            if "tool: Skill" not in text or f'{s}"\'' not in text:
+                problems.append(Problem(rel(root, trigger), 0, "evals", f"{s}--trigger has no skill-fired grader for {s}"))
+        if evals.is_dir():
+            for case in sorted(evals.iterdir()):
+                if not case.is_dir() or case.name in ("results", "mocks"):
+                    continue
+                if "--" not in case.name or case.name.split("--", 1)[0] not in skills:
+                    problems.append(Problem(rel(root, case), 0, "evals", f"eval case '{case.name}' must be named <skill>--<scenario> after a skill of this plugin"))
+    return problems
+
+
 def check_versions(root: Path, base: str) -> List[Problem]:
     def git(*args):
         return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8")
@@ -346,7 +378,7 @@ def check_versions(root: Path, base: str) -> List[Problem]:
     changed = set()
     for name in diff.stdout.splitlines():
         parts = name.split("/", 2)
-        if len(parts) == 3 and parts[0] == "plugins" and parts[2] not in ("README.md", "CHANGELOG.md"):
+        if len(parts) == 3 and parts[0] == "plugins" and parts[2] not in ("README.md", "CHANGELOG.md") and not parts[2].startswith("evals/"):
             changed.add(parts[1])
     problems = []
     for p in sorted(changed):
@@ -370,7 +402,7 @@ def check_versions(root: Path, base: str) -> List[Problem]:
     return problems
 
 
-CHECKS = [check_manifests, check_changelogs, check_frontmatter, check_descriptions, check_links, check_hard_wraps, check_word_sync]
+CHECKS = [check_manifests, check_changelogs, check_frontmatter, check_evals, check_descriptions, check_links, check_hard_wraps, check_word_sync]
 
 
 def main(argv: Optional[List[str]] = None) -> int:
