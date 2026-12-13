@@ -305,9 +305,10 @@ def check_changelogs(root: Path) -> List[Problem]:
         if not isinstance(name, str) or not isinstance(source, str):
             continue
         path = root / source / "CHANGELOG.md"
-        if not path.is_file():
-            continue
         rp = rel(root, path)
+        if not path.is_file():
+            problems.append(Problem(rp, 0, "changelog", "missing CHANGELOG.md: add one (format in docs/releasing.md)"))
+            continue
         lines = read_lines(path)
         title = f"# Histórico de versões — {name}"
         if not lines or lines[0] != title:
