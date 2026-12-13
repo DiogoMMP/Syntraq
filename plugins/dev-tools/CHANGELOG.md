@@ -8,7 +8,7 @@ O `implement-change` deixa claro que a spec vem antes do código mesmo quando lh
 
 ### implement-change
 
-- **Escreve a spec primeiro, mesmo quando lhe dizes "escreve logo o código".** A regra já dizia que a pressa encurta o plano mas não o dispensa. Agora diz também que um pedido para saltar o plano não o dispensa, e que o código não aparece antes de a spec estar aprovada, nem como excerto no chat.
+- **Escreve a spec primeiro, mesmo quando lhe dizes "escreve logo o código".** A regra já dizia que a pressa encurta o plano mas não o dispensa. Agora diz também que um pedido para saltar o plano não o dispensa, e que o código não aparece antes de a spec estar aprovada, nem como excerto no chat. (#38)
 
 ## 1.5.0 (2026-12-12)
 
