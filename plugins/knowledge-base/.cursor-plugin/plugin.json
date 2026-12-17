@@ -1,6 +1,6 @@
 {
   "name": "knowledge-base",
-  "version": "2.4.3",
+  "version": "2.5.0",
   "description": "Personal LLM-driven knowledge base skills: scaffold, capture notes and ADRs, compile and lint the wiki, and resume a project.",
   "author": {
     "name": "Diogo Pereira",
