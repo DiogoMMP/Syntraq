@@ -34,3 +34,19 @@ A read-only briefing for picking a project back up after time away. Never edits 
 
 - Read-only: never write to `wiki/`, `notes/`, `raw/`, or the repo. If something looks like it needs fixing (e.g. lots of pending notes piling up), say so instead of acting on it.
 - Keep the briefing tight — a few bullets, not a full replay of the git log.
+
+<!-- other-harnesses:start -->
+## Other harnesses
+
+This skill is written for Claude Code. In another agent, keep every step, rule and gate above, and use your client's tool where this skill names a Claude Code one:
+
+| This skill says | Codex | Antigravity | Hermes |
+| :--- | :--- | :--- | :--- |
+| Ask with `AskUserQuestion` | ask as a short numbered list of options, the recommended one first, and stop until the user answers | the same | the same |
+| Start a subagent (`Agent`) | `spawn_agent` with `fork_turns: "none"`, then `wait_agent` | `invoke_subagent` with `TypeName: "self"` | `delegate_task(goal=…, context=…, role="leaf")` |
+| A subagent's `model` | set `model` on `spawn_agent` when you can, else the current model | the current model | the current model |
+| Continue a running agent (`SendMessage`) | `followup_task` | a new `invoke_subagent` given the same context | a new `delegate_task` given the same context |
+| Run another skill (`Skill`, `/plugin:skill`) | read that skill's `SKILL.md` in its plugin's `skills/` folder | the same | `skill_view("<plugin>:<skill>")` |
+
+In Cursor or any other agent, use its own question and subagent tools; with none, ask as a numbered list and do each subagent's task yourself, one after another, with the same brief and output format. Never skip a review or a check a subagent would have done. `allowed-tools` in the frontmatter is read only by Claude Code. Tool names adapted from obra/superpowers (MIT).
+<!-- other-harnesses:end -->
