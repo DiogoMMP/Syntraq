@@ -2,6 +2,14 @@
 
 Mudanças de cada versão do plugin `dev-tools`, da mais recente para a mais antiga.
 
+## 1.6.0 (2026-12-17)
+
+Skill nova, `diagnose-session`, para perceber porque é que uma skill não arrancou ou se desviou numa sessão do Claude Code.
+
+### diagnose-session
+
+- **Explica, com provas linha a linha, porque é que uma skill não arrancou, arrancou tarde ou saltou um passo.** Pergunta o que correu mal, encontra a sessão no disco e confirma-a contigo. Lê-a com um script que nunca estoura o contexto e compara cada pedido com as descrições das skills e cada passo com o `SKILL.md`. Mostra um relatório que fica guardado em `~/.syntraq/diagnose-session/`. Propõe o texto novo da skill e um caso de eval que reproduza o problema, mas não edita nada.
+
 ## 1.5.1 (2026-12-13)
 
 O `implement-change` deixa claro que a spec vem antes do código mesmo quando lhe pedes para saltar o plano.
