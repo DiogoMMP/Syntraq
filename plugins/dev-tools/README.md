@@ -22,6 +22,7 @@ Do pedido à entrega: implementar mudanças com um registo escrito, estruturar p
 | [`create-agents-md`](skills/create-agents-md/SKILL.md) | Escreve ou atualiza o `AGENTS.md` do repositório, em conjunto contigo |
 | [`clean-architecture`](skills/clean-architecture/SKILL.md) | Cria (ou reorganiza) um projeto em Clean Architecture |
 | [`write-tests`](skills/write-tests/SKILL.md) | Escreve testes unitários e/ou de integração, em qualquer stack |
+| [`diagnose-session`](skills/diagnose-session/SKILL.md) | Lê uma sessão do Claude Code e explica, com provas linha a linha, porque é que uma skill não arrancou ou saltou um passo, e propõe a correção |
 
 ## Em detalhe
 
@@ -70,9 +71,19 @@ Pergunta primeiro o alvo (um ficheiro/função/feature à tua escolha, ou uma va
 
 </details>
 
+<details>
+<summary><b><code>diagnose-session</code></b> — Explica porque é que uma skill não arrancou ou se desviou numa sessão</summary>
+
+Pergunta primeiro o que falta para ter um problema concreto (que sessão, que skill, o que esperavas e o que aconteceu), encontra o ficheiro da sessão e confirma-o citando o primeiro pedido e a hora. Lê-o só através de um script que nunca devolve um registo inteiro (cada campo é cortado), por isso uma linha de 1 MB não estoura o contexto, e tira uma linha do tempo com os pedidos, as skills que arrancaram, as compactações e os subagentes, cada um com o número da linha. Analisa três dimensões: o arranque (arrancou, arrancou tarde, não arrancou ou arrancou outra), o cumprimento dos passos de cada skill (com subagentes em paralelo quando há mais de três arranques) e os conflitos com o pedido. O relatório cita `caminho:linha` em cada constatação, é mostrado no chat e guardado em `~/.syntraq/diagnose-session/<id>/report.md`, fora de qualquer repositório. Para cada falha da skill propõe o texto novo e um caso de eval que a reproduza, mas não edita nenhuma skill nem nenhum ficheiro de sessão: a correção segue pela `implement-change` ou à mão.
+
+→ [`SKILL.md`](skills/diagnose-session/SKILL.md)
+
+</details>
+
 ## Créditos
 
 - **implement-change** — créditos a [@michelgomessilva](https://github.com/michelgomessilva).
+- **diagnose-session** — adapta as regras de leitura de sessões e a linha do tempo das skills do `diagnosing-superpowers` do [superpowers](https://github.com/obra/superpowers) (licença MIT).
 
 ## Versões
 
