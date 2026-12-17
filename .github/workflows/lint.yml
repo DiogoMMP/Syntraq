@@ -18,6 +18,8 @@ jobs:
         run: python scripts/test_lint_skills.py
       - name: Release script tests
         run: python scripts/test_release_plugins.py
+      - name: Session reader tests
+        run: python scripts/test_session_timeline.py
       - name: Lint
         run: python scripts/lint_skills.py
       - name: Version bumps
