@@ -17,7 +17,7 @@
     {
       "name": "dev-tools",
       "source": "./plugins/dev-tools",
-      "description": "implement-change, clean-architecture, write-tests, create-readme and create-agents-md.",
+      "description": "implement-change, clean-architecture, write-tests, create-readme, create-agents-md and diagnose-session.",
       "category": "development"
     },
     {

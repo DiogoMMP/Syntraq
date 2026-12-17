@@ -18,6 +18,7 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 - `python scripts/test_release_plugins.py` — its tests
 - `python scripts/run_evals.py` — run the behaviour evals (`claude plugin eval`) of the skills changed since `origin/main`, by hand before committing a skill change (`--skill`, `--plugin`, `--all`, `--dry-run`)
 - `python scripts/test_run_evals.py` — its tests
+- `python scripts/test_session_timeline.py` — tests of the session reader used by `diagnose-session`
 
 ### CI
 

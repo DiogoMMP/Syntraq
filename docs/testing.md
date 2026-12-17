@@ -1,6 +1,6 @@
 # Testes
 
-O CI (`.github/workflows/lint.yml`) corre os testes do lint e do script de releases e o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
+O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releases e do leitor de sessões e o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
 
 ## Verificações
 
@@ -9,6 +9,7 @@ O CI (`.github/workflows/lint.yml`) corre os testes do lint e do script de relea
 - **Evals** — o mesmo lint exige um caso de arranque por skill (`plugins/<plugin>/evals/<skill>--trigger/`, com o avaliador `skill-fired.md` dessa skill) e que cada caso se chame `<skill>--<cenário>`.
 - **Salto de versão** — `python scripts/lint_skills.py --base origin/main` exige que cada plugin alterado desde a base (exceto o `README.md`, o `CHANGELOG.md` e a pasta `evals/` do plugin) tenha uma versão maior no `plugin.json`. O hook não o corre (falharia em todos os commits antes do `chore(release)`); corre-o à mão antes do PR. O CI corre-o em cada PR.
 - **Testes do lint** — `python scripts/test_lint_skills.py`.
+- **Leitor de sessões** — `python scripts/test_session_timeline.py` testa `plugins/dev-tools/scripts/session_timeline.py`, que a `diagnose-session` usa para ler as sessões do Claude Code.
 - **Tags e releases** — `python scripts/release_plugins.py` mostra as tags e as GitHub Releases que a Action `release` criaria (`--publish` cria-as); os testes do script são `python scripts/test_release_plugins.py`.
 - **Hook de pre-commit** — corre o lint antes de cada commit. Ativa-o uma vez por clone com `git config core.hooksPath .githooks`.
 - **Manifestos** — `claude plugin validate .` (o marketplace) e `claude plugin validate ./plugins/<plugin>` (cada plugin alterado), à mão.

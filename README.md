@@ -68,6 +68,7 @@ claude --plugin-dir ./plugins/dev-tools
 | `create-agents-md` | Escreve ou atualiza o `AGENTS.md` do repositório, em conjunto contigo |
 | `clean-architecture` | Cria (ou reorganiza) um projeto em Clean Architecture |
 | `write-tests` | Escreve testes unitários e/ou de integração, em qualquer stack |
+| `diagnose-session` | Lê uma sessão do Claude Code e explica, com provas linha a linha, porque é que uma skill não arrancou ou saltou um passo, e propõe a correção |
 
 ### [`project-docs`](plugins/project-docs/README.md) — Documentação técnica [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=project-docs-v*&label=vers%C3%A3o)](plugins/project-docs/CHANGELOG.md)
 
@@ -155,7 +156,7 @@ syntraq/
 
 - O plugin [`knowledge-base`](plugins/knowledge-base/README.md) segue o fluxo `raw/` → `wiki/` compilado por LLM descrito por [Andrej Karpathy](https://x.com/karpathy/status/2039805659525644595) na nota ["LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 - [`implement-change`](plugins/dev-tools/README.md) — créditos a [@michelgomessilva](https://github.com/michelgomessilva).
-- O ciclo de review e correção por PR da [`implement-change`](plugins/dev-tools/README.md), a exigência de provas antes de dizer que algo funciona, as regras de receção de reviews da [`address-bot-review`](plugins/git-workflow/README.md), a forma de escrever notas de versão da [`release-notes`](plugins/git-workflow/README.md) e os testes de comportamento com e sem cada skill adaptam ideias do [superpowers](https://github.com/obra/superpowers), de Jesse Vincent (licença MIT).
+- O ciclo de review e correção por PR da [`implement-change`](plugins/dev-tools/README.md), a exigência de provas antes de dizer que algo funciona, as regras de receção de reviews da [`address-bot-review`](plugins/git-workflow/README.md), a forma de escrever notas de versão da [`release-notes`](plugins/git-workflow/README.md), os testes de comportamento com e sem cada skill e o diagnóstico de sessões da [`diagnose-session`](plugins/dev-tools/README.md) adaptam ideias do [superpowers](https://github.com/obra/superpowers), de Jesse Vincent (licença MIT).
 
 ---
 
