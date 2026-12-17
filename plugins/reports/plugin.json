@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "reports",
+  "version": "1.3.0",
+  "description": "Academic reports in Word or LaTeX, never writing straight into the user's text: start a report from the user's template with the right logos, writing only the cover and chapter skeleton of the new copy (report-new), draft sections as suggestions (report-improve) and review with tracked changes and comments (report-review), plus report-improve-word and report-review-word for use inside Word through the Claude add-in, and literature-search to find recent, published, checked sources.",
+  "author": {
+    "name": "Diogo Pereira"
+  },
+  "repository": "https://github.com/DiogoMMP/Syntraq",
+  "license": "MIT"
+}

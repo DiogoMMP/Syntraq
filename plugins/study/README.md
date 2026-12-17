@@ -24,6 +24,8 @@ Se a KB tiver um dashboard (o skill [`dashboard`](../knowledge-base/README.md) d
 /plugin install study@syntraq
 ```
 
+Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no README da raiz](../../README.md#outros-agentes).
+
 O material para imprimir (resumos, simulados, resoluções) é gerado em Word e PDF com o [pandoc](https://pandoc.org) e o Microsoft Word (ou o LibreOffice) — as skills perguntam antes de instalar o pandoc. Os flashcards exportam para o ficheiro de texto do Anki sem instalar nada, ou para `.apkg` com o `genanki`.
 
 ## Skills

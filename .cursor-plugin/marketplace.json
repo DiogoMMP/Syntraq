@@ -1,0 +1,42 @@
+{
+  "name": "syntraq",
+  "owner": {
+    "name": "Diogo Pereira",
+    "email": "diogopereira812@gmail.com"
+  },
+  "metadata": {
+    "description": "Syntraq — Power up your agents. Diogo Pereira's agent plugins for git, development, documentation, knowledge bases and study."
+  },
+  "plugins": [
+    {
+      "name": "git-workflow",
+      "source": "./plugins/git-workflow",
+      "description": "Conventional Commits with GitFlow (commit-push), pull requests from the repo template (create-pr), a parallel code-analyst with a refuter, address-bot-review, review-pr to review and comment on a pull request, and release-notes to write changelogs anyone can read."
+    },
+    {
+      "name": "dev-tools",
+      "source": "./plugins/dev-tools",
+      "description": "implement-change, clean-architecture, write-tests, create-readme, create-agents-md and diagnose-session."
+    },
+    {
+      "name": "project-docs",
+      "source": "./plugins/project-docs",
+      "description": "Technical documentation of a repository, built from the code and kept true: docs-tree, update-docs and create-adr."
+    },
+    {
+      "name": "knowledge-base",
+      "source": "./plugins/knowledge-base",
+      "description": "Personal LLM knowledge base: knowledge-base, compile-wiki, capture-note, adr-new, resume, wiki-lint, dashboard."
+    },
+    {
+      "name": "study",
+      "source": "./plugins/study",
+      "description": "Study skills on top of a research knowledge base: exam-map, teach, study-summary, exam-sheet, coverage-check, mock-exam, solve-exam, correct-attempt, quiz, flashcards, study-plan."
+    },
+    {
+      "name": "reports",
+      "source": "./plugins/reports",
+      "description": "Academic reports in Word or LaTeX: report-improve and report-review only suggest (also as -word skills inside Word); report-new writes the cover and chapter skeleton directly, but only in a new copy of the template; literature-search finds recent, published, checked sources."
+    }
+  ]
+}

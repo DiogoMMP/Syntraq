@@ -30,3 +30,19 @@ If there is no Word document open, or the user is asking about a file on disk or
 3. **Check** following `checklist.md`, in that order, keeping a count per category. The rule behind each point is in `regras-academicas.md`. Logos and cover are compared with the user's institution; a mismatch is a comment, never a deletion.
 4. **Mark**: a tracked change for the new wording, a comment for the reason. Each comment starts with `[Claude · Erro]`, `[Claude · Sugestão]` or `[Claude · Dúvida]`, so it is clear who wrote it even when Word shows the user's name as the author; every comment uses one of the three, including the ones that ask the user to confirm a source or flag a field, a logo or a cover. If the comment can be created with a different author name, use "Claude", and do not say it was set if it was not. Each comment names the rule and gives the reason in one line. Do not rewrite the author's argument or tone.
 5. **Close**: give a short summary (counts per category, what the user must decide, what could not be checked). If the document has "Restringir edição" on, remind the user to turn it off: Rever, Restringir Edição, Parar Proteção. Remind them to update the table of contents after accepting changes.
+
+<!-- other-harnesses:start -->
+## Other harnesses
+
+This skill is written for Claude Code. In another agent, keep every step, rule and gate above, and use your client's tool where this skill names a Claude Code one:
+
+| This skill says | Codex | Antigravity | Hermes |
+| :--- | :--- | :--- | :--- |
+| Ask with `AskUserQuestion` | ask as a short numbered list of options, the recommended one first, and stop until the user answers | the same | the same |
+| Start a subagent (`Agent`) | `spawn_agent` with `fork_turns: "none"`, then `wait_agent` | `invoke_subagent` with `TypeName: "self"` | `delegate_task(goal=…, context=…, role="leaf")` |
+| A subagent's `model` | set `model` on `spawn_agent` when you can, else the current model | the current model | the current model |
+| Continue a running agent (`SendMessage`) | `followup_task` | a new `invoke_subagent` given the same context | a new `delegate_task` given the same context |
+| Run another skill (`Skill`, `/plugin:skill`) | read that skill's `SKILL.md` in its plugin's `skills/` folder | the same | `skill_view("<plugin>:<skill>")` |
+
+In Cursor or any other agent, use its own question and subagent tools; with none, ask as a numbered list and do each subagent's task yourself, one after another, with the same brief and output format. Never skip a review or a check a subagent would have done. `allowed-tools` in the frontmatter is read only by Claude Code. Tool names adapted from obra/superpowers (MIT).
+<!-- other-harnesses:end -->

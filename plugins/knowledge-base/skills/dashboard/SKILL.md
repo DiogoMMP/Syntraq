@@ -147,3 +147,19 @@ Everything else updates itself. If the user asks to "update the dashboard" and n
 **Without the study plugin** (or in a KB that isn't used to study) the page works the same: with no exams, plans, topics or grades, the study parts simply don't appear, the menu calls the areas "Areas" instead of courses, and no exam-date cards are shown. Each area's page then shows its next steps, sources, wiki articles and outputs.
 
 Countdowns, "today", the plan's ahead/behind state and the streak are worked out in the browser every time the page opens. The page needs nothing else to stay right from one day to the next.
+
+<!-- other-harnesses:start -->
+## Other harnesses
+
+This skill is written for Claude Code. In another agent, keep every step, rule and gate above, and use your client's tool where this skill names a Claude Code one:
+
+| This skill says | Codex | Antigravity | Hermes |
+| :--- | :--- | :--- | :--- |
+| Ask with `AskUserQuestion` | ask as a short numbered list of options, the recommended one first, and stop until the user answers | the same | the same |
+| Start a subagent (`Agent`) | `spawn_agent` with `fork_turns: "none"`, then `wait_agent` | `invoke_subagent` with `TypeName: "self"` | `delegate_task(goal=…, context=…, role="leaf")` |
+| A subagent's `model` | set `model` on `spawn_agent` when you can, else the current model | the current model | the current model |
+| Continue a running agent (`SendMessage`) | `followup_task` | a new `invoke_subagent` given the same context | a new `delegate_task` given the same context |
+| Run another skill (`Skill`, `/plugin:skill`) | read that skill's `SKILL.md` in its plugin's `skills/` folder | the same | `skill_view("<plugin>:<skill>")` |
+
+In Cursor or any other agent, use its own question and subagent tools; with none, ask as a numbered list and do each subagent's task yourself, one after another, with the same brief and output format. Never skip a review or a check a subagent would have done. `allowed-tools` in the frontmatter is read only by Claude Code. Tool names adapted from obra/superpowers (MIT).
+<!-- other-harnesses:end -->

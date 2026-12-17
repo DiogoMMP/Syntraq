@@ -1,6 +1,6 @@
 # Testes
 
-O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releases e do leitor de sessões e o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
+O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releases, do leitor de sessões e do gerador de manifestos, confirma os manifestos gerados e corre o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
 
 ## Verificações
 
@@ -11,8 +11,9 @@ O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releas
 - **Testes do lint** — `python scripts/test_lint_skills.py`.
 - **Leitor de sessões** — `python scripts/test_session_timeline.py` testa `plugins/dev-tools/scripts/session_timeline.py`, que a `diagnose-session` usa para ler as sessões do Claude Code.
 - **Tags e releases** — `python scripts/release_plugins.py` mostra as tags e as GitHub Releases que a Action `release` criaria (`--publish` cria-as); os testes do script são `python scripts/test_release_plugins.py`.
-- **Hook de pre-commit** — corre o lint antes de cada commit. Ativa-o uma vez por clone com `git config core.hooksPath .githooks`.
+- **Hook de pre-commit** — confirma os manifestos gerados e corre o lint antes de cada commit. Ativa-o uma vez por clone com `git config core.hooksPath .githooks`.
 - **Manifestos** — `claude plugin validate .` (o marketplace) e `claude plugin validate ./plugins/<plugin>` (cada plugin alterado), à mão.
+- **Manifestos dos outros agentes** — `python scripts/sync_manifests.py --check` confirma que os manifestos gerados (Agent Plugins, Cursor, o plugin nativo do Hermes e os catálogos do Codex e do Cursor) batem certo com os do Claude; sem `--check`, reescreve-os. O hook e o CI correm-no. Os testes são `python scripts/test_sync_manifests.py`. Para o Antigravity, `agy plugin validate ./plugins/<plugin> --strict`, à mão. O mesmo script mantém a secção *Other harnesses* no fim de cada `SKILL.md`.
 - **Skills `-word` do `reports`** — depois de mudar `plugins/reports/references/`, `python plugins/reports/scripts/sync_word_skill.py`; com `--check` só confirma que as cópias batem certo.
 
 ## Testes de comportamento

@@ -2,6 +2,18 @@
 
 Mudanças de cada versão do plugin `dev-tools`, da mais recente para a mais antiga.
 
+## 1.7.0 (2026-12-17)
+
+O plugin passa a instalar-se também no Codex, no Cursor, no Antigravity e no Hermes, além do Claude Code.
+
+### Instalação
+
+- **Instala-se no Codex, no Cursor, no Antigravity e no Hermes.** O plugin traz agora os manifestos que cada um destes agentes lê, sempre com a mesma versão do Claude Code. Os passos para cada agente estão no README da raiz. (#40)
+
+### Todas as skills
+
+- **Funcionam fora do Claude Code.** No fim de cada skill há uma secção, *Other harnesses*, que diz que ferramenta usar em cada agente no lugar das do Claude Code: perguntas, subagentes, continuar um agente e chamar outra skill. No Claude Code nada muda. (#40)
+
 ## 1.6.0 (2026-12-17)
 
 Skill nova, `diagnose-session`, para perceber porque é que uma skill não arrancou ou se desviou numa sessão do Claude Code.

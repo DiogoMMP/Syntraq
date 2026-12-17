@@ -2,6 +2,18 @@
 
 Mudanças de cada versão do plugin `knowledge-base`, da mais recente para a mais antiga.
 
+## 2.5.0 (2026-12-17)
+
+O plugin passa a instalar-se também no Codex, no Cursor, no Antigravity e no Hermes, além do Claude Code.
+
+### Instalação
+
+- **Instala-se no Codex, no Cursor, no Antigravity e no Hermes.** O plugin traz agora os manifestos que cada um destes agentes lê, sempre com a mesma versão do Claude Code. Os passos para cada agente estão no README da raiz. (#40)
+
+### Todas as skills
+
+- **Funcionam fora do Claude Code.** No fim de cada skill há uma secção, *Other harnesses*, que diz que ferramenta usar em cada agente no lugar das do Claude Code: perguntas, subagentes, continuar um agente e chamar outra skill. No Claude Code nada muda. (#40)
+
 ## 2.4.3 (2026-12-13)
 
 A skill `dashboard` volta a ser reconhecida: o Claude Code já lê a sua descrição e chama-a quando pedes o dashboard.

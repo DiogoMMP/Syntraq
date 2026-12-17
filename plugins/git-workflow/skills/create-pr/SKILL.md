@@ -255,3 +255,19 @@ Short and factual:
 - The code analyst's verdict and what was shipped knowingly (or that the analysis was skipped, and why).
 - The issues: closed on merge (`Closes`), or marked `Testing: #N` — and, when the repo has no workflow reading it, that the user moves them by hand after the merge.
 - Anything you flagged in Step 1 (uncommitted changes left behind, existing PR).
+
+<!-- other-harnesses:start -->
+## Other harnesses
+
+This skill is written for Claude Code. In another agent, keep every step, rule and gate above, and use your client's tool where this skill names a Claude Code one:
+
+| This skill says | Codex | Antigravity | Hermes |
+| :--- | :--- | :--- | :--- |
+| Ask with `AskUserQuestion` | ask as a short numbered list of options, the recommended one first, and stop until the user answers | the same | the same |
+| Start a subagent (`Agent`) | `spawn_agent` with `fork_turns: "none"`, then `wait_agent` | `invoke_subagent` with `TypeName: "self"` | `delegate_task(goal=…, context=…, role="leaf")` |
+| A subagent's `model` | set `model` on `spawn_agent` when you can, else the current model | the current model | the current model |
+| Continue a running agent (`SendMessage`) | `followup_task` | a new `invoke_subagent` given the same context | a new `delegate_task` given the same context |
+| Run another skill (`Skill`, `/plugin:skill`) | read that skill's `SKILL.md` in its plugin's `skills/` folder | the same | `skill_view("<plugin>:<skill>")` |
+
+In Cursor or any other agent, use its own question and subagent tools; with none, ask as a numbered list and do each subagent's task yourself, one after another, with the same brief and output format. Never skip a review or a check a subagent would have done. `allowed-tools` in the frontmatter is read only by Claude Code. Tool names adapted from obra/superpowers (MIT).
+<!-- other-harnesses:end -->

@@ -116,3 +116,19 @@ In both modes, `wiki/` is meant to be edited by the LLM, not by hand — Obsidia
 - Keep source material read-only in spirit: `raw/` (research mode) is never edited by the LLM; `notes/` (both modes) has its frontmatter status updated by `compile-wiki`, which then moves the note into its archive folder, but its written content is never rewritten. In research mode `notes/` is the one place for the user's own content, so it stays a real folder even when `raw/` is a link.
 - When `raw/` (or a subfolder of it) is a link rather than a real folder, that's doubly true: never write into it, not even a `README.md` — it's someone else's folder, this KB just reads through it.
 - `wiki/_geral/` (when linked) is likewise read-only from this project's point of view: it's a directory link, not a copy, so edits made there would actually land in the general vault.
+
+<!-- other-harnesses:start -->
+## Other harnesses
+
+This skill is written for Claude Code. In another agent, keep every step, rule and gate above, and use your client's tool where this skill names a Claude Code one:
+
+| This skill says | Codex | Antigravity | Hermes |
+| :--- | :--- | :--- | :--- |
+| Ask with `AskUserQuestion` | ask as a short numbered list of options, the recommended one first, and stop until the user answers | the same | the same |
+| Start a subagent (`Agent`) | `spawn_agent` with `fork_turns: "none"`, then `wait_agent` | `invoke_subagent` with `TypeName: "self"` | `delegate_task(goal=…, context=…, role="leaf")` |
+| A subagent's `model` | set `model` on `spawn_agent` when you can, else the current model | the current model | the current model |
+| Continue a running agent (`SendMessage`) | `followup_task` | a new `invoke_subagent` given the same context | a new `delegate_task` given the same context |
+| Run another skill (`Skill`, `/plugin:skill`) | read that skill's `SKILL.md` in its plugin's `skills/` folder | the same | `skill_view("<plugin>:<skill>")` |
+
+In Cursor or any other agent, use its own question and subagent tools; with none, ask as a numbered list and do each subagent's task yourself, one after another, with the same brief and output format. Never skip a review or a check a subagent would have done. `allowed-tools` in the frontmatter is read only by Claude Code. Tool names adapted from obra/superpowers (MIT).
+<!-- other-harnesses:end -->

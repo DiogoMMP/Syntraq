@@ -5,11 +5,11 @@
 
 # Syntraq
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-D97757?logo=anthropic&logoColor=white) ![Plugins](https://img.shields.io/badge/plugins-6-7C5CFF) ![Skills](https://img.shields.io/badge/skills-35-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Claude Code](https://img.shields.io/badge/-Claude%20Code-D97757?logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/-Codex-10A37F) ![Cursor](https://img.shields.io/badge/-Cursor-000000?logo=cursor&logoColor=white) ![Antigravity](https://img.shields.io/badge/-Antigravity-4285F4?logo=google&logoColor=white) ![Hermes](https://img.shields.io/badge/-Hermes-6B46C1) ![Plugins](https://img.shields.io/badge/plugins-6-7C5CFF) ![Skills](https://img.shields.io/badge/skills-39-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
 
-Marketplace de plugins para o [Claude Code](https://code.claude.com): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, documentação técnica gerada a partir do código e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões.
+Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, documentação técnica gerada a partir do código e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões.
 
-Cada plugin instala-se à parte e tem o seu próprio README com a descrição completa de cada skill.
+Cada plugin instala-se à parte e tem o seu próprio README com a descrição completa de cada skill. As skills foram escritas para o [Claude Code](https://code.claude.com), que é onde são testadas; nos outros agentes seguem os mesmos passos, e a secção *Other harnesses* no fim de cada skill diz que ferramenta usar no lugar das do Claude Code. Algumas dependem de um ambiente próprio: a `diagnose-session` lê sessões do Claude Code e as `-word` do `reports` correm dentro do Word, com o Claude.
 
 ---
 
@@ -25,6 +25,8 @@ Cada plugin instala-se à parte e tem o seu próprio README com a descrição co
 ---
 
 ## Instalação
+
+### Claude Code
 
 Adiciona o marketplace uma vez e instala só os plugins que queres:
 
@@ -42,6 +44,37 @@ Para experimentar um plugin a partir de um clone local, sem o instalar:
 
 ```bash
 claude --plugin-dir ./plugins/dev-tools
+```
+
+### Outros agentes
+
+Os manifestos dos outros agentes são gerados a partir dos do Claude Code (`python scripts/sync_manifests.py`), por isso têm sempre a mesma versão. As skills funcionam igual; onde não há uma ferramenta do Claude Code, a secção *Other harnesses* no fim de cada skill diz o que fazer.
+
+**Codex** — Adiciona o catálogo (`.agents/plugins/marketplace.json`) e instala os plugins na app do Codex:
+
+```text
+codex plugin marketplace add DiogoMMP/Syntraq
+```
+
+**Cursor** — Clona o repositório e copia a pasta do plugin para os plugins locais do Cursor (lê o `.cursor-plugin/plugin.json`):
+
+```bash
+git clone https://github.com/DiogoMMP/Syntraq.git
+cp -r Syntraq/plugins/dev-tools ~/.cursor/plugins/local/
+```
+
+**Antigravity** — Clona o repositório e instala cada plugin a partir da sua pasta (lê o `plugin.json` da raiz, no formato Agent Plugins):
+
+```bash
+git clone https://github.com/DiogoMMP/Syntraq.git
+agy plugin install ./Syntraq/plugins/dev-tools
+```
+
+**Hermes** — Instala o plugin a partir da sua pasta no repositório (lê o plugin nativo em `.hermes-plugin/` ou o `plugin.json` Agent Plugins); se falhar, instala as skills uma a uma:
+
+```text
+hermes plugins install DiogoMMP/Syntraq/plugins/dev-tools --enable
+hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 ```
 
 ---
@@ -124,16 +157,21 @@ claude --plugin-dir ./plugins/dev-tools
 ```
 syntraq/
 ├── .claude-plugin/marketplace.json   # o catálogo: nome do marketplace e a lista de plugins
+├── .agents/plugins/marketplace.json  # o catálogo para o Codex (gerado)
+├── .cursor-plugin/marketplace.json   # o catálogo para o Cursor (gerado)
 ├── .github/                          # templates de pull request e de issues
-├── .githooks/                        # o hook de pre-commit, que corre o lint
+├── .githooks/                        # o hook de pre-commit, que confirma os manifestos e corre o lint
 ├── AGENTS.md                         # regras para os agentes que trabalham neste repositório
 ├── assets/                           # banner do README (versões clara e escura)
 ├── docs/                             # testes, versões e registos de mudanças grandes (docs/changes/)
 ├── LICENSE                           # licença MIT
-├── scripts/                          # o lint das skills e os seus testes
+├── scripts/                          # o lint, o gerador de manifestos e os outros scripts, com os testes
 └── plugins/
     └── <plugin>/
         ├── .claude-plugin/plugin.json   # nome, descrição e versão do plugin
+        ├── plugin.json                  # manifesto Agent Plugins: Codex, Antigravity, Hermes (gerado)
+        ├── .cursor-plugin/plugin.json   # manifesto do Cursor (gerado)
+        ├── .hermes-plugin/              # plugin nativo do Hermes: plugin.yaml e __init__.py (gerados)
         ├── README.md                    # as skills do plugin em detalhe
         ├── skills/<skill>/SKILL.md      # cada skill, com templates/ ou reference/ quando precisa
         ├── references/                  # regras e formatos partilhados pelas skills (knowledge-base, study, reports)
@@ -148,7 +186,8 @@ syntraq/
 - **Branches** — nada vai diretamente para a `main`: cada trabalho vive numa `feature/<slug>` (ou `fix/<slug>`) e entra por pull request (`create-pr`).
 - **Commits** — Conventional Commits em inglês, com o tipo e o plugin no scope: `feat(study): add mock-exam…`, `fix(knowledge-base): …`.
 - **Versões** — cada plugin tem a sua, em `plugins/<plugin>/.claude-plugin/plugin.json`, e sobe num commit `chore(release): bump <plugin> to X.Y.Z` à parte, antes de abrir o PR (`commit-push` trata disso).
-- **Validação** — antes de um commit, `claude plugin validate ./plugins/<plugin>` e `claude plugin validate .` para o marketplace, mais `python scripts/lint_skills.py` (que o hook corre sozinho depois de `git config core.hooksPath .githooks`).
+- **Outros agentes** — só se editam os manifestos do Claude Code (`.claude-plugin/`); depois de mudar um, incluindo uma subida de versão, `python scripts/sync_manifests.py` volta a gerar os dos outros agentes e a secção *Other harnesses* das skills, e os ficheiros gerados entram no mesmo commit.
+- **Validação** — antes de um commit, `claude plugin validate ./plugins/<plugin>` e `claude plugin validate .` para o marketplace, mais `python scripts/sync_manifests.py --check` e `python scripts/lint_skills.py` (que o hook corre sozinho depois de `git config core.hooksPath .githooks`). Para o Antigravity, `agy plugin validate ./plugins/<plugin> --strict`.
 
 ---
 
@@ -156,7 +195,7 @@ syntraq/
 
 - O plugin [`knowledge-base`](plugins/knowledge-base/README.md) segue o fluxo `raw/` → `wiki/` compilado por LLM descrito por [Andrej Karpathy](https://x.com/karpathy/status/2039805659525644595) na nota ["LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 - [`implement-change`](plugins/dev-tools/README.md) — créditos a [@michelgomessilva](https://github.com/michelgomessilva).
-- O ciclo de review e correção por PR da [`implement-change`](plugins/dev-tools/README.md), a exigência de provas antes de dizer que algo funciona, as regras de receção de reviews da [`address-bot-review`](plugins/git-workflow/README.md), a forma de escrever notas de versão da [`release-notes`](plugins/git-workflow/README.md), os testes de comportamento com e sem cada skill e o diagnóstico de sessões da [`diagnose-session`](plugins/dev-tools/README.md) adaptam ideias do [superpowers](https://github.com/obra/superpowers), de Jesse Vincent (licença MIT).
+- O ciclo de review e correção por PR da [`implement-change`](plugins/dev-tools/README.md), a exigência de provas antes de dizer que algo funciona, as regras de receção de reviews da [`address-bot-review`](plugins/git-workflow/README.md), a forma de escrever notas de versão da [`release-notes`](plugins/git-workflow/README.md), os testes de comportamento com e sem cada skill, o diagnóstico de sessões da [`diagnose-session`](plugins/dev-tools/README.md) e os manifestos para outros agentes, o plugin do Hermes e a tabela de ferramentas da secção *Other harnesses* adaptam ideias do [superpowers](https://github.com/obra/superpowers), de Jesse Vincent (licença MIT).
 
 ---
 

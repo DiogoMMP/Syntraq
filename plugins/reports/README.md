@@ -13,6 +13,8 @@ Relatórios académicos (estágio, tese, trabalhos de cadeira), em Word ou LaTeX
 /plugin install reports@syntraq
 ```
 
+Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no README da raiz](../../README.md#outros-agentes).
+
 ## Skills
 
 | Skill | Onde usas | O que faz |
