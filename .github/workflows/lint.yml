@@ -4,6 +4,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+permissions:
+  contents: read
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -20,6 +22,10 @@ jobs:
         run: python scripts/test_release_plugins.py
       - name: Session reader tests
         run: python scripts/test_session_timeline.py
+      - name: Manifest sync tests
+        run: python scripts/test_sync_manifests.py
+      - name: Manifests in sync
+        run: python scripts/sync_manifests.py --check
       - name: Lint
         run: python scripts/lint_skills.py
       - name: Version bumps

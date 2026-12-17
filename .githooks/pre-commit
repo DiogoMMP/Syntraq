@@ -1,6 +1,7 @@
 #!/bin/sh
-# Syntraq pre-commit: lint the skills. Enable once per clone:
+# Syntraq pre-commit: check the generated manifests and lint the skills. Enable once per clone:
 #   git config core.hooksPath .githooks
 root="$(git rev-parse --show-toplevel)"
 if command -v python3 >/dev/null 2>&1 && python3 -c "" >/dev/null 2>&1; then py=python3; else py=python; fi
+"$py" "$root/scripts/sync_manifests.py" --check || exit 1
 exec "$py" "$root/scripts/lint_skills.py"
