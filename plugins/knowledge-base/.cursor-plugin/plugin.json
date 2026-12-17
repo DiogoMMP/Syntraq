@@ -1,0 +1,12 @@
+{
+  "name": "knowledge-base",
+  "version": "2.4.3",
+  "description": "Personal LLM-driven knowledge base skills: scaffold, capture notes and ADRs, compile and lint the wiki, and resume a project.",
+  "author": {
+    "name": "Diogo Pereira",
+    "email": "diogopereira812@gmail.com"
+  },
+  "repository": "https://github.com/DiogoMMP/Syntraq",
+  "license": "MIT",
+  "skills": "./skills/"
+}

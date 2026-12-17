@@ -1,0 +1,12 @@
+{
+  "name": "git-workflow",
+  "version": "1.8.1",
+  "description": "Git & GitHub workflow skills: Conventional Commits with GitFlow (commit-push), pull requests from the repo template (create-pr), a parallel code-analyst with a refuter, address-bot-review, review-pr to review and comment on a pull request, and release-notes to write changelogs anyone can read.",
+  "author": {
+    "name": "Diogo Pereira",
+    "email": "diogopereira812@gmail.com"
+  },
+  "repository": "https://github.com/DiogoMMP/Syntraq",
+  "license": "MIT",
+  "skills": "./skills/"
+}
