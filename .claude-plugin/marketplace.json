@@ -5,7 +5,7 @@
     "email": "diogopereira812@gmail.com"
   },
   "metadata": {
-    "description": "Syntraq — Power up your agents. Diogo Pereira's Claude Code plugins for git, development, documentation, knowledge bases and study."
+    "description": "Syntraq — Power up your agents. Diogo Pereira's agent plugins for git, development, documentation, knowledge bases and study."
   },
   "plugins": [
     {

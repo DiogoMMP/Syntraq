@@ -5,11 +5,11 @@
 
 # Syntraq
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-D97757?logo=anthropic&logoColor=white) ![Plugins](https://img.shields.io/badge/plugins-6-7C5CFF) ![Skills](https://img.shields.io/badge/skills-35-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Agentes](https://img.shields.io/badge/agentes-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor%20%C2%B7%20Antigravity%20%C2%B7%20Hermes-D97757) ![Plugins](https://img.shields.io/badge/plugins-6-7C5CFF) ![Skills](https://img.shields.io/badge/skills-39-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
 
-Marketplace de plugins para o [Claude Code](https://code.claude.com): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, documentação técnica gerada a partir do código e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões.
+Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, documentação técnica gerada a partir do código e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões.
 
-Cada plugin instala-se à parte e tem o seu próprio README com a descrição completa de cada skill.
+Cada plugin instala-se à parte e tem o seu próprio README com a descrição completa de cada skill. As skills foram escritas para o [Claude Code](https://code.claude.com), que é onde são testadas; nos outros agentes seguem os mesmos passos, e a secção *Other harnesses* no fim de cada skill diz que ferramenta usar no lugar das do Claude Code. Algumas dependem de um ambiente próprio: a `diagnose-session` lê sessões do Claude Code e as `-word` do `reports` correm dentro do Word, com o Claude.
 
 ---
 
@@ -186,7 +186,8 @@ syntraq/
 - **Branches** — nada vai diretamente para a `main`: cada trabalho vive numa `feature/<slug>` (ou `fix/<slug>`) e entra por pull request (`create-pr`).
 - **Commits** — Conventional Commits em inglês, com o tipo e o plugin no scope: `feat(study): add mock-exam…`, `fix(knowledge-base): …`.
 - **Versões** — cada plugin tem a sua, em `plugins/<plugin>/.claude-plugin/plugin.json`, e sobe num commit `chore(release): bump <plugin> to X.Y.Z` à parte, antes de abrir o PR (`commit-push` trata disso).
-- **Validação** — antes de um commit, `claude plugin validate ./plugins/<plugin>` e `claude plugin validate .` para o marketplace, mais `python scripts/lint_skills.py` (que o hook corre sozinho depois de `git config core.hooksPath .githooks`).
+- **Outros agentes** — só se editam os manifestos do Claude Code (`.claude-plugin/`); depois de mudar um, incluindo uma subida de versão, `python scripts/sync_manifests.py` volta a gerar os dos outros agentes e a secção *Other harnesses* das skills, e os ficheiros gerados entram no mesmo commit.
+- **Validação** — antes de um commit, `claude plugin validate ./plugins/<plugin>` e `claude plugin validate .` para o marketplace, mais `python scripts/sync_manifests.py --check` e `python scripts/lint_skills.py` (que o hook corre sozinho depois de `git config core.hooksPath .githooks`). Para o Antigravity, `agy plugin validate ./plugins/<plugin> --strict`.
 
 ---
 
