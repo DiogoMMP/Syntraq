@@ -1,4 +1,4 @@
 name: "project-docs"
-version: "1.0.1"
+version: "1.1.0"
 description: "Technical documentation for a code repository, built from the code and kept true: generate the documentation tree (docs-tree), update only what a change touched (update-docs) and record architecture decisions (create-adr)."
 author: "Diogo Pereira"
