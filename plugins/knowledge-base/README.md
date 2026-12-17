@@ -13,6 +13,8 @@ Uma knowledge base pessoal mantida por LLM, que o LLM compila numa `wiki/` em ma
 /plugin install knowledge-base@syntraq
 ```
 
+Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no README da raiz](../../README.md#outros-agentes).
+
 ## Skills
 
 | Skill | O que faz |

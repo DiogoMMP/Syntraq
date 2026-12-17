@@ -13,6 +13,8 @@ Commits e pull requests num fluxo GitFlow para projetos pessoais. Cada passo que
 /plugin install git-workflow@syntraq
 ```
 
+Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no README da raiz](../../README.md#outros-agentes).
+
 ## Skills
 
 | Skill | O que faz |

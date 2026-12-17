@@ -13,6 +13,8 @@ Do pedido à entrega: implementar mudanças com um registo escrito, estruturar p
 /plugin install dev-tools@syntraq
 ```
 
+Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no README da raiz](../../README.md#outros-agentes).
+
 ## Skills
 
 | Skill | O que faz |

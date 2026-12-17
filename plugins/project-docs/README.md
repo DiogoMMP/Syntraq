@@ -15,6 +15,8 @@ Para o README do projeto e para o `AGENTS.md` há o [`dev-tools`](../dev-tools/R
 /plugin install project-docs@syntraq
 ```
 
+Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no README da raiz](../../README.md#outros-agentes).
+
 ## Skills
 
 | Skill | O que faz |
