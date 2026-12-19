@@ -198,7 +198,7 @@ syntraq/
 | :---: | :--- | :--- |
 | <a href="https://github.com/karpathy"><img src="https://github.com/karpathy.png?size=128" width="64" alt="Andrej Karpathy"></a> | **Andrej Karpathy**<br>[@karpathy](https://github.com/karpathy) | O método do [`knowledge-base`](plugins/knowledge-base/README.md): fontes em `raw/`, compiladas numa wiki por um LLM ([nota "LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)). |
 | <a href="https://github.com/obra"><img src="https://github.com/obra.png?size=128" width="64" alt="Jesse Vincent"></a> | **Jesse Vincent**<br>[@obra](https://github.com/obra) | O [superpowers](https://github.com/obra/superpowers) (licença MIT), de onde adaptámos a revisão de PRs, os testes e o diagnóstico das skills, as notas de versão e o suporte a outros agentes. |
-| <a href="https://github.com/michelgomessilva"><img src="https://github.com/michelgomessilva.png?size=128" width="64" alt="Michel Silva"></a> | **Michel Silva**<br>[@michelgomessilva](https://github.com/michelgomessilva) | A skill [`implement-change`](plugins/dev-tools/README.md). |
+| <a href="https://github.com/michelgomessilva"><img src="https://github.com/michelgomessilva.png?size=128" width="64" alt="Michel Silva"></a> | **Michel Silva**<br>[@michelgomessilva](https://github.com/michelgomessilva) | A skill [`implement-change`](plugins/dev-tools/README.md) e, do [mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (licença MIT), os casos de falha obrigatórios na spec, a regra de não adivinhar APIs externas e a verificação do isolamento de dados na review. |
 
 ---
 
