@@ -2,6 +2,25 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 1.0.1 (2026-12-19)
+
+As specs passam a prever o que pode falhar, e a review procura acessos a dados de outros utilizadores.
+
+### git-workflow 1.9.1
+
+#### code-analyst
+
+- **Procura falhas de isolamento de dados.** A lista de verificação usada em todas as linguagens passa a incluir leituras e escritas de dados de um utilizador ou cliente sem o filtro do dono ou a verificação de permissão.
+
+#### create-pr
+
+- **Lembra que um hotfix tem de voltar à `develop`.** No relatório final de um hotfix para a `main`, diz que a correção ainda tem de chegar à `develop`, mesmo que o template do repositório não o peça.
+
+### dev-tools 1.7.1
+
+- **A spec da `implement-change` inclui os casos de falha.** Cada PR que muda comportamento traz um teste do caminho normal e um por cada forma realista de falhar, como entrada inválida, falta de permissão ou limite atingido. Quando nenhuma se aplica, a spec diz porquê.
+- **Quem implementa não adivinha APIs externas.** Antes de usar uma biblioteca ou serviço de uma forma nova no projeto, confirma-a na documentação ou no código da versão instalada. Se não conseguir, para e avisa.
+
 ## 1.0.0 (2026-12-19)
 
 Primeira versão do Syntraq como um todo. A partir daqui, cada lançamento tem uma só versão e uma só página de release, com o que mudou em cada plugin.

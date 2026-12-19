@@ -1,4 +1,4 @@
 name: "git-workflow"
-version: "1.9.0"
+version: "1.9.1"
 description: "Git & GitHub workflow skills: Conventional Commits with GitFlow (commit-push), pull requests from the repo template (create-pr), a parallel code-analyst with a refuter, address-bot-review, review-pr to review and comment on a pull request, and release-notes to write changelogs anyone can read."
 author: "Diogo Pereira"

@@ -1,6 +1,6 @@
 {
   "name": "dev-tools",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Development skills: implement changes end to end with a written record, scaffold Clean Architecture, write tests, generate READMEs, write AGENTS.md files with the user and diagnose why a skill did not fire in a session.",
   "author": {
     "name": "Diogo Pereira",
