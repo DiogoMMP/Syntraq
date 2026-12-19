@@ -5,7 +5,7 @@
 
 # Syntraq
 
-![Claude Code](https://img.shields.io/badge/-Claude%20Code-D97757?logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/-Codex-10A37F) ![Cursor](https://img.shields.io/badge/-Cursor-000000?logo=cursor&logoColor=white) ![Antigravity](https://img.shields.io/badge/-Antigravity-4285F4?logo=google&logoColor=white) ![Hermes](https://img.shields.io/badge/-Hermes-6B46C1) ![Plugins](https://img.shields.io/badge/plugins-6-7C5CFF) ![Skills](https://img.shields.io/badge/skills-39-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Claude Code](https://img.shields.io/badge/-Claude%20Code-D97757?logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/-Codex-10A37F) ![Cursor](https://img.shields.io/badge/-Cursor-000000?logo=cursor&logoColor=white) ![Antigravity](https://img.shields.io/badge/-Antigravity-4285F4?logo=google&logoColor=white) ![Hermes](https://img.shields.io/badge/-Hermes-6B46C1) [![Syntraq](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=v*&label=Syntraq)](CHANGELOG.md) ![Plugins](https://img.shields.io/badge/plugins-6-7C5CFF) ![Skills](https://img.shields.io/badge/skills-39-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, documentação técnica gerada a partir do código e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões.
 
@@ -81,7 +81,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 
 ## Plugins
 
-### [`git-workflow`](plugins/git-workflow/README.md) — Git & GitHub [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=git-workflow-v*&label=vers%C3%A3o)](plugins/git-workflow/CHANGELOG.md)
+### [`git-workflow`](plugins/git-workflow/README.md) — Git & GitHub [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fgit-workflow%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -92,7 +92,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `review-pr` | Revê um PR e publica uma review no GitHub com a conta da pasta: aprova ou pede alterações quando és reviewer |
 | `release-notes` | Escreve as notas de uma versão (CHANGELOG ou release) em linguagem que quem não é técnico percebe, a partir dos commits; é chamada pela `commit-push` quando sobe uma versão |
 
-### [`dev-tools`](plugins/dev-tools/README.md) — Desenvolvimento [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=dev-tools-v*&label=vers%C3%A3o)](plugins/dev-tools/CHANGELOG.md)
+### [`dev-tools`](plugins/dev-tools/README.md) — Desenvolvimento [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fdev-tools%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -103,7 +103,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `write-tests` | Escreve testes unitários e/ou de integração, em qualquer stack |
 | `diagnose-session` | Lê uma sessão do Claude Code e explica, com provas linha a linha, porque é que uma skill não arrancou ou saltou um passo, e propõe a correção |
 
-### [`project-docs`](plugins/project-docs/README.md) — Documentação técnica [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=project-docs-v*&label=vers%C3%A3o)](plugins/project-docs/CHANGELOG.md)
+### [`project-docs`](plugins/project-docs/README.md) — Documentação técnica [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fproject-docs%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -111,7 +111,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `update-docs` | Põe a documentação em dia com uma alteração, tocando só nas secções que o diff afeta |
 | `create-adr` | Regista uma decisão de arquitetura (ADR) na pasta de ADRs do repositório |
 
-### [`knowledge-base`](plugins/knowledge-base/README.md) — Knowledge base pessoal [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=knowledge-base-v*&label=vers%C3%A3o)](plugins/knowledge-base/CHANGELOG.md)
+### [`knowledge-base`](plugins/knowledge-base/README.md) — Knowledge base pessoal [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fknowledge-base%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -123,7 +123,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `wiki-lint` | Health check da `wiki/` (links partidos, órfãos, etc.) |
 | `dashboard` | `dashboard.html` na raiz da KB, com menus: visão geral, uma página por UC, fontes, wiki, outputs e atividade |
 
-### [`study`](plugins/study/README.md) — Estudo [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=study-v*&label=vers%C3%A3o)](plugins/study/CHANGELOG.md)
+### [`study`](plugins/study/README.md) — Estudo [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fstudy%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -139,7 +139,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `flashcards` | Cria flashcards para o Anki |
 | `study-plan` | Faz o plano de estudo, dia a dia, até aos exames |
 
-### [`reports`](plugins/reports/README.md) — Relatórios académicos [![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=reports-v*&label=vers%C3%A3o)](plugins/reports/CHANGELOG.md)
+### [`reports`](plugins/reports/README.md) — Relatórios académicos [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Freports%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
@@ -162,6 +162,7 @@ syntraq/
 ├── .github/                          # templates de pull request e de issues
 ├── .githooks/                        # o hook de pre-commit, que confirma os manifestos e corre o lint
 ├── AGENTS.md                         # regras para os agentes que trabalham neste repositório
+├── CHANGELOG.md                      # as versões do Syntraq e, no fim, o histórico antigo de cada plugin
 ├── assets/                           # banner do README (versões clara e escura)
 ├── docs/                             # testes, versões e registos de mudanças grandes (docs/changes/)
 ├── LICENSE                           # licença MIT
@@ -185,7 +186,7 @@ syntraq/
 
 - **Branches** — nada vai diretamente para a `main`: cada trabalho vive numa `feature/<slug>` (ou `fix/<slug>`) e entra por pull request (`create-pr`).
 - **Commits** — Conventional Commits em inglês, com o tipo e o plugin no scope: `feat(study): add mock-exam…`, `fix(knowledge-base): …`.
-- **Versões** — cada plugin tem a sua, em `plugins/<plugin>/.claude-plugin/plugin.json`, e sobe num commit `chore(release): bump <plugin> to X.Y.Z` à parte, antes de abrir o PR (`commit-push` trata disso).
+- **Versões** — o Syntraq tem a sua, em `metadata.version` no `.claude-plugin/marketplace.json`, e cada plugin a sua, no `plugins/<plugin>/.claude-plugin/plugin.json`. Num PR que muda plugins, um só commit `chore(release): release Syntraq X.Y.Z` sobe os plugins alterados e o Syntraq e escreve a secção nova do `CHANGELOG.md` (`commit-push` trata disso). O merge cria a tag `vX.Y.Z` e a release.
 - **Outros agentes** — só se editam os manifestos do Claude Code (`.claude-plugin/`); depois de mudar um, incluindo uma subida de versão, `python scripts/sync_manifests.py` volta a gerar os dos outros agentes e a secção *Other harnesses* das skills, e os ficheiros gerados entram no mesmo commit.
 - **Validação** — antes de um commit, `claude plugin validate ./plugins/<plugin>` e `claude plugin validate .` para o marketplace, mais `python scripts/sync_manifests.py --check` e `python scripts/lint_skills.py` (que o hook corre sozinho depois de `git config core.hooksPath .githooks`). Para o Antigravity, `agy plugin validate ./plugins/<plugin> --strict`.
 

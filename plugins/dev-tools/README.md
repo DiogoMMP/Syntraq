@@ -1,6 +1,6 @@
 # `dev-tools` — Desenvolvimento
 
-[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=dev-tools-v*&label=vers%C3%A3o)](CHANGELOG.md)
+[![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fdev-tools%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](../../CHANGELOG.md)
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*. 
 
@@ -89,4 +89,4 @@ Pergunta primeiro o que falta para ter um problema concreto (que sessão, que sk
 
 ## Versões
 
-As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
+As mudanças de cada versão estão no [CHANGELOG do Syntraq](../../CHANGELOG.md), em `### dev-tools X.Y.Z`.

@@ -30,16 +30,16 @@ def make_repo(files):
 make_repo.keep = []
 
 
-def plugin_files(name="p", version="1.0.0"):
+def plugin_files(name="p", version="1.0.0", syntraq="1.0.0"):
     return {
-        ".claude-plugin/marketplace.json": json.dumps({"plugins": [{"name": name, "source": f"./plugins/{name}"}]}),
+        ".claude-plugin/marketplace.json": json.dumps({"metadata": {"version": syntraq}, "plugins": [{"name": name, "source": f"./plugins/{name}"}]}),
         f"plugins/{name}/.claude-plugin/plugin.json": json.dumps({"name": name, "version": version}),
     }
 
 
-def changelog_file(name="p", version="1.0.0"):
-    text = f"# Histórico de versões — {name}\n\nMudanças de cada versão do plugin `{name}`.\n\n## {version} (2026-01-01)\n\nPrimeira versão.\n"
-    return {f"plugins/{name}/CHANGELOG.md": text}
+def changelog_file(version="1.0.0", body="Primeira versão."):
+    text = f"# Histórico de versões — Syntraq\n\nMudanças de cada versão do Syntraq.\n\n## {version} (2026-01-01)\n\n{body}\n"
+    return {"CHANGELOG.md": text}
 
 
 def skill(description, name="a"):
@@ -295,67 +295,106 @@ def commit_all(root, message):
 
 
 class ChangelogTests(unittest.TestCase):
-    def changelog(self, name="p", *sections, title=None):
-        text = (title or f"# Histórico de versões — {name}") + f"\n\nMudanças de cada versão do plugin `{name}`.\n"
+    def changelog(self, *sections, title=None):
+        text = (title or lint_skills.CHANGELOG_TITLE) + "\n\nMudanças de cada versão do Syntraq.\n"
         for version, date, body in sections:
             text += f"\n## {version} ({date})\n\n{body}\n"
         return text
 
-    def repo(self, version, text):
-        files = plugin_files(version=version)
-        files["plugins/p/CHANGELOG.md"] = text
+    def repo(self, version, text, plugin_version="1.0.0"):
+        files = plugin_files(version=plugin_version, syntraq=version)
+        files["CHANGELOG.md"] = text
         return make_repo(files)
 
     def test_changelog_missing_fails(self):
-        problems = lint_skills.check_changelogs(make_repo(plugin_files()))
-        self.assertEqual([(p.path, p.line, p.check) for p in problems], [("plugins/p/CHANGELOG.md", 0, "changelog")])
+        problems = lint_skills.check_changelog(make_repo(plugin_files()))
+        self.assertEqual([(p.path, p.line, p.check) for p in problems], [("CHANGELOG.md", 0, "changelog")])
         self.assertIn("missing CHANGELOG.md", problems[0].message)
 
+    def test_changelog_missing_marketplace_version(self):
+        files = {".claude-plugin/marketplace.json": json.dumps({"plugins": []}), "CHANGELOG.md": self.changelog(("1.0.0", "2026-01-01", "Text."))}
+        problems = lint_skills.check_changelog(make_repo(files))
+        self.assertEqual([(p.path, p.line, p.check) for p in problems], [(".claude-plugin/marketplace.json", 0, "changelog")])
+        self.assertIn("metadata.version must be", problems[0].message)
+
     def test_changelog_ok(self):
-        text = self.changelog("p", ("1.1.0", "2026-02-01", "Text."), ("1.0.0", "2026-01-01", "First."))
-        self.assertEqual(lint_skills.check_changelogs(self.repo("1.1.0", text)), [])
+        text = self.changelog(("1.1.0", "2026-02-01", "Text."), ("1.0.0", "2026-01-01", "First."))
+        self.assertEqual(lint_skills.check_changelog(self.repo("1.1.0", text)), [])
 
     def test_changelog_wrong_title(self):
-        text = self.changelog("p", ("1.0.0", "2026-01-01", "Text."), title="# Histórico de versões — q")
-        problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+        text = self.changelog(("1.0.0", "2026-01-01", "Text."), title="# Histórico de versões — q")
+        problems = lint_skills.check_changelog(self.repo("1.0.0", text))
         self.assertEqual([(p.line, p.check) for p in problems], [(1, "changelog")])
 
     def test_changelog_bad_heading(self):
         for heading in ("## v1.1.0", "## 1.1.0 - 2026-01-01"):
-            text = self.changelog("p", ("1.0.0", "2026-01-01", "Text.")) + f"\n{heading}\n\nText.\n"
-            problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+            text = self.changelog(("1.0.0", "2026-01-01", "Text.")) + f"\n{heading}\n\nText.\n"
+            problems = lint_skills.check_changelog(self.repo("1.0.0", text))
             self.assertEqual(len(problems), 1)
             self.assertEqual(problems[0].line, text.splitlines().index(heading) + 1)
             self.assertIn("bad version heading", problems[0].message)
 
     def test_changelog_top_not_current(self):
-        text = self.changelog("p", ("1.1.0", "2026-02-01", "Text."))
-        problems = lint_skills.check_changelogs(self.repo("1.2.0", text))
+        text = self.changelog(("1.1.0", "2026-02-01", "Text."))
+        problems = lint_skills.check_changelog(self.repo("1.2.0", text))
         self.assertEqual(len(problems), 1)
-        self.assertIn("plugin.json is at 1.2.0", problems[0].message)
+        self.assertIn("metadata.version is 1.2.0", problems[0].message)
 
     def test_changelog_order(self):
-        text = self.changelog("p", ("1.0.0", "2026-01-01", "Text."), ("1.1.0", "2026-02-01", "Text."))
-        problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+        text = self.changelog(("1.0.0", "2026-01-01", "Text."), ("1.1.0", "2026-02-01", "Text."))
+        problems = lint_skills.check_changelog(self.repo("1.0.0", text))
         self.assertEqual(len(problems), 1)
         self.assertEqual(problems[0].line, text.splitlines().index("## 1.1.0 (2026-02-01)") + 1)
         self.assertIn("not lower", problems[0].message)
 
     def test_changelog_duplicate(self):
-        text = self.changelog("p", ("1.0.0", "2026-01-01", "Text."), ("1.0.0", "2026-01-01", "Text."))
-        problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+        text = self.changelog(("1.0.0", "2026-01-01", "Text."), ("1.0.0", "2026-01-01", "Text."))
+        problems = lint_skills.check_changelog(self.repo("1.0.0", text))
         self.assertEqual(len(problems), 1)
         self.assertIn("not lower", problems[0].message)
 
     def test_changelog_empty_section(self):
-        text = self.changelog("p", ("1.0.0", "2026-01-01", ""))
-        problems = lint_skills.check_changelogs(self.repo("1.0.0", text))
+        text = self.changelog(("1.0.0", "2026-01-01", ""))
+        problems = lint_skills.check_changelog(self.repo("1.0.0", text))
         self.assertEqual(len(problems), 1)
         self.assertIn("has no text", problems[0].message)
 
     def test_changelog_heading_in_code_block_ignored(self):
-        text = self.changelog("p", ("1.0.0", "2026-01-01", "Text.\n\n```markdown\n## qualquer coisa\n```"))
-        self.assertEqual(lint_skills.check_changelogs(self.repo("1.0.0", text)), [])
+        text = self.changelog(("1.0.0", "2026-01-01", "Text.\n\n```markdown\n## qualquer coisa\n```"))
+        self.assertEqual(lint_skills.check_changelog(self.repo("1.0.0", text)), [])
+
+    def test_changelog_archive_ignored(self):
+        text = self.changelog(("1.0.0", "2026-01-01", "Text.")) + f"\n{lint_skills.ARCHIVE_HEADING}\n\n### p\n#### 0.1.0 (data)\n\n## qualquer coisa\n"
+        self.assertEqual(lint_skills.check_changelog(self.repo("1.0.0", text)), [])
+
+    def test_changelog_plugin_heading_matches(self):
+        ok = self.changelog(("1.0.0", "2026-01-01", "### p 1.0.0\n\n- Text."))
+        self.assertEqual(lint_skills.check_changelog(self.repo("1.0.0", ok)), [])
+        bad = self.changelog(("1.0.0", "2026-01-01", "### p 0.9.0\n\n- Text."))
+        problems = lint_skills.check_changelog(self.repo("1.0.0", bad))
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0].line, bad.splitlines().index("### p 0.9.0") + 1)
+        self.assertIn("does not match", problems[0].message)
+
+    def test_changelog_malformed_top_heading_does_not_cascade(self):
+        text = self.changelog() + "\n## 1.1 (2026-01-01)\n\n### p 0.9.0\n\n- Text.\n"
+        problems = lint_skills.check_changelog(self.repo("1.0.0", text))
+        self.assertTrue(any("bad version heading" in p.message for p in problems))
+        self.assertFalse(any("does not match" in p.message or "write the plugin" in p.message for p in problems))
+
+    def test_changelog_older_section_plugin_heading_ignored(self):
+        text = self.changelog(("1.0.0", "2026-01-01", "### p 1.0.0\n\n- Text."), ("0.9.0", "2025-12-01", "### p 0.9.0\n\n- Old."))
+        self.assertEqual(lint_skills.check_changelog(self.repo("1.0.0", text)), [])
+
+    def test_changelog_plugin_heading_without_version(self):
+        text = self.changelog(("1.0.0", "2026-01-01", "### p\n\n- Text."))
+        problems = lint_skills.check_changelog(self.repo("1.0.0", text))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("write the plugin's version", problems[0].message)
+
+    def test_changelog_other_heading_ok(self):
+        text = self.changelog(("1.0.0", "2026-01-01", "### Manutenção\n\n- Text."))
+        self.assertEqual(lint_skills.check_changelog(self.repo("1.0.0", text)), [])
 
 
 class EvalTests(unittest.TestCase):
@@ -394,8 +433,10 @@ class EvalTests(unittest.TestCase):
 
 
 class VersionTests(unittest.TestCase):
-    def base_repo(self):
+    def base_repo(self, syntraq_version=True):
         files = plugin_files()
+        if not syntraq_version:
+            files[".claude-plugin/marketplace.json"] = json.dumps({"plugins": [{"name": "p", "source": "./plugins/p"}]})
         files.update(changelog_file())
         files["plugins/p/README.md"] = "Text.\n"
         files["plugins/p/skills/a/SKILL.md"] = "Text.\n"
@@ -410,10 +451,39 @@ class VersionTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text.encode("utf-8"))
 
+    def bump(self, root, syntraq="1.0.1", body="### p 1.0.1\n\n- Fix."):
+        self.write(root, "plugins/p/skills/a/SKILL.md", "Changed.\n")
+        self.write(root, "plugins/p/.claude-plugin/plugin.json", json.dumps({"name": "p", "version": "1.0.1"}))
+        self.write(root, ".claude-plugin/marketplace.json", plugin_files(version="1.0.1", syntraq=syntraq)[".claude-plugin/marketplace.json"])
+        self.write(root, "CHANGELOG.md", changelog_file(syntraq, body)["CHANGELOG.md"])
+
     def test_versions_bumped_passes(self):
+        root = self.base_repo()
+        self.bump(root)
+        commit_all(root, "head")
+        self.assertEqual(lint_skills.check_versions(root, "base"), [])
+
+    def test_versions_marketplace_not_bumped(self):
         root = self.base_repo()
         self.write(root, "plugins/p/skills/a/SKILL.md", "Changed.\n")
         self.write(root, "plugins/p/.claude-plugin/plugin.json", json.dumps({"name": "p", "version": "1.0.1"}))
+        self.write(root, "CHANGELOG.md", changelog_file("1.0.0", "### p 1.0.1\n\n- Fix.")["CHANGELOG.md"])
+        commit_all(root, "head")
+        problems = lint_skills.check_versions(root, "base")
+        self.assertEqual([(p.path, p.check) for p in problems], [(".claude-plugin/marketplace.json", "versions")])
+        self.assertIn("Syntraq version is still 1.0.0", problems[0].message)
+
+    def test_versions_plugin_missing_from_changelog(self):
+        root = self.base_repo()
+        self.bump(root, body="- Fix.")
+        commit_all(root, "head")
+        problems = lint_skills.check_versions(root, "base")
+        self.assertEqual([(p.path, p.check) for p in problems], [("CHANGELOG.md", "versions")])
+        self.assertIn("add '### p 1.0.1'", problems[0].message)
+
+    def test_versions_repo_only_change_passes(self):
+        root = self.base_repo()
+        self.write(root, "scripts/x.py", "x = 1\n")
         commit_all(root, "head")
         self.assertEqual(lint_skills.check_versions(root, "base"), [])
 
@@ -432,11 +502,13 @@ class VersionTests(unittest.TestCase):
         commit_all(root, "head")
         self.assertEqual(lint_skills.check_versions(root, "base"), [])
 
-    def test_versions_changelog_only_passes(self):
+    def test_versions_plugin_changelog_not_exempt(self):
         root = self.base_repo()
         self.write(root, "plugins/p/CHANGELOG.md", "Changed.\n")
         commit_all(root, "head")
-        self.assertEqual(lint_skills.check_versions(root, "base"), [])
+        problems = lint_skills.check_versions(root, "base")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("still 1.0.0", problems[0].message)
 
     def test_evals_change_without_bump_passes(self):
         root = self.base_repo()
@@ -444,11 +516,44 @@ class VersionTests(unittest.TestCase):
         commit_all(root, "head")
         self.assertEqual(lint_skills.check_versions(root, "base"), [])
 
-    def test_versions_new_plugin_passes(self):
+    def test_versions_new_plugin_requires_syntraq_bump(self):
         root = self.base_repo()
         self.write(root, "plugins/q/.claude-plugin/plugin.json", json.dumps({"name": "q", "version": "1.0.0"}))
         commit_all(root, "head")
+        problems = lint_skills.check_versions(root, "base")
+        self.assertEqual([(p.path, p.check) for p in problems], [(".claude-plugin/marketplace.json", "versions"), ("CHANGELOG.md", "versions")])
+        self.assertIn("add '### q 1.0.0'", problems[1].message)
+        self.write(root, ".claude-plugin/marketplace.json", plugin_files(syntraq="1.0.1")[".claude-plugin/marketplace.json"])
+        self.write(root, "CHANGELOG.md", changelog_file("1.0.1", "### q 1.0.0\n\n- New.")["CHANGELOG.md"])
+        commit_all(root, "release")
         self.assertEqual(lint_skills.check_versions(root, "base"), [])
+
+    def test_versions_base_without_syntraq_version(self):
+        root = self.base_repo(syntraq_version=False)
+        self.bump(root)
+        commit_all(root, "head")
+        self.assertEqual(lint_skills.check_versions(root, "base"), [])
+        self.write(root, "CHANGELOG.md", changelog_file("1.0.1", "- Fix.")["CHANGELOG.md"])
+        commit_all(root, "no plugin heading")
+        problems = lint_skills.check_versions(root, "base")
+        self.assertEqual([(p.path, p.check) for p in problems], [("CHANGELOG.md", "versions")])
+
+    def test_versions_head_syntraq_version_missing(self):
+        root = self.base_repo()
+        self.bump(root)
+        self.write(root, ".claude-plugin/marketplace.json", json.dumps({"plugins": [{"name": "p", "source": "./plugins/p"}]}))
+        commit_all(root, "head")
+        problems = lint_skills.check_versions(root, "base")
+        self.assertEqual([(p.path, p.check) for p in problems], [(".claude-plugin/marketplace.json", "versions")])
+
+    def test_versions_plugin_only_in_older_section(self):
+        root = self.base_repo()
+        self.bump(root)
+        self.write(root, "CHANGELOG.md", changelog_file("1.0.1", "- Fix.")["CHANGELOG.md"] + "\n## 1.0.0 (2026-01-01)\n\n### p 1.0.1\n\n- Old.\n")
+        commit_all(root, "head")
+        problems = lint_skills.check_versions(root, "base")
+        self.assertEqual([(p.path, p.check) for p in problems], [("CHANGELOG.md", "versions")])
+        self.assertIn("add '### p 1.0.1'", problems[0].message)
 
     def test_versions_unknown_base_fails(self):
         problems = lint_skills.check_versions(self.base_repo(), "nope")
