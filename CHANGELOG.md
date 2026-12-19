@@ -2,18 +2,9 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
-## 1.0.2 (2026-12-19)
+## 1.1.0 (2026-12-19)
 
-A `implement-change` ocupa menos contexto, com o mesmo fluxo e as mesmas regras.
-
-### dev-tools 1.7.2
-
-- **A `implement-change` lê o detalhe só quando precisa dele.** O ficheiro principal fica com o fluxo e as aprovações, cerca de um terço do tamanho anterior. As regras de investigação, da spec, da implementação, da review e da continuação de uma mudança com vários PRs passam para ficheiros próprios, lidos na altura de cada passo.
-- **Quem implementa recebe o caminho das instruções.** O agente principal deixa de as copiar para o pedido de cada agente.
-
-## 1.0.1 (2026-12-19)
-
-As specs passam a prever o que pode falhar, e a review procura acessos a dados de outros utilizadores.
+A `implement-change` escreve os testes antes do código e ocupa menos contexto, e a `write-tests` arranca mesmo quando o pedido já é claro.
 
 ### git-workflow 1.9.1
 
@@ -25,10 +16,24 @@ As specs passam a prever o que pode falhar, e a review procura acessos a dados d
 
 - **Lembra que um hotfix tem de voltar à `develop`.** No relatório final de um hotfix para a `main`, diz que a correção ainda tem de chegar à `develop`, mesmo que o template do repositório não o peça.
 
-### dev-tools 1.7.1
+### dev-tools 1.8.0
 
-- **A spec da `implement-change` inclui os casos de falha.** Cada PR que muda comportamento traz um teste do caminho normal e um por cada forma realista de falhar, como entrada inválida, falta de permissão ou limite atingido. Quando nenhuma se aplica, a spec diz porquê.
+#### implement-change
+
+- **Escreve os testes antes do código.** Os testes saem da spec que aprovaste: quem implementa escreve-os primeiro, vê-os falhar e só depois escreve o código que os faz passar. Num bug, o teste pede o resultado correto e falha antes da correção.
+- **Mostra sempre o resumo da spec na conversa.** Tem um formato fixo, com o que muda, as decisões, os testes previstos, os PRs e os riscos. A pergunta que vem a seguir serve só para aprovares ou pedires alterações.
+- **A review de cada PR é sempre feita por um revisor independente.** Antes, sem a `code-analyst` instalada, o agente podia ler ele próprio um diff pequeno e dar a review por feita.
+- **Os testes seguem as regras da `write-tests`.** Quem implementa lê-as antes do primeiro teste, e a spec diz o nível de cada teste e como arrancam as dependências reais.
+- **A spec inclui os casos de falha.** Cada PR que muda comportamento traz um teste do caminho normal e um por cada forma realista de falhar, como entrada inválida, falta de permissão ou limite atingido. Quando nenhuma se aplica, a spec diz porquê.
 - **Quem implementa não adivinha APIs externas.** Antes de usar uma biblioteca ou serviço de uma forma nova no projeto, confirma-a na documentação ou no código da versão instalada. Se não conseguir, para e avisa.
+- **Lê o detalhe só quando precisa dele.** O ficheiro principal fica com o fluxo e as aprovações, cerca de um terço do tamanho anterior. As regras de cada passo passam para ficheiros próprios, e quem implementa recebe o caminho em vez de uma cópia.
+
+#### write-tests
+
+- **Arranca antes de se escrever qualquer teste.** Com um pedido já claro, o agente escrevia muitas vezes os testes sem a chamar. A descrição diz agora quando a usar e porquê.
+- **Os testes provam o que foi pedido.** O resultado esperado vem do requisito, e não do que o código devolve hoje. Cada ligação testada, como uma base de dados ou uma API, tem um caso normal e pelo menos um de falha.
+- **Confirma que o teste apanha o erro.** No comportamento principal, estraga o código de propósito, vê o teste falhar e repõe o código.
+- **Testes independentes.** Passam em qualquer ordem, limpam o que criam e não usam esperas fixas para esconder falhas. Antes de começar, a skill corre os testes que já existem.
 
 ## 1.0.0 (2026-12-19)
 
