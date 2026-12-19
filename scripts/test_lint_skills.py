@@ -502,13 +502,17 @@ class VersionTests(unittest.TestCase):
         commit_all(root, "head")
         self.assertEqual(lint_skills.check_versions(root, "base"), [])
 
-    def test_versions_plugin_changelog_not_exempt(self):
-        root = self.base_repo()
-        self.write(root, "plugins/p/CHANGELOG.md", "Changed.\n")
+    def test_versions_plugin_changelog_removed_passes(self):
+        files = plugin_files()
+        files.update(changelog_file())
+        files["plugins/p/CHANGELOG.md"] = "Old.\n"
+        files["plugins/p/skills/a/SKILL.md"] = "Text.\n"
+        root = make_repo(files)
+        commit_all(root, "base")
+        subprocess.run(["git", "tag", "base"], cwd=root, check=True)
+        (root / "plugins/p/CHANGELOG.md").unlink()
         commit_all(root, "head")
-        problems = lint_skills.check_versions(root, "base")
-        self.assertEqual(len(problems), 1)
-        self.assertIn("still 1.0.0", problems[0].message)
+        self.assertEqual(lint_skills.check_versions(root, "base"), [])
 
     def test_evals_change_without_bump_passes(self):
         root = self.base_repo()

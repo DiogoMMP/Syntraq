@@ -427,7 +427,8 @@ def check_versions(root: Path, base: str) -> List[Problem]:
     changed = set()
     for name in diff.stdout.splitlines():
         parts = name.split("/", 2)
-        if len(parts) == 3 and parts[0] == "plugins" and parts[2] != "README.md" and not parts[2].startswith("evals/"):
+        # The per-plugin CHANGELOGs were removed at Syntraq 1.0.0: deleting one is not a plugin change.
+        if len(parts) == 3 and parts[0] == "plugins" and parts[2] not in ("README.md", "CHANGELOG.md") and not parts[2].startswith("evals/"):
             changed.add(parts[1])
     problems = []
     bumped = []

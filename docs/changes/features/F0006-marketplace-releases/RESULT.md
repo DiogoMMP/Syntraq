@@ -22,7 +22,7 @@
 
 - **A spec diz 999 linhas de histórico, mas os 6 CHANGELOGs têm 831 linhas** (`wc -l`: 133, 178, 234, 29, 77, 180). O `CHANGELOG.md` novo tem 845 linhas, das quais 831 menos os 6 títulos e introduções (o resto é o cabeçalho e a secção 1.0.0). Nada se perdeu (ver §5), por isso tratei o 999 como um erro de contagem da spec. Consequência: nenhuma, mas a frase de §4 «999 linhas» não se pode confirmar à letra.
 - **Linha em branco entre `### <plugin>` e o primeiro `#### X.Y.Z` do histórico.** A spec diz «uma linha vazia, `### <plugin>`, e depois o conteúdo», que li à letra: não há linha em branco a seguir ao `### <plugin>`. Renderiza bem. Consequência: se se preferir a linha em branco depois do título (como no resto do ficheiro), é uma linha por plugin no `CHANGELOG.md` e nada mais muda.
-- **`AGENTS.md`, secção *CI*, ainda diz «except for its README, CHANGELOG and evals/»** na frase do `--base`. A spec só mandou mudar a frase do `release.yml`. A exceção do `CHANGELOG.md` dentro de cada plugin continua no código (`check_versions`), por ordem da spec, mas já não há CHANGELOGs de plugin. Consequência: texto ligeiramente desatualizado até alguém o ajustar; inofensivo.
+- **`AGENTS.md`, secção *CI*** (ronda 1: passou a «except for its README and evals/»). A exceção do `CHANGELOG.md` dentro de cada plugin voltou ao código na ronda 2 (ver *Review round 2*), por isso o `AGENTS.md` e a documentação dizem «README e evals/» e o código também isenta o `CHANGELOG.md`, só para que apagar os CHANGELOGs dos plugins neste PR não conte como mudança. Consequência: nenhuma para quem usa; a frase dos documentos descreve a regra geral.
 - **A secção 1.0.0 não passa pelo `check_versions`** (nenhum plugin sobe neste PR), por isso o `### <plugin> A.B.C` só é exigido do PR seguinte em diante. É o que a spec quer.
 
 ## 3. Desvios do plano aprovado
@@ -34,13 +34,13 @@
 - **Testes de `release.py`:** 11 em vez dos 9 nomeados na spec; mantive `test_publish_existing_release_skipped` e `test_main_dry_run` do ficheiro antigo.
 - **Fins de linha:** os ficheiros existentes mantêm o seu (os `.md`, os scripts e `lint.yml` em CRLF, `release.yml` em LF); `scripts/release.py` e `scripts/test_release.py` novos em CRLF, como os scripts que substituem; `CHANGELOG.md` em LF, por especificação. Com `core.autocrlf=true` o git avisa («LF will be replaced by CRLF») nos ficheiros em LF; é ruído da configuração.
 - **Passo 4 de «Como testar»** (commit numa branch de teste): não feito, por instrução; ver §4 e §5.
-- **Aprovados pelo utilizador na revisão (ronda 1), para além da spec:** (a) a isenção do `CHANGELOG.md` dentro de cada plugin sai de `check_versions` (só `README.md` e `evals/` são isentos), e o `AGENTS.md` fica coerente; (b) um plugin novo (sem `plugin.json` na base, com versão válida no disco) conta como subido, por isso exige a subida do Syntraq e o `### <plugin> <versão>` na secção de topo; (c) `top_section_lines` só começa numa linha `## X.Y.Z (AAAA-MM-DD)` válida, para um primeiro cabeçalho malformado não gerar erros em cascata; (d) `entry_commits` limita o `rev-list` ao `.claude-plugin/marketplace.json`: o commit de merge que traz a versão continua a aparecer (coberto por `test_entry_commits_merge_commit`), por isso não foi preciso manter o histórico completo.
+- **Aprovados pelo utilizador na revisão (ronda 1), para além da spec:** (a) [revertido na ronda 2: a isenção do `CHANGELOG.md` dentro de cada plugin continua em `check_versions`, como diz a spec] o `AGENTS.md` (*CI*) passa a «except for its README and evals/»; (b) um plugin novo (sem `plugin.json` na base, com versão válida no disco) conta como subido, por isso exige a subida do Syntraq e o `### <plugin> <versão>` na secção de topo; (c) `top_section_lines` só começa numa linha `## X.Y.Z (AAAA-MM-DD)` válida, para um primeiro cabeçalho malformado não gerar erros em cascata; (d) `entry_commits` limita o `rev-list` ao `.claude-plugin/marketplace.json`: o commit de merge que traz a versão continua a aparecer (coberto por `test_entry_commits_merge_commit`), por isso não foi preciso manter o histórico completo.
 
 ## 4. Ainda não verificado
 
 - **Passo 4 de «Como testar»** (`plugin.json` do `study` a 1.5.0, `--base origin/main` → os dois problemas novos): não corrido sem commit nem branch. Cobertura equivalente: `test_versions_marketplace_not_bumped` e `test_versions_plugin_missing_from_changelog`, que montam um repositório temporário com a base e a cabeça e esperam exatamente esses dois problemas. Falta correr o passo à mão, numa branch de teste.
 - **`python scripts/release.py` na branch:** sem commit, o repositório real mostra `Syntraq 1.0.0: no commit on the first-parent history of HEAD has this version in metadata.version` (esperado: a versão ainda só existe no disco). Corri-o num clone local temporário fora do repositório, com os ficheiros novos commitados lá, e deu `v1.0.0 -> e8966af` e `1 release(s) to create (dry run; …)`. Falta vê-lo no repositório real depois do commit 1.
-- **`python scripts/lint_skills.py --base origin/main`** dá OK, mas como a branch ainda não tem commits o diff contra a base é só o working tree (`git diff` do merge-base com `HEAD`, que é a própria `main`): não exerce o caminho de «plugins subidos». Repetir depois dos commits.
+- **`python scripts/lint_skills.py --base origin/main`** deu OK enquanto não havia commits, mas isso não provava nada: o `--base` lê commits, e com a branch igual à `main` o diff é vazio. Só com os 4 commits falhou (6 × «changed but its version is still»), o que levou à ronda 2.
 - **Crachás no GitHub** (passo 6): precisam da branch no GitHub; o crachá `Syntraq` mostra `no releases` até haver a `v1.0.0`. Não vi nenhum renderizado.
 - **A Action `release`** e o passo novo do `lint.yml` não foram vistos a correr. Precisam do PR e do merge.
 - **O `(#N)` da secção 1.0.0** fica por trocar pelo número do PR (commit 5 da spec, fora do implementador).
@@ -82,7 +82,7 @@
 
 Corrigidos os 7 pontos da revisão, na working tree, sem commits.
 
-1. `AGENTS.md` (*CI*) passa a «except for its README and evals/» e `check_versions` deixa de isentar `CHANGELOG.md`. O teste `test_versions_changelog_only_passes` ficou obsoleto e passou a `test_versions_plugin_changelog_not_exempt` (um `plugins/p/CHANGELOG.md` alterado sem subir a versão dá o problema).
+1. `AGENTS.md` (*CI*) passa a «except for its README and evals/». A parte de `check_versions` deixar de isentar `CHANGELOG.md`, e o teste `test_versions_plugin_changelog_not_exempt`, foram um erro da instrução e revertidos na ronda 2.
 2. `test_plan_ignores_archive` tem agora uma secção `## 0.9.0 (2025-12-01)` com corpo dentro do arquivo. Prova: com `release_lines()` retirado de `plan()`, `python scripts/test_release.py` → `FAIL: test_plan_ignores_archive`, `Ran 20 tests`, `FAILED (failures=1)`; restaurado → `Ran 20 tests`, OK.
 3. Plugin novo conta como subido em `check_versions`. `test_versions_new_plugin_passes` foi substituído por `test_versions_new_plugin_requires_syntraq_bump` (sem subida: os dois problemas; com `metadata.version` 1.0.1 e `### q 1.0.0`: nada).
 4. `top_section_lines` só começa em `CHANGELOG_HEADING`. Teste: `test_changelog_malformed_top_heading_does_not_cascade`.
@@ -93,3 +93,13 @@ Corrigidos os 7 pontos da revisão, na working tree, sem commits.
 Gate depois da última alteração (todos saída 0): `python scripts/test_lint_skills.py` Ran 83 OK; `test_release.py` Ran 20 OK; `test_run_evals.py` Ran 19 OK; `test_session_timeline.py` Ran 26 OK; `test_sync_manifests.py` Ran 30 OK; `python scripts/lint_skills.py` e `--base origin/main` → `OK: no problems found.`; `python scripts/sync_manifests.py --check` → `OK: manifests in sync.`; `claude plugin validate .` → `Validation passed`.
 
 Contagens finais: `test_lint_skills` 83 (13 novos face à linha de base de 70), `test_release` 20.
+
+## Review round 2
+
+O `--base origin/main` dava 6 problemas («<plugin> changed but its version is still X») depois dos 4 commits: este PR apaga `plugins/*/CHANGELOG.md`, e uma remoção conta como mudança. A afirmação anterior de que o `--base` passava neste PR só valia sem commits (o `--base` compara commits). A isenção do `CHANGELOG.md` dentro de cada plugin nunca devia ter saído.
+
+1. `scripts/lint_skills.py`, `check_versions`: `parts[2] not in ("README.md", "CHANGELOG.md")` outra vez, com um comentário a dizer que os CHANGELOGs dos plugins foram removidos na 1.0.0 e apagar um não é uma mudança de plugin.
+2. `test_versions_plugin_changelog_not_exempt` substituído por `test_versions_plugin_changelog_removed_passes` (a base tem `plugins/p/CHANGELOG.md`, a cabeça apaga-o, a versão do plugin não muda → `[]`). Sem a isenção: `FAIL: test_versions_plugin_changelog_removed_passes`, `Ran 83 tests`, `FAILED (failures=1)`. Com ela: `Ran 83 tests`, OK.
+3. `AGENTS.md` e documentação ficam como estão (dizem «README e evals/»).
+
+Gate depois da última alteração (todos saída 0): `test_lint_skills.py` Ran 83 OK; `test_release.py` Ran 20 OK; `test_run_evals.py` Ran 19 OK; `test_session_timeline.py` Ran 26 OK; `test_sync_manifests.py` Ran 30 OK; `python scripts/lint_skills.py` → `OK: no problems found.`; `python scripts/lint_skills.py --base origin/main` (com os 4 commits na branch e o script da working tree) → `OK: no problems found.`, saída 0; `python scripts/sync_manifests.py --check` → `OK: manifests in sync.`; `claude plugin validate .` → `Validation passed`.
