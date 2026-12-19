@@ -11,7 +11,7 @@ This skill produces **three things, in this order**, and the order is the point:
 2. The **implementation**.
 3. `docs/changes/<type>/<PREFIX><NNNN>-<slug>/RESULT.md` — what **actually** happened, including the deviations (`RESULT-PR<n>.md`, one per PR, when the change ships in several PRs).
 
-**Who does what.** You (the main agent) take the request, investigate, ask, write the spec and get it accepted (Phases 0–2). The implementation, verification and `RESULT.md` (Phases 3–5) are **delegated to fresh agents, one per PR, that receive nothing but the approved spec** (plus the project's own files it reads itself) — no chat history, no your-side reasoning. That is deliberate: if the README cannot carry the change on its own, the plan was not ready, and it is better to find out from an implementer who has only the page than to have your memory silently fill the gaps. Phase 6 (verify, review each PR and loop until clean, report) is yours again.
+**Who does what.** You (the main agent) take the request, investigate, ask, write the spec and get it accepted (Phases 0–2). The implementation, verification and `RESULT.md` (Phases 3–5) are **delegated to fresh agents, one per PR, that receive nothing but the approved spec** (plus the project's own files it reads itself) — no chat history, no your-side reasoning. If the README cannot carry the change on its own, the plan was not ready. Phase 6 (verify, review each PR and loop until clean, report) is yours again.
 
 **Which model does what.** The spec is where the hard thinking happens: Phases 0–2 and Phase 6 run in the main session, which should be Opus; when it is not, say so once at the start. The implementer model is, first match wins: the user's request for this run; a line such as `Agent models (Claude Code): implementer=sonnet` in the project's `AGENTS.md` / `CLAUDE.md`; the default, `sonnet`. Say in the gate summary which model will implement and where that choice came from.
 
@@ -41,6 +41,7 @@ The detail of each step lives in its own file, beside this one. **Read the file 
 | :--- | :--- |
 | Phase 1, before investigating | [`references/investigation.md`](references/investigation.md) |
 | Phase 2, before drafting the README | [`references/spec.md`](references/spec.md) |
+| Phase 2, at the plan gate | [`templates/spec-summary.md`](templates/spec-summary.md) |
 | After the spec is accepted: Phase 3 and Phase 6 | [`references/delegation.md`](references/delegation.md) |
 | Never by you: each implementing agent reads it (Phases 3–5) | [`references/implementer.md`](references/implementer.md) |
 | The request is to continue an approved spec | [`references/continuing.md`](references/continuing.md) |
@@ -131,9 +132,13 @@ How to investigate, and how to find the root cause of a bug before planning its 
 
    Read `references/spec.md` in full before writing: it says what each section must contain, how to leave nothing for the implementer to invent, how to slice the change into PRs, and the check to make before the gate.
 
-3. **PLAN GATE — show a summary, point at the file, wait.** Post in chat a short summary that fits on one screen: the situation, the key decisions and why, the PRs (one line each: functionality, estimated lines, depends on, wave) and the branches and worktrees the first wave will create, the model that will implement and where that choice came from (user / conventions file / default), what's deliberately out of scope, and the record's file path. **Do not paste the whole README into chat** — say the full plan is in that file if the user wants to read it in detail. Then **ask whether the user accepts the spec** with `AskUserQuestion` ("Aceitas a spec?" → **"Sim, implementa"** / **"Não, quero alterar"**) and **end the turn. Do not start Phase 3 while this is open**, and do not touch any code. Never treat silence, or an earlier "implementa isto" about the *request*, as acceptance of the *spec* — they have not seen it yet.
+3. **PLAN GATE — summary in the chat, then a short question.** The user decides from the summary, without opening the file. Two separate parts, always both, in the same message:
+   - **The summary, as normal chat text, right before the question**, in the format of [`templates/spec-summary.md`](templates/spec-summary.md): read that file and fill it in. Never paste the whole README, and never give only its path.
+   - **The question, with `AskUserQuestion`, only approves**: "Aceitas a spec <id> — <title>?" → **"Sim, implementa"** / **"Não, quero alterar"**. No summary, decision or detail goes in the question or its options: some screens cut it, and the user should not have to read a spec in a dialog. This holds even where the project asks for questions that stand on their own: the id and the title are enough here. Written the summary only inside the question, or not at all? Post it in the chat before asking.
 
-4. **Accept edits.** If the user asks to change the plan — from the summary alone, or after opening the file — revise the README itself (it's still a draft) and re-show an updated summary and the question again. Only an explicit acceptance ("sim", "ok", "avança", "implementa") opens the gate to Phase 3. On acceptance, set the README's state to approved (that is the one edit allowed after the gate).
+   Then **end the turn. Do not start Phase 3 while this is open**, and do not touch any code. Never treat silence, or an earlier "implementa isto" about the *request*, as acceptance of the *spec* — they have not seen it yet.
+
+4. **Accept edits.** If the user asks to change the plan — from the summary alone, or after opening the file — revise the README itself (it's still a draft), then post the updated summary in the chat, saying first what changed, and ask again. Only an explicit acceptance ("sim", "ok", "avança", "implementa") opens the gate to Phase 3. On acceptance, set the README's state to approved (that is the one edit allowed after the gate).
 
 > **Once approved, the README is the spec as approved.** From that point on you do **not** rewrite it to match what happened during implementation. Deviations go in `RESULT.md`. A README edited after approval to match reality stops being a plan and becomes a second, tidier RESULT.
 
@@ -145,7 +150,7 @@ Only after an explicit acceptance of the spec. Read [`references/delegation.md`]
 
 - **You do not implement**, and you never fix the code yourself, not even a one-line finding. Every PR of the wave gets one fresh agent (never a fork) that receives the approved spec and `references/implementer.md`, and nothing from this conversation.
 - **The agent's report is a claim, not proof.** Check on disk that its RESULT file exists, that it touched only what its PR covers and that the README is unchanged, and re-run the gate when it is cheap.
-- **Review every PR** with `code-analyst`, against the approved spec, and loop the findings back to the implementer until no `blocker` or `major` is left, at most five rounds.
+- **Review every PR** with `code-analyst` (a fresh reviewer agent when it is not installed), against the approved spec, however small the diff: reading it yourself is not the review. Loop the findings back to the implementer until no `blocker` or `major` is left, at most five rounds.
 - **No RESULT file, no delivery.** The change is not done without it, however urgent it was.
 - **Report** what was built, the gate's real results, what is still open and how to test each PR. Nothing is committed: that is `commit-push`, then `create-pr`.
 
@@ -153,7 +158,7 @@ Only after an explicit acceptance of the spec. Read [`references/delegation.md`]
 
 ## Credits
 
-Credits to [@michelgomessilva](https://github.com/michelgomessilva). The implementer statuses, the review and fix loop, evidence before claims and the root-cause steps for bugfixes are adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT). The required failure cases and the rule against guessing external APIs are adapted from [michelgomessilva/mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (MIT).
+Credits to [@michelgomessilva](https://github.com/michelgomessilva). The implementer statuses, the review and fix loop, evidence before claims and the root-cause steps for bugfixes are adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT). The test-first order inside each phase, the required failure cases and the rule against guessing external APIs are adapted from [michelgomessilva/mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses

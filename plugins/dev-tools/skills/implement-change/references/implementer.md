@@ -13,7 +13,7 @@ You are the implementing agent ("you" below). You were given the approved spec, 
 
 ## Phase 3 — Implementation
 
-Implement **the phases of §3 that §6 assigns to your PR**, in order, so each one can be committed and verified on its own. Work along the project's own dependency direction — schema/data first, then the layers that depend on it, tests alongside. Never start another PR's phases, even when they look small; other PRs are built by other agents, at the same time or later.
+Implement **the phases of §3 that §6 assigns to your PR**, in order, so each one can be committed and verified on its own. Work along the project's own dependency direction — schema/data first, then the layers that depend on it, with the tests of each behaviour written before its code. Never start another PR's phases, even when they look small; other PRs are built by other agents, at the same time or later.
 
 The technical rules are the project's, from the project's conventions file, read first. What this file adds on top, and holds everywhere:
 
@@ -22,6 +22,14 @@ The technical rules are the project's, from the project's conventions file, read
 - **Write the minimum the change needs.** Touch only what §3 says you will touch. Adjacent work worth doing goes to §7 / RESULT, not into this change — this holds even harder for a hotfix, where the smallest diff that fixes the incident is the goal, not a broader cleanup.
 - **Match the surrounding code** — its structure, naming, error handling, logging, comment density and test style.
 - **Schema and data changes go through the project's migration mechanism**, never by hand-editing a committed migration and never by a tool the repo does not use. Keep any parallel model definition in sync in the same change. A migration that removes something purges every reference to it in the same change.
+- **Tests first.** For every behaviour §3 gives your PR, in this order:
+  1. Write its tests from the spec, with the expected values the spec states, before any of its production code. For a bug, the test asks for the correct result.
+  2. Run them and see them fail **because the behaviour is missing or wrong**, not because of a typo, a missing fixture or a file that does not compile. When the new module or symbol does not exist yet, the whole test file fails to load or compile and says nothing about each test: add only the signature, with a body that returns nothing or raises "not implemented", so that every test runs and fails on its own.
+  3. Write the least code that makes them pass, and run them again.
+  4. Tidy up with the tests green.
+
+  A new test that passes before the code exists proves nothing: either the behaviour is already there (stop and report it) or the test does not check it (fix the test). Once the code is being written, a test's expected result changes only if it contradicts the spec, and RESULT §3 says so; if the spec itself looks wrong, stop and report it. Record the red and the green run in RESULT §5. Two exceptions: a refactor that must not change behaviour starts with tests that pin the current behaviour, green before and after; and what the spec marks as having nothing to test (docs, configuration, purely visual changes) has no test.
+- **Write the tests by the rules of `write-tests`.** Before the first test, read [`../../write-tests/references/rules.md`](../../write-tests/references/rules.md) in full, and [`../../write-tests/references/integration.md`](../../write-tests/references/integration.md) when the spec plans integration tests. The spec says which tests, those files say how. Do not run the `write-tests` skill itself: it asks the user questions, and you cannot. If the files are missing (the skill was installed alone), go on with the rules here and say so in RESULT §3.
 - **Never weaken a test to make it pass.** Add tests for the new behaviour in the project's existing style and location. For a bugfix or hotfix, the new test must **fail against the old code** and pass against the fix — that's what proves the bug is actually fixed, not just no-longer-triggered. If a test suite is intentionally failing (a red-by-design spec), leave it and say so.
 - **No secrets, no credentials, no debug leftovers** committed. Nothing logged that should not be.
 - **Remove what your own change made unused** — imports, variables, functions, dead branches.
@@ -51,7 +59,7 @@ Run **the project's own gate**, the exact commands the spec's §4 names (confirm
 - **A step that needs a running environment and could not be run is not a pass.** It goes to your RESULT file's §4 *Not yet verified*, with what is needed to run it. This is the step that gets skipped; do not skip it.
 - Never report green without having seen it. If it fails, fix the cause and re-run until it passes, or stop and report the blocker with the output.
 - **Evidence before claims.** Every claim about the gate in your RESULT and your reply comes from a run you did **after your last change**: the exact command, its exit code and the counts it printed (tests passed / failed / skipped, warnings, errors). "Should pass", "looks correct" or an earlier run are not evidence. A linter passing says nothing about the build; a build passing says nothing about the tests.
-- **Prove the regression test.** For a bugfix or hotfix, show the new test is red without the fix and green with it: run it with the fix (green), undo the fix in the working tree only, run it again (it must fail, for the right reason), restore the fix, run it a third time (green). Record the three runs in RESULT §5. A test that passes without the fix proves nothing.
+- **Prove the regression test.** For a bugfix or hotfix, the red run before the fix, for the reason the bug gives, and the green run after it are the proof. If the test changed after the fix was written, that red run no longer counts; prove it again in three runs: run it with the fix (green), undo the fix in the working tree only, run it again (it must fail, for the right reason), restore the fix, run it a third time (green). Record the runs in RESULT §5. A test that passes without the fix proves nothing.
 
 ---
 
