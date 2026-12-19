@@ -1,6 +1,6 @@
 # `reports` — Relatórios académicos
 
-[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=reports-v*&label=vers%C3%A3o)](CHANGELOG.md)
+[![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Freports%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](../../CHANGELOG.md)
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
@@ -81,4 +81,4 @@ Nada pessoal fica neste repositório. Instituição, curso, estilo de referênci
 
 ## Versões
 
-As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
+As mudanças de cada versão estão no [CHANGELOG do Syntraq](../../CHANGELOG.md), em `### reports X.Y.Z`.

@@ -1,6 +1,6 @@
 # `git-workflow` — Git & GitHub
 
-[![versão](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=git-workflow-v*&label=vers%C3%A3o)](CHANGELOG.md)
+[![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fgit-workflow%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](../../CHANGELOG.md)
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
@@ -84,4 +84,4 @@ Descobre o pacote e o intervalo de commits da versão (a tag anterior ou o hist�
 
 ## Versões
 
-As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md).
+As mudanças de cada versão estão no [CHANGELOG do Syntraq](../../CHANGELOG.md), em `### git-workflow X.Y.Z`.
