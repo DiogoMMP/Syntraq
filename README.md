@@ -194,9 +194,11 @@ syntraq/
 
 ## Créditos
 
-- O plugin [`knowledge-base`](plugins/knowledge-base/README.md) segue o fluxo `raw/` → `wiki/` compilado por LLM descrito por [Andrej Karpathy](https://x.com/karpathy/status/2039805659525644595) na nota ["LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
-- [`implement-change`](plugins/dev-tools/README.md) — créditos a [@michelgomessilva](https://github.com/michelgomessilva).
-- O ciclo de review e correção por PR da [`implement-change`](plugins/dev-tools/README.md), a exigência de provas antes de dizer que algo funciona, as regras de receção de reviews da [`address-bot-review`](plugins/git-workflow/README.md), a forma de escrever notas de versão da [`release-notes`](plugins/git-workflow/README.md), os testes de comportamento com e sem cada skill, o diagnóstico de sessões da [`diagnose-session`](plugins/dev-tools/README.md) e os manifestos para outros agentes, o plugin do Hermes e a tabela de ferramentas da secção *Other harnesses* adaptam ideias do [superpowers](https://github.com/obra/superpowers), de Jesse Vincent (licença MIT).
+| | Pessoa | Contributo |
+| :---: | :--- | :--- |
+| <a href="https://github.com/karpathy"><img src="https://github.com/karpathy.png?size=128" width="64" alt="Andrej Karpathy"></a> | **Andrej Karpathy**<br>[@karpathy](https://github.com/karpathy) | O método do [`knowledge-base`](plugins/knowledge-base/README.md): fontes em `raw/`, compiladas numa wiki por um LLM ([nota "LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)). |
+| <a href="https://github.com/obra"><img src="https://github.com/obra.png?size=128" width="64" alt="Jesse Vincent"></a> | **Jesse Vincent**<br>[@obra](https://github.com/obra) | O [superpowers](https://github.com/obra/superpowers) (licença MIT), de onde adaptámos a revisão de PRs, os testes e o diagnóstico das skills, as notas de versão e o suporte a outros agentes. |
+| <a href="https://github.com/michelgomessilva"><img src="https://github.com/michelgomessilva.png?size=128" width="64" alt="Michel Silva"></a> | **Michel Silva**<br>[@michelgomessilva](https://github.com/michelgomessilva) | A skill [`implement-change`](plugins/dev-tools/README.md). |
 
 ---
 
