@@ -2,6 +2,15 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 1.0.2 (2026-12-19)
+
+A `implement-change` ocupa menos contexto, com o mesmo fluxo e as mesmas regras.
+
+### dev-tools 1.7.2
+
+- **A `implement-change` lê o detalhe só quando precisa dele.** O ficheiro principal fica com o fluxo e as aprovações, cerca de um terço do tamanho anterior. As regras de investigação, da spec, da implementação, da review e da continuação de uma mudança com vários PRs passam para ficheiros próprios, lidos na altura de cada passo.
+- **Quem implementa recebe o caminho das instruções.** O agente principal deixa de as copiar para o pedido de cada agente.
+
 ## 1.0.1 (2026-12-19)
 
 As specs passam a prever o que pode falhar, e a review procura acessos a dados de outros utilizadores.
