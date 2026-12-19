@@ -12,10 +12,10 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 - `claude plugin validate ./plugins/<plugin>` — validate one plugin
 - `python plugins/reports/scripts/sync_word_skill.py` — copy `plugins/reports/references/` into the `-word` skills (`--check` only compares)
 - `python scripts/lint_skills.py` — lint the skills (also run by the pre-commit hook; enable it with `git config core.hooksPath .githooks`)
-- `python scripts/lint_skills.py --base origin/main` — also check that every changed plugin has a bumped version (CI runs it on PRs; the hook does not)
+- `python scripts/lint_skills.py --base origin/main` — also check that every changed plugin has a bumped version and that the Syntraq version and CHANGELOG.md follow (CI runs it on PRs; the hook does not)
 - `python scripts/test_lint_skills.py` — the lint's own tests
-- `python scripts/release_plugins.py` — show the tags and releases the release workflow would create (`--publish` creates them; CI does it on main)
-- `python scripts/test_release_plugins.py` — its tests
+- `python scripts/release.py` — show the tag and release the release workflow would create for each Syntraq version in CHANGELOG.md (`--publish` creates them; CI does it on main)
+- `python scripts/test_release.py` — its tests
 - `python scripts/run_evals.py` — run the behaviour evals (`claude plugin eval`) of the skills changed since `origin/main`, by hand before committing a skill change (`--skill`, `--plugin`, `--all`, `--dry-run`)
 - `python scripts/test_run_evals.py` — its tests
 - `python scripts/test_session_timeline.py` — tests of the session reader used by `diagnose-session`
@@ -24,12 +24,13 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 
 ### CI
 
-`.github/workflows/lint.yml` runs the tests of the lint and of the repo's scripts, checks the generated manifests and runs the lint on every PR to `main` and every push to `main`, and on PRs also `python scripts/lint_skills.py --base origin/main` (a changed plugin must have a higher version, except for its README, CHANGELOG and evals/). The GitGuardian app also runs on PRs. `.github/workflows/release.yml` creates the tags and releases on every push to `main` that changes a CHANGELOG or a `plugin.json`. The lint is not a substitute for `claude plugin validate`: run both before every commit. The behaviour evals never run in CI.
+`.github/workflows/lint.yml` runs the tests of the lint and of the repo's scripts, checks the generated manifests and runs the lint on every PR to `main` and every push to `main`, and on PRs also `python scripts/lint_skills.py --base origin/main` (a changed plugin must have a higher version, except for its README and evals/). The GitGuardian app also runs on PRs. `.github/workflows/release.yml` creates the Syntraq tag and release on every push to `main` that changes `CHANGELOG.md` or `.claude-plugin/marketplace.json`. The lint is not a substitute for `claude plugin validate`: run both before every commit. The behaviour evals never run in CI.
 
 ## Architecture
 
 ```
-.claude-plugin/marketplace.json     # the catalogue: one entry per plugin, with its description
+.claude-plugin/marketplace.json     # the catalogue: one entry per plugin, with its description; metadata.version is the Syntraq version
+CHANGELOG.md                        # the Syntraq versions, newest first, then the old per-plugin history (Portuguese)
 .agents/plugins/marketplace.json    # generated: the Codex catalogue
 .cursor-plugin/marketplace.json     # generated: the Cursor catalogue
 plugins/<plugin>/
@@ -38,7 +39,6 @@ plugins/<plugin>/
   .cursor-plugin/plugin.json        # generated: Cursor manifest
   .hermes-plugin/                   # generated: Hermes native plugin (plugin.yaml, __init__.py)
   README.md                         # the plugin's skills in detail (Portuguese)
-  CHANGELOG.md                      # the plugin's versions, newest first (Portuguese)
   skills/<skill>/SKILL.md           # one skill, with templates/ or references/ beside it when needed
   evals/<skill>--<case>/            # behaviour evals (claude plugin eval)
   references/  scripts/             # rules and scripts shared by the plugin's skills
@@ -61,7 +61,7 @@ scripts/                            # the skill lint and its tests
 
 - **Branching:** GitHub flow. `main` is what users install; every change lives on a short-lived `feature/<slug>`, `fix/<slug>` or `docs/<slug>` branch and reaches `main` only by pull request, merged with a merge commit.
 - **Commits:** Conventional Commits in English, with the plugin as the scope (`feat(study): …`, `fix(knowledge-base): …`). Commit messages wrap at ~72 columns. Run both `claude plugin validate` commands for what you changed before committing.
-- **Versions:** each plugin has its own semver in `plugins/<plugin>/.claude-plugin/plugin.json`, bumped by hand in a separate `chore(release): bump <plugin> to X.Y.Z` commit before the PR, which also adds the `## X.Y.Z (YYYY-MM-DD)` section at the top of the plugin's `CHANGELOG.md` (format in `docs/releasing.md`). Patch: fixes and tuning. Minor: a new skill, behaviour or supported harness. Major: a change that makes users act differently — a skill renamed or removed, a changed record layout, a newly required config.
+- **Versions:** the Syntraq marketplace has its own semver in `metadata.version` of `.claude-plugin/marketplace.json`, and each plugin keeps its own in `plugins/<plugin>/.claude-plugin/plugin.json` (clients use it to update). A PR that changes plugins has one `chore(release): release Syntraq X.Y.Z` commit before the PR that bumps every changed plugin and the Syntraq version (by the largest plugin bump) and adds the `## X.Y.Z (YYYY-MM-DD)` section, with a `### <plugin> A.B.C` per changed plugin, at the top of the root `CHANGELOG.md` (format in `docs/releasing.md`). Patch: fixes and tuning. Minor: a new skill, behaviour or supported harness. Major: a change that makes users act differently — a skill renamed or removed, a changed record layout, a newly required config.
 - **Records:** big changes (several plugins, the repo's structure, more than one PR) are planned and recorded in `docs/changes/` with `implement-change`; small skill tweaks need no record.
 - **Pull requests:** fill in `.github/PULL_REQUEST_TEMPLATE.md`.
 - **GitHub account:** anything `gh` posts here (PRs, comments, reviews) is posted as `DiogoMMP`; check `gh api user -q .login` first.
