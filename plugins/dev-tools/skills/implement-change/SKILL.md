@@ -176,7 +176,7 @@ The implementer has only this file. Every choice it would have to make is a choi
 - **Values** — constants, defaults, limits, user-facing strings, log messages, feature flag names — written out, not described.
 - **Pattern to copy** — the `file:line` of existing code this phase mirrors, and what differs from it.
 - **Dependencies** — any new package with its exact version and why, or "no new dependencies".
-- **Tests** — each test by name or description, where it lives, its input and expected outcome; for a bugfix or hotfix, the one that fails on the old code.
+- **Tests** — each test by name or description, where it lives, its input and expected outcome; for a bugfix or hotfix, the one that fails on the old code. Each PR that changes behaviour has at least one test of the normal path **and one for each way it can realistically fail**: invalid input, caller not allowed, nothing found or empty, limit reached, dependency down, concurrent change. Choose the ones that apply; when none does, say why in one line.
 
 Words like "handle", "appropriate", "as needed", "similar to", "etc.", "clean up" or "improve" mean a decision has not been made yet. Replace each one with the decision. A spec that is long because it is precise is fine; one that is short because it left the choices to the implementer is not ready.
 
@@ -236,6 +236,7 @@ Implement **the phases of §3 that §6 assigns to your PR**, in order, so each o
 The technical rules are the project's, from the project's conventions file, read first. What this skill adds on top, and holds everywhere:
 
 - **Do not invent.** Every name, signature, file location, value, message, dependency and behaviour comes from §3. Where §3 is silent and the code forces a choice, that is a gap in the spec: stop and report it, with the options you see, instead of picking one. Following an existing pattern the spec points to is not inventing; making up a new one is.
+- **Never guess an external API.** Before calling a library, framework or service in a way the repo does not already do, confirm the signature, options and behaviour for the version this project uses, in that version's official docs or the installed source. If you cannot confirm it, stop and report it.
 - **Write the minimum the change needs.** Touch only what §3 says you will touch. Adjacent work worth doing goes to §7 / RESULT, not into this change — this holds even harder for a hotfix, where the smallest diff that fixes the incident is the goal, not a broader cleanup.
 - **Match the surrounding code** — its structure, naming, error handling, logging, comment density and test style.
 - **Schema and data changes go through the project's migration mechanism**, never by hand-editing a committed migration and never by a tool the repo does not use. Keep any parallel model definition in sync in the same change. A migration that removes something purges every reference to it in the same change.
@@ -350,7 +351,7 @@ When the user asks to continue an approved spec (Phase 0 sends you here), you do
 
 ## Credits
 
-Credits to [@michelgomessilva](https://github.com/michelgomessilva). The implementer statuses, the review and fix loop, evidence before claims and the root-cause steps for bugfixes are adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT).
+Credits to [@michelgomessilva](https://github.com/michelgomessilva). The implementer statuses, the review and fix loop, evidence before claims and the root-cause steps for bugfixes are adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT). The required failure cases and the rule against guessing external APIs are adapted from [michelgomessilva/mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses

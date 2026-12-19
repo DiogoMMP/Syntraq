@@ -84,7 +84,7 @@ Pergunta primeiro o que falta para ter um problema concreto (que sessão, que sk
 
 ## Créditos
 
-- **implement-change** — créditos a [@michelgomessilva](https://github.com/michelgomessilva).
+- **implement-change** — créditos a [@michelgomessilva](https://github.com/michelgomessilva); os casos de falha obrigatórios e a regra de não adivinhar APIs externas são adaptados do [mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (licença MIT).
 - **diagnose-session** — adapta as regras de leitura de sessões e a linha do tempo das skills do `diagnosing-superpowers` do [superpowers](https://github.com/obra/superpowers) (licença MIT).
 
 ## Versões
