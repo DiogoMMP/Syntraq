@@ -254,6 +254,7 @@ Short and factual:
 - Which work records you linked, that the branch touched none, or that the repo keeps none.
 - The code analyst's verdict and what was shipped knowingly (or that the analysis was skipped, and why).
 - The issues: closed on merge (`Closes`), or marked `Testing: #N` — and, when the repo has no workflow reading it, that the user moves them by hand after the merge.
+- For a `hotfix/*` into `main` in a repo that has a `develop`: that the fix still has to reach `develop` after the merge (a merge or a cherry-pick), or the next release brings the bug back. Say it even when the repo's template has no sync checklist; never do it yourself.
 - Anything you flagged in Step 1 (uncommitted changes left behind, existing PR).
 
 <!-- other-harnesses:start -->
