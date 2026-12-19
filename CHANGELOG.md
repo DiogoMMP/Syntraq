@@ -2,7 +2,7 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
-## 1.0.0 (2026-12-17)
+## 1.0.0 (2026-12-19)
 
 Primeira versão do Syntraq como um todo. A partir daqui, cada lançamento tem uma só versão e uma só página de release, com o que mudou em cada plugin.
 
@@ -19,7 +19,7 @@ O Syntraq 1.0.0 junta as versões dos plugins que já estavam publicadas:
 
 ### Manutenção
 
-- **Uma versão e uma release para o Syntraq inteiro.** Até aqui, cada plugin tinha a sua tag e a sua release, e um lançamento com várias mudanças aparecia como várias releases soltas. Agora há uma tag `vX.Y.Z` por versão do Syntraq, e as notas de todos os plugins estão neste ficheiro. As notas antigas de cada plugin estão em *Antes do Syntraq 1.0.0*. (#N)
+- **Uma versão e uma release para o Syntraq inteiro.** Até aqui, cada plugin tinha a sua tag e a sua release, e um lançamento com várias mudanças aparecia como várias releases soltas. Agora há uma tag `vX.Y.Z` por versão do Syntraq, e as notas de todos os plugins estão neste ficheiro. As notas antigas de cada plugin estão em *Antes do Syntraq 1.0.0*. (#41)
 
 ## Antes do Syntraq 1.0.0
 
