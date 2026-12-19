@@ -19,7 +19,7 @@ jobs:
       - name: Lint tests
         run: python scripts/test_lint_skills.py
       - name: Release script tests
-        run: python scripts/test_release_plugins.py
+        run: python scripts/test_release.py
       - name: Session reader tests
         run: python scripts/test_session_timeline.py
       - name: Manifest sync tests

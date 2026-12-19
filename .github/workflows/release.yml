@@ -3,8 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "plugins/*/CHANGELOG.md"
-      - "plugins/*/.claude-plugin/plugin.json"
+      - "CHANGELOG.md"
+      - ".claude-plugin/marketplace.json"
   workflow_dispatch:
 permissions:
   contents: write
@@ -29,4 +29,4 @@ jobs:
       - name: Create tags and releases
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/release_plugins.py --publish
+        run: python scripts/release.py --publish
