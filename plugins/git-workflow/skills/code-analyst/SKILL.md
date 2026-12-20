@@ -154,6 +154,10 @@ Profundidade: <baixa | média | alta, <k> rondas> · Cobertura: <revistos>/<revi
 - State plainly what you did not check (a test command you did not run, a role you skipped).
 - Do not offer to fix inline and do not start fixing. When invoked standalone, end by saying the user can fix and re-run; when invoked by `create-pr`, hand the report back to it unchanged.
 
+## Credits
+
+The data-isolation item in the checklists is adapted from the `tenant-isolation-auditor` of [michelgomessilva/mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (MIT).
+
 <!-- other-harnesses:start -->
 ## Other harnesses
 

@@ -11,6 +11,7 @@ Read by `code-analyst` (Step 1, item 7). Each agent gets *All code* plus the sec
 - Resources: files, connections, streams, timers and subscriptions opened without a guaranteed close.
 - Time: time zones, DST, `now()` called twice, local time stored where UTC is meant, timeouts missing on network calls.
 - Untrusted input reaching a query, a shell, a path, a template, a redirect, a deserialiser or a log, without validation or encoding.
+- Data isolation: a read, write or bulk operation on data that belongs to a user, customer or tenant without the owner filter or permission check, or on a path that skips the layer that normally applies it (raw SQL, admin or background code, a join that drops the scope). Reference data shared by everyone and deliberate admin access are not findings.
 - Secrets, tokens or personal data in code, config, logs, error messages or test fixtures.
 - Changed public contracts (signatures, response shapes, event payloads, config keys) with callers or consumers not updated.
 - Performance: queries or network calls inside loops (N+1), unbounded collections or pagination, work repeated per item that could run once.

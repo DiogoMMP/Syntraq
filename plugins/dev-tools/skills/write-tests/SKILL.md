@@ -1,18 +1,36 @@
 ---
 name: write-tests
-description: "Write unit and/or integration tests (service or API level, no browser E2E) for any language or stack. Asks what to target (a file, function or feature, or a coverage sweep) and which level, recommending from what the code does. Follows the project's test framework and conventions (or asks which to set up), stands up real dependencies for integration tests (Testcontainers, a docker-compose test profile, an in-process host), writes the fewest tests that prove the behaviour, runs them to prove they pass, and flags other coverage gaps without generating them. Never touches docs/, never commits, pushes or opens a PR. Use when the user wants tests written, coverage added or something tested, or asks what lacks coverage — e.g. 'escreve testes para isto', 'cria testes unitários', 'preciso de testes de integração', 'write tests for this', 'add unit tests', 'test this endpoint', 'o que falta cobrir de testes'."
+description: "Use before writing or changing any automated test, even for one clear function and even when nothing is left to decide, and before fixing a bug or adding or changing a function: it has the rules a quick test misses (expected values from the requirement, not the current output; a failure case per boundary; tests that clean up), and for a change to the code the test comes first and is seen to fail before the code is written. Writes unit and integration tests (service or API level, no browser E2E) in any stack, with the project's framework and real dependencies, keeps them few, runs them, and can sweep for coverage gaps. Not when implement-change runs (a spec or record is wanted): it applies these rules itself. Never commits, pushes or opens a PR. Use for requests like 'corrige este bug', 'isto está a falhar, corrige', 'quero uma função que…', 'muda isto para…', 'fix this bug', 'add a function', 'escreve testes para isto', 'testes de integração', 'add unit tests', 'o que falta cobrir de testes'."
 allowed-tools: ["Bash", "Read", "Write", "Edit", "Grep", "Glob", "AskUserQuestion", "WebFetch", "WebSearch"]
 ---
 
 # Write Tests — unit and/or integration, any stack
 
-Writes tests for existing (or just-written) code — **unit**, **integration** at the service/API level, or both. Deliberately **not** E2E/UI browser automation (Playwright/Cypress/Selenium) — that's a different discipline with its own setup and is out of scope here.
+Writes the tests of a small change before its code, or tests for code that already exists — **unit**, **integration** at the service/API level, or both. Deliberately **not** E2E/UI browser automation (Playwright/Cypress/Selenium) — that's a different discipline with its own setup and is out of scope here.
 
-**Deliberately out of scope:** this skill never touches `docs/` and never commits, pushes or opens a PR. When it's run as part of a larger tracked change, `implement-change`'s own Phase 3 already calls for tests in the project's existing style — this skill is what does that work, standalone or as part of that flow. Hand off to `commit-push` / `create-pr` once tests are written and passing.
+**Deliberately out of scope:** this skill never writes change records or other documents in `docs/`, and never commits, pushes or opens a PR. In a larger tracked change, `implement-change`'s implementing agents write the tests themselves, following this skill's [`references/rules.md`](references/rules.md), because they cannot ask the user questions. Hand off to `commit-push` / `create-pr` once tests are written and passing.
+
+---
+
+## Test first — when the request is a change to the code
+
+For a bug to fix, or a function or behaviour to add or change, asked directly and without a spec. The user asked for the change, so do not ask what to target or which level: take both from the request and from what the code does. Ask, with `AskUserQuestion`, only when the request does not say what the right result is and the code and its docs do not either.
+
+1. **Learn the project's test conventions** (Phase 1) and read [`references/rules.md`](references/rules.md) in full, and [`references/integration.md`](references/integration.md) when the behaviour crosses a real dependency. For a bug, find the root cause before choosing the fix.
+2. **Write the tests before touching the production code**: the result the user wants, and the ways it can realistically fail. For a bug, the test asks for the correct result.
+3. **Run them and see them fail** because the behaviour is missing or wrong, not because of an import, compile or fixture error. For a new function, add a stub first (`rules.md`). Already wrote the code? Undo it, see the test fail, and put it back.
+4. **Write the least code that makes them pass**, run the whole suite (or say what you skipped, when it is slow), and tidy up with the tests green.
+5. **Report** (Phase 5), with the red run, the green run and any gap you noticed nearby.
+
+No test for configuration or purely visual changes, or when the user says they do not want one: say so in one line and make the change. In a project with no tests, ask first whether to set them up (Phase 1) or to go without. A refactor that keeps the behaviour starts with tests that pin it.
+
+**Hand over to `implement-change`** when the change is bigger than it looked (several behaviours or parts of the project, or a decision the user has to make) or when the user wants a spec or a written record: say so and offer it, before writing code. If the user prefers to go on without it, continue here.
 
 ---
 
 ## Phase 0 — What to target, and at which level
+
+For tests of code that already exists. A change to the code goes through *Test first* above.
 
 **Ask what to target, don't assume:**
 
@@ -57,38 +75,17 @@ Writes tests for existing (or just-written) code — **unit**, **integration** a
 
 ## Phase 2 — Resolve integration-test infrastructure (only when integration is in scope)
 
-1. **Identify exactly what real dependency is involved** — a specific database, an external HTTP service, a queue/broker, the filesystem. Don't generalize "it needs infrastructure" — name it.
-2. **Decide how to stand it up**, preferring what the repo already has over introducing a second pattern:
-   - An **existing docker-compose test/CI profile** or existing integration-test project → reuse it.
-   - **Testcontainers** (available for every stack in the table above) when Docker is available and there's no existing pattern — spins up the real engine, not a substitute.
-   - An **in-process test host** (`WebApplicationFactory`, Spring's `@SpringBootTest`, a Node app instance passed straight to `supertest`) to hit real routing/DI without a deployed server.
-   - An **in-memory fake** (e.g. SQLite in place of Postgres) only when a real instance is genuinely impractical — and say so explicitly, naming the fidelity gap (a fake won't catch an engine-specific query bug).
-   - **Ask** when the repo shows no existing pattern and more than one option is reasonable — same "ask, don't assume" rule as everywhere else in this plugin.
-3. **State the isolation strategy** — transaction rollback per test, a fresh container per suite, seed data reset between tests — so runs don't leak state into each other. Say which one and why.
+Read [`references/integration.md`](references/integration.md) and follow it: name the real dependency, reuse the repo's way of standing it up before adding another, state how tests are isolated, and see it start before writing a test.
 
 ---
 
-## Phase 3 — Write the tests
+## Phases 3 and 4 — Write the tests, run them, prove them
 
-**Keep the suite proportionate — every test is a recurring CI/CD cost, not a one-off.** More tests isn't automatically better coverage; it's slower pipelines and flakier suites for whoever runs them after you. Concretely:
+Read [`references/rules.md`](references/rules.md) in full before writing the first test, and follow it. What always holds:
 
-- **Write the fewest tests that prove the behaviour**, not one per trivial input permutation. A parameterized/table test covering genuinely distinct cases is fine; five near-identical tests exercising the same code path with slightly different numbers is not — collapse them into one.
-- **Don't duplicate the same check at both levels.** If a unit test already proves the business logic, the integration test for that same code path only needs to prove the *seam* works (the real query runs, the real route wires up) — it doesn't need to re-walk every branch the unit test already covers.
-- **Prefer the cheaper level whenever it can prove the same thing.** Unit tests are faster and run everywhere; reserve integration tests for what only they can prove — an actual SQL dialect quirk, a real serialization boundary, an actual auth middleware — not as a heavier substitute for a unit test. This matters more for integration tests specifically: each one usually spins up a container or a real host, and that cost is paid on every CI run, for as long as the test exists.
-- **Unit** — isolate the unit under test; mock/stub its dependencies via the project's own mocking pattern; one behaviour per test; cover the happy path, the edge cases, and the error paths — not just the happy path repeated with different data.
-- **Integration** — exercise the real wiring through the real entry point (the actual repository against the actual database, the actual HTTP route). **Don't mock away the seam you're supposed to be proving works** — a mocked-out "integration" test is a unit test wearing a costume.
-- **For a bug fix specifically**, the new test must **fail against the old code and pass against the fix** — that's what proves the bug is actually fixed, not just no-longer-triggered. Prove it, don't assume it: run the test with the fix (green), undo the fix in the working tree only, run it again (it must fail, and for the reason the bug gives, not a compile error or a missing fixture), restore the fix and run it a third time (green). Report the three runs. When the fix is not in the working tree (already merged), check the red run against the commit before the fix in a temporary worktree instead.
-- **Never weaken production code to make a test pass**, and never write a test that encodes a bug as correct behaviour. If writing the test surfaces a real defect outside the agreed scope, stop and report it rather than quietly working around it.
-- **Don't manufacture a test for behaviour that isn't there** — a pure passthrough with no logic doesn't need one; say so instead of padding a number.
-- Match the surrounding test style — assertion library, naming, fixture/builder patterns — found in Phase 1.
-
----
-
-## Phase 4 — Run and verify
-
-- **Run the tests you just wrote**, using the project's own test command from Phase 1. Never claim a pass without having actually seen it: every claim in the report names the command, its exit code and the counts it printed, from a run after your last change. "Should pass" or an earlier run is not evidence.
-- An unexpected failure means either the test is wrong or the code has a real defect — fix whichever it is, or stop and report if it's outside the agreed scope.
-- **Run the broader suite too** when that's cheap enough, to catch a regression the new tests triggered elsewhere. If the full suite is slow, say what you ran vs. what you skipped, and why.
+- The fewest tests that prove the behaviour, each tied to a behaviour someone asked for, with the ways it can realistically fail.
+- No pass is claimed without a run seen after the last change, and the main test of each target has been seen to fail.
+- Production code is never weakened for a test, and a test never records a bug as correct: a real defect is reported, not worked around.
 
 ---
 
@@ -99,8 +96,14 @@ Short and factual:
 - **What got tests, and at which level(s)** — the files/functions/endpoints/components, one line each.
 - **Framework(s) used**, and — for integration — how the real dependency was stood up.
 - **Coverage gaps noticed but left out of scope** (Phase 0's flagging) — named, so the user can decide whether to follow up, now or with a fresh run of this skill.
-- **Test run results** — pass/fail counts, anything skipped and why.
+- **Each test** — `file:line`, the behaviour it proves, and pass or fail; the state of the suite before you started; which behaviours were proved by breaking the code, with the assertion that failed, and which tests were not.
+- **Test run results** — the command and its pass/fail counts, anything skipped and why.
+- **Defects found** — `file:line` and the test that shows each one, not worked around.
 - **Next step** — the work is uncommitted: `commit-push` to commit (and push). Do not run it from here.
+
+## Credits
+
+The known starting state, the failure case per integration boundary, the independent tests that clean up after themselves and the report per test are adapted from [michelgomessilva/mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses

@@ -100,7 +100,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `create-readme` | Escreve ou reescreve o README.md raiz no formato da casa |
 | `create-agents-md` | Escreve ou atualiza o `AGENTS.md` do repositório, em conjunto contigo |
 | `clean-architecture` | Cria (ou reorganiza) um projeto em Clean Architecture |
-| `write-tests` | Escreve testes unitários e/ou de integração, em qualquer stack |
+| `write-tests` | Escreve o teste antes do código em bugs e mudanças pequenas, e testes unitários e/ou de integração para código que já existe |
 | `diagnose-session` | Lê uma sessão do Claude Code e explica, com provas linha a linha, porque é que uma skill não arrancou ou saltou um passo, e propõe a correção |
 
 ### [`project-docs`](plugins/project-docs/README.md) — Documentação técnica [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fproject-docs%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
@@ -198,7 +198,7 @@ syntraq/
 | :---: | :--- | :--- |
 | <a href="https://github.com/karpathy"><img src="https://github.com/karpathy.png?size=128" width="64" alt="Andrej Karpathy"></a> | **Andrej Karpathy**<br>[@karpathy](https://github.com/karpathy) | O método do [`knowledge-base`](plugins/knowledge-base/README.md): fontes em `raw/`, compiladas numa wiki por um LLM ([nota "LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)). |
 | <a href="https://github.com/obra"><img src="https://github.com/obra.png?size=128" width="64" alt="Jesse Vincent"></a> | **Jesse Vincent**<br>[@obra](https://github.com/obra) | O [superpowers](https://github.com/obra/superpowers) (licença MIT), de onde adaptámos a revisão de PRs, os testes e o diagnóstico das skills, as notas de versão e o suporte a outros agentes. |
-| <a href="https://github.com/michelgomessilva"><img src="https://github.com/michelgomessilva.png?size=128" width="64" alt="Michel Silva"></a> | **Michel Silva**<br>[@michelgomessilva](https://github.com/michelgomessilva) | A skill [`implement-change`](plugins/dev-tools/README.md). |
+| <a href="https://github.com/michelgomessilva"><img src="https://github.com/michelgomessilva.png?size=128" width="64" alt="Michel Silva"></a> | **Michel Silva**<br>[@michelgomessilva](https://github.com/michelgomessilva) | A skill [`implement-change`](plugins/dev-tools/README.md) e, do [mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (licença MIT), os testes antes do código, os critérios de aceitação, a segurança e os casos de falha na spec, a regra de não adivinhar APIs externas, a verificação do isolamento de dados na review e parte das regras da `write-tests`. |
 
 ---
 
