@@ -69,6 +69,8 @@ If it keeps none, say so in the report and offer to start one; don't create it u
 
 List every file edited, or state plainly that none needed it, and show the changelog entry.
 
+When the project keeps documents outside the repository (a `Docs destination` line in `AGENTS.md`, or links to Notion or Confluence in its docs), say which subjects of this change may have made those pages stale and that `write-doc` can update them. This skill does not edit them.
+
 **Do not run `git add` or `git commit`.** `commit-push` does that.
 
 <!-- other-harnesses:start -->

@@ -2,6 +2,34 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 1.2.0 (2026-12-20)
+
+Duas skills novas no `project-docs`: uma leva uma ideia até um documento de produto, a outra escreve um documento técnico ou funcional em Markdown, Notion ou Confluence.
+
+### project-docs 1.2.0
+
+#### shape-idea
+
+- **Nova: desenvolve uma ideia até um documento de produto.** Faz uma pergunta de cada vez, procura o que já existe, aponta a suposição mais arriscada e diz com franqueza se vale a pena construir, testar primeiro ou não construir. O documento separa o que disseste, o que foi comprovado e o que é suposição, e organiza as funcionalidades em sprints, cada uma com um ID para pedires à `implement-change`. Mostra o texto todo antes de o gravar em Markdown, Notion ou Confluence. (#44)
+
+#### write-doc
+
+- **Nova: escreve ou atualiza um documento técnico ou funcional.** Lê o código e as fontes que lhe deres. Quando o código e a intenção não batem certo, mostra-te os dois em vez de escolher, e marca como `TODO` o que nenhuma fonte responde. Antes de publicar, mostra o texto (ou o antes e o depois) e espera pelo teu sim. Ao atualizar uma página, relê-a antes de escrever e volta a perguntar se alguém a mudou entretanto. Testada no Notion; no Confluence ainda não. (#44)
+
+#### update-docs
+
+- **Avisa das páginas fora do repositório.** Quando a documentação também vive em Notion ou Confluence, diz que páginas a alteração pode ter desatualizado e que a `write-doc` as pode atualizar. (#44)
+
+### dev-tools 1.9.0
+
+#### implement-change
+
+- **Parte de um documento de produto.** "Implementa a FT2 (ou o S1) do documento de produto" lê o documento inteiro e traz para a spec a funcionalidade, o fora de âmbito e as suposições. Um sprint dá uma só spec. (#44)
+
+#### create-agents-md
+
+- **Regista onde ficam os documentos.** Pode acrescentar ao `AGENTS.md` a linha `Docs destination`, que a `shape-idea` e a `write-doc` leem. (#44)
+
 ## 1.1.0 (2026-12-20)
 
 A `implement-change` escreve os testes antes do código e ocupa menos contexto, e a `write-tests` faz o mesmo nos bugs e pedidos pequenos, sem spec.

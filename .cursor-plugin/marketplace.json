@@ -21,7 +21,7 @@
     {
       "name": "project-docs",
       "source": "./plugins/project-docs",
-      "description": "Technical documentation of a repository, built from the code and kept true: docs-tree, update-docs and create-adr."
+      "description": "Product and technical documentation: shape-idea turns an idea into a product document, write-doc writes one technical or functional document (markdown, Notion or Confluence), and docs-tree, update-docs and create-adr keep a repository's docs true to the code."
     },
     {
       "name": "knowledge-base",
