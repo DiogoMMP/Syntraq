@@ -24,13 +24,13 @@ The technical rules are the project's, from the project's conventions file, read
 - **Schema and data changes go through the project's migration mechanism**, never by hand-editing a committed migration and never by a tool the repo does not use. Keep any parallel model definition in sync in the same change. A migration that removes something purges every reference to it in the same change.
 - **Tests first.** For every behaviour §3 gives your PR, in this order:
   1. Write its tests from the spec, with the expected values the spec states, before any of its production code. For a bug, the test asks for the correct result.
-  2. Run them and see them fail **because the behaviour is missing or wrong**, not because of a typo, a missing fixture or a file that does not compile. When the new module or symbol does not exist yet, the whole test file fails to load or compile and says nothing about each test: add only the signature, with a body that returns nothing or raises "not implemented", so that every test runs and fails on its own.
+  2. Run them and see them fail **because the behaviour is missing or wrong**, not because of a typo, a missing fixture or a file that does not compile. When the new module or symbol does not exist yet, the whole test file fails to load or compile and says nothing about each test: add only the signature with a stub body, so that every test runs and fails on its own. Choose a stub that no test can pass by accident: raise "not implemented" when a test expects nothing or an empty result, and have a test that expects an error assert its specific type or message, never "any error".
   3. Write the least code that makes them pass, and run them again.
   4. Tidy up with the tests green.
 
-  A new test that passes before the code exists proves nothing: either the behaviour is already there (stop and report it) or the test does not check it (fix the test). Once the code is being written, a test's expected result changes only if it contradicts the spec, and RESULT §3 says so; if the spec itself looks wrong, stop and report it. Record the red and the green run in RESULT §5. Two exceptions: a refactor that must not change behaviour starts with tests that pin the current behaviour, green before and after; and what the spec marks as having nothing to test (docs, configuration, purely visual changes) has no test.
+  A new test that passes before the code exists proves nothing: the behaviour is already there (stop and report it), the test does not check it (fix the test), or the stub happens to match it (change the stub). Once the code is being written, a test's expected result changes only if it contradicts the spec, and RESULT §3 says so; if the spec itself looks wrong, stop and report it. Record the red and the green run in RESULT §5. Two exceptions: a refactor that must not change behaviour starts with tests that pin the current behaviour, green before and after, and seen to fail once by breaking the code as `rules.md` says; and what the spec marks as having nothing to test (docs, configuration, purely visual changes) has no test.
 - **Write the tests by the rules of `write-tests`.** Before the first test, read [`../../write-tests/references/rules.md`](../../write-tests/references/rules.md) in full, and [`../../write-tests/references/integration.md`](../../write-tests/references/integration.md) when the spec plans integration tests. The spec says which tests, those files say how. Do not run the `write-tests` skill itself: it asks the user questions, and you cannot. If the files are missing (the skill was installed alone), go on with the rules here and say so in RESULT §3.
-- **Never weaken a test to make it pass.** Add tests for the new behaviour in the project's existing style and location. For a bugfix or hotfix, the new test must **fail against the old code** and pass against the fix — that's what proves the bug is actually fixed, not just no-longer-triggered. If a test suite is intentionally failing (a red-by-design spec), leave it and say so.
+- **Never weaken a test to make it pass.** Add tests for the new behaviour in the project's existing style and location. If a test suite is intentionally failing (a red-by-design spec), leave it and say so.
 - **No secrets, no credentials, no debug leftovers** committed. Nothing logged that should not be.
 - **Remove what your own change made unused** — imports, variables, functions, dead branches.
 
@@ -53,7 +53,7 @@ Write the RESULT file in every case, `BLOCKED` and `NEEDS_CONTEXT` included, say
 
 Run **the project's own gate**, the exact commands the spec's §4 names (confirm they exist in the manifest, scripts or CI) — build, then tests, plus lint and typecheck when the repo has them. Never substitute a command the project does not use, and never invent one.
 
-- **State the baseline.** If the repo already had warnings or failing tests before your change, name them; a gate reported without its baseline cannot be read.
+- **State the baseline**, the one you took before writing the first test. If the repo already had warnings or failing tests before your change, name them; a gate reported without its baseline cannot be read.
 - **Run the whole suite, not a filter that matches nothing.** A filter that matches zero tests exits successfully and proves nothing — check the reported count is plausible.
 - **Run your PR's "How to test" block** from the spec's §4, as far as it can be run here, and record what you saw. It is what the user will try on the branch before merging, so it has to work on this branch alone.
 - **A step that needs a running environment and could not be run is not a pass.** It goes to your RESULT file's §4 *Not yet verified*, with what is needed to run it. This is the step that gets skipped; do not skip it.
@@ -67,7 +67,7 @@ Run **the project's own gate**, the exact commands the spec's §4 names (confirm
 
 > **HARD STOP BEFORE THE FINAL RESPONSE.** The record is not optional. Delivering the implementation without its RESULT file is a failure of this skill, however long Phases 1–4 took, and however urgent the hotfix was.
 
-Write the RESULT file in the record folder, `docs/changes/<type>/<PREFIX><NNNN>-<slug>/` — **beside the README, which stays exactly as approved.** When §6 plans a single PR, it is `RESULT.md`. When it plans several, it is `RESULT-PR<n>.md` for your PR number, and it covers only your PR: in a worktree, the folder may hold no README yet (the spec arrives with PR 1), so create the folder and write your file there. Structure from the same source as the README (existing record of this type → template → the table below).
+Write the RESULT file in the record folder, `docs/changes/<type>/<PREFIX><NNNN>-<slug>/` — **beside the README, which stays exactly as approved.** When §6 plans a single PR, it is `RESULT.md`. When it plans several, it is `RESULT-PR<n>.md` for your PR number, and it covers only your PR: in a worktree, the folder may hold no README yet (the spec arrives with PR 1), so create the folder and write your file there. Structure from the same source as the README (existing record of this type → template → the table below), in the spec's language, with one paragraph, list item or table row per line: never hard-wrap prose.
 
 | Section | Must contain |
 | :--- | :--- |
@@ -76,7 +76,7 @@ Write the RESULT file in the record folder, `docs/changes/<type>/<PREFIX><NNNN>-
 | §2 Points needing a decision | Each with its **operational consequence** — what the team will see happen until someone decides. "Later" is not a consequence |
 | §3 Deviations from the approved plan | Where implementation diverged from the README, and why |
 | §4 Not yet verified | What §4 of the README asked for and could not be run, with the reason. Never blank for convenience |
-| §5 How to run the verification | The commands, and what each one proves; and the PR's "How to test" steps with what you saw when you ran them |
+| §5 How to run the verification | The commands, and what each one proves; the red and the green run of the new tests, with the reason each red one failed; and the PR's "How to test" steps with what you saw when you ran them |
 | §6 Inventory of changes | Every path, marked new / changed / deleted, one line each — so a reviewer knows where to look first |
 
 **Do not soften it.** A blocked step, partial work, a pre-existing gap found in passing — all of it goes in, named. A `RESULT.md` that reads exactly like its `README.md` is almost always hiding something.

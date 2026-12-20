@@ -17,10 +17,12 @@ How to use it: copy the block below into the chat as normal text, translated to 
 | <normal case> | <result> |
 | <a way it can fail> | <result> |
 
-**PRs**
+**PRs** <(one, or the split you chose)>
 | # | What it delivers | Lines | Depends on | Branch |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | <functionality> | ~<n> | — | `<branch>` <(new worktree)> |
+
+**Security:** <who may do it, whose data it reaches, what is refused>.
 
 **Risks:** <risk> → <how it is checked>.
 

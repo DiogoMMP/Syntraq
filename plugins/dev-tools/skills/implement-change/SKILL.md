@@ -1,6 +1,6 @@
 ---
 name: implement-change
-description: "Implement a change (feature, bugfix or hotfix) end to end in any stack and leave the written record. Takes the request in any form, sets the change type, investigates (root cause first for bugs), offers approaches, asks the open decisions, writes an explicit plan as docs/changes/TYPE/PREFIXNNNN-slug/README.md split into small PRs of one testable functionality each, and asks whether the user accepts the spec; then hands ONLY that spec to fresh agents, which implement it, run the gate and write RESULT.md; then reviews each PR with code-analyst and loops fixes until clean. Does not commit, push or open a PR. The spec comes first even when the user asks to skip the plan and write the code at once. Use when the user wants a feature, bugfix or hotfix implemented, an issue implemented, or work planned and done with its record — e.g. 'implementa esta feature', 'corrige este bug com registo', 'faz este hotfix', 'implementa o ABC-123', 'implement this ticket', 'quero acrescentar X'."
+description: "Use before writing any code when the user says to implement something (a feature, several, an issue, a hotfix), however clear or small the request looks, or wants a change planned or recorded: 'implementa isto', 'implementa esta feature', 'implementa o ABC-123', 'corrige este bug com registo', 'faz este hotfix', 'quero acrescentar X', 'implement this ticket'. Takes the request in any form, investigates (root cause first for bugs), offers approaches, asks the open decisions, writes the spec as docs/changes/TYPE/PREFIXNNNN-slug/README.md, in one PR unless the user chooses to split it, shows its summary and asks whether the user accepts it. The spec comes first even when the user asks to skip the plan and write the code at once. Then hands ONLY that spec to fresh agents, which write the tests first, implement it, run the gate and write RESULT.md; reviews each PR with code-analyst and loops fixes until clean. Any stack. Does not commit, push or open a PR."
 ---
 
 # Implement Change — plan, build, record
@@ -15,7 +15,7 @@ This skill produces **three things, in this order**, and the order is the point:
 
 **Which model does what.** The spec is where the hard thinking happens: Phases 0–2 and Phase 6 run in the main session, which should be Opus; when it is not, say so once at the start. The implementer model is, first match wins: the user's request for this run; a line such as `Agent models (Claude Code): implementer=sonnet` in the project's `AGENTS.md` / `CLAUDE.md`; the default, `sonnet`. Say in the gate summary which model will implement and where that choice came from.
 
-**One spec, one or more PRs.** §6 of the spec splits the change into pull requests of one testable functionality each. PRs that do not depend on each other are implemented at the same time, each in its own worktree; a PR that depends on another waits until that one is merged. Each run delivers one **wave**: every PR whose dependencies are already merged. Most changes fit in a single PR, and then it is one run.
+**One spec, one PR by default.** A change is split into several pull requests only when it holds functionalities that are useful and testable without each other, and only when the user chooses to; size alone is never a reason. When it is split, PRs that do not depend on each other are implemented at the same time, each in its own worktree; a PR that depends on another waits until that one is merged. Each run delivers one **wave**: every PR whose dependencies are already merged.
 
 Both documents live in the **same folder**. The same process — plan gate, README before code, RESULT after — applies identically to all three change types below. Urgency is not a reason to skip the record; a hotfix done at 2am is exactly when a written "what and why" matters most.
 
@@ -35,7 +35,7 @@ Each type keeps its **own independent numbering** (`F0001`, `F0002`, … / `B000
 
 ## Reference files
 
-The detail of each step lives in its own file, beside this one. **Read the file in full when you reach its step, before doing the step**, even if you think you remember it, and again after the conversation has been compacted. This file alone is not enough to do those steps.
+The detail of each step lives in its own file, beside this one. **Read the file in full when you reach its step, before doing the step**, even if you think you remember it, and after the conversation has been compacted, read again the one of the phase you are in. This file alone is not enough to do those steps.
 
 | When | Read |
 | :--- | :--- |
@@ -102,7 +102,7 @@ Everything technical comes from here. Read, in this order:
 
 **When the conventions file and the disk disagree** — it declares a layout, a folder or a tool that is not there — **stop and report; do not pick a side.** Say which is which and let a person decide. A conventions file that describes a project it no longer matches steers every later change wrong.
 
-**Branch.** Every change type belongs on its own branch, per the table above, cut from its base freshly fetched. If you are on an integration branch, or on a branch of the *wrong* type for this change, stop and say which branch is needed — offer to create it, never create it unasked (accepting a spec whose §6 lists the branches and worktrees counts as that consent). How to find the base and name the branches is in `references/spec.md`.
+**Branch.** Every change type belongs on its own branch, per the table above, cut from its base freshly fetched. If you are on an integration branch, or on a branch of the *wrong* type for this change, stop and say which branch is needed — offer to create it, never create it unasked (accepting a spec whose §6 lists the branches and worktrees counts as that consent). How to find the base and name the branches is in the *Branches* section of [`references/spec.md`](references/spec.md): read that section now.
 
 ---
 
@@ -126,11 +126,11 @@ How to investigate, and how to find the root cause of a bug before planning its 
 
 0. **Pick the approach first, when there is more than one.** When the change could reasonably be built in genuinely different ways (a new service or an extension of an existing one, a schema change or a computed value, a library or hand-written code), lay out **2–3 approaches** in a message of their own before any other question: for each, how it works in a sentence or two, what it costs (size, risk, what it changes for later), and which one you recommend and why. Then ask the user to pick with `AskUserQuestion`, recommendation first. Skip this step when there is one sensible way, and say so in one line. Record the chosen approach under §2 *Decisions* and the others under *Rejected alternatives*.
 
-1. **Resolve every open decision first.** Use `AskUserQuestion`, one decision at a time, each with a recommendation and its trade-off — which component, behaviour on conflict, whether an existing interface changes or a new one appears. **Do not touch code while a question is open.** Don't draft the README around a guess when a real decision is still open.
+1. **Resolve every open decision first.** Use `AskUserQuestion`, one decision at a time, each with a recommendation and its trade-off — which component, behaviour on conflict, whether an existing interface changes or a new one appears. **Do not touch code while a question is open.** Don't draft the README around a guess when a real decision is still open. **Whether to split the change into several PRs is one of these decisions**, and it is the user's: ask only when there is a split worth offering (see *One PR, or several* in `references/spec.md`); otherwise it is one PR, without asking.
 
 2. **Write the full `docs/changes/<type>/<PREFIX><NNNN>-<slug>/README.md` directly — this *is* the plan**, not a chat summary standing in for it. Fill in every section that [`references/spec.md`](references/spec.md) lists with the decisions just made. **Write it so a stranger can build from it alone**: the implementing agent in Phase 3 sees only this file and the repo — no chat, no "as we discussed", no decision that lives only in the conversation. Every decision, every path, every acceptance criterion and every source (issue text, screenshot description, wiki excerpt) the work depends on is in the README itself or in a repo file it names. It's a draft until the gate in step 3 approves it, so it's fine to revise it in place if the user asks for changes before that.
 
-   Read `references/spec.md` in full before writing: it says what each section must contain, how to leave nothing for the implementer to invent, how to slice the change into PRs, and the check to make before the gate.
+   Read `references/spec.md` in full before writing: it says what each section must contain, how to leave nothing for the implementer to invent, when a split into several PRs is worth offering, and the check to make before the gate.
 
 3. **PLAN GATE — summary in the chat, then a short question.** The user decides from the summary, without opening the file. Two separate parts, always both, in the same message:
    - **The summary, as normal chat text, right before the question**, in the format of [`templates/spec-summary.md`](templates/spec-summary.md): read that file and fill it in. Never paste the whole README, and never give only its path.
@@ -150,7 +150,7 @@ Only after an explicit acceptance of the spec. Read [`references/delegation.md`]
 
 - **You do not implement**, and you never fix the code yourself, not even a one-line finding. Every PR of the wave gets one fresh agent (never a fork) that receives the approved spec and `references/implementer.md`, and nothing from this conversation.
 - **The agent's report is a claim, not proof.** Check on disk that its RESULT file exists, that it touched only what its PR covers and that the README is unchanged, and re-run the gate when it is cheap.
-- **Review every PR** with `code-analyst` (a fresh reviewer agent when it is not installed), against the approved spec, however small the diff: reading it yourself is not the review. Loop the findings back to the implementer until no `blocker` or `major` is left, at most five rounds.
+- **Review every PR** with `code-analyst` (a fresh reviewer agent when it is not installed), against the approved spec, however small the diff: reading it yourself is not the review. Loop the findings back to the implementer until no `blocker` or `major` is left.
 - **No RESULT file, no delivery.** The change is not done without it, however urgent it was.
 - **Report** what was built, the gate's real results, what is still open and how to test each PR. Nothing is committed: that is `commit-push`, then `create-pr`.
 
@@ -158,7 +158,7 @@ Only after an explicit acceptance of the spec. Read [`references/delegation.md`]
 
 ## Credits
 
-Credits to [@michelgomessilva](https://github.com/michelgomessilva). The implementer statuses, the review and fix loop, evidence before claims and the root-cause steps for bugfixes are adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT). The test-first order inside each phase, the required failure cases and the rule against guessing external APIs are adapted from [michelgomessilva/mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (MIT).
+Credits to [@michelgomessilva](https://github.com/michelgomessilva). The implementer statuses, the review and fix loop, evidence before claims and the root-cause steps for bugfixes are adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT). The test-first order inside each phase, the acceptance criteria and the security part of the spec, the required failure cases and the rule against guessing external APIs are adapted from [michelgomessilva/mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses
