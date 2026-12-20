@@ -46,7 +46,7 @@ Each sprint ends with something that can be used or shown. The smallest useful v
 
 | ID | Goal | Features | At the end we can show | Depends on | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| S1 | <one sentence> | FT1, FT2 | <what a person can do or see> | — | <planned / in progress / done> |
+| S1 | <one sentence> | FT1, FT2 | <what a person can do or see> | — | <planned / in progress / done / dropped> |
 
 **Later, not in a sprint yet:** <FT…>.
 

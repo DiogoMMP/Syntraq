@@ -40,7 +40,7 @@ Do this before writing anything, and tell the user what you found:
 3. **The cheapest test of it.** Something that takes hours or days and needs little or no code: five conversations, a form, a spreadsheet, a manual version, a throwaway prototype. Say which result would change the decision.
 4. **Your verdict**, with the reason: **build it**, **test first**, or **don't build it** (something existing is enough, the problem is too small, the cost is out of proportion). Say it plainly even when the user is excited. An idea that is just for learning or fun is worth building for that: judge it by that goal.
 
-Then ask how to go on: follow the verdict, or write the document anyway. The user decides. When they go against the verdict, the document records it under *Assumptions and risks*.
+Then ask how to go on: follow the verdict, or write the document anyway. The user decides. When they follow a don't-build verdict, write nothing: report the verdict, the reasons and what you checked, and stop (Phase 7 assumes a document exists). When they go against the verdict, the document records it under *Assumptions and risks*.
 
 ## Phase 4 — Choose the approach
 
