@@ -10,35 +10,35 @@ A `implement-change` escreve os testes antes do código e ocupa menos contexto, 
 
 #### code-analyst
 
-- **Procura falhas de isolamento de dados.** A lista de verificação usada em todas as linguagens passa a incluir leituras e escritas de dados de um utilizador ou cliente sem o filtro do dono ou a verificação de permissão.
+- **Procura falhas de isolamento de dados.** A lista de verificação usada em todas as linguagens passa a incluir leituras e escritas de dados de um utilizador ou cliente sem o filtro do dono ou a verificação de permissão. (#43)
 
 #### create-pr
 
-- **Lembra que um hotfix tem de voltar à `develop`.** No relatório final de um hotfix para a `main`, diz, nos repositórios que têm `develop`, que a correção ainda tem de lá chegar, mesmo que o template do repositório não o peça.
+- **Lembra que um hotfix tem de voltar à `develop`.** No relatório final de um hotfix para a `main`, diz, nos repositórios que têm `develop`, que a correção ainda tem de lá chegar, mesmo que o template do repositório não o peça. (#43)
 
 ### dev-tools 1.8.0
 
 #### implement-change
 
-- **Escreve os testes antes do código.** Os testes saem da spec que aprovaste: quem implementa escreve-os primeiro, vê-os falhar e só depois escreve o código que os faz passar. Num bug, o teste pede o resultado correto e falha antes da correção.
-- **Arranca quando dizes "implementa isto".** Num pedido claro, o agente podia escrever logo o código, sem spec. A descrição diz agora, logo no início, que pedidos são para ela.
-- **Mostra sempre o resumo da spec na conversa.** Tem um formato fixo, com o que muda, as decisões, os testes previstos, os PRs e os riscos. A pergunta que vem a seguir serve só para aprovares ou pedires alterações.
-- **Um PR por defeito, e a divisão é decisão tua.** Deixa de dividir pelo número de linhas. Só propõe vários PRs quando há funcionalidades que servem e se testam umas sem as outras, e pergunta-te antes.
-- **A spec tem critérios de aceitação e segurança.** Os critérios são numerados e cada um tem pelo menos um teste. Quando a mudança toca em permissões, dados de alguém ou entradas do utilizador, diz quem pode fazer o quê, com que dados e o que é recusado.
-- **A review de cada PR é sempre feita por um revisor independente.** Antes, sem a `code-analyst` instalada, o agente podia ler ele próprio um diff pequeno e dar a review por feita.
-- **Os testes seguem as regras da `write-tests`.** Quem implementa lê-as antes do primeiro teste, e a spec diz o nível de cada teste e como arrancam as dependências reais.
-- **A spec inclui os casos de falha.** Cada PR que muda comportamento traz um teste do caminho normal e um por cada forma realista de falhar, como entrada inválida, falta de permissão ou limite atingido. Quando nenhuma se aplica, a spec diz porquê.
-- **Quem implementa não adivinha APIs externas.** Antes de usar uma biblioteca ou serviço de uma forma nova no projeto, confirma-a na documentação ou no código da versão instalada. Se não conseguir, para e avisa.
-- **Lê o detalhe só quando precisa dele.** O ficheiro principal fica com o fluxo e as aprovações, menos de metade do tamanho anterior. As regras de cada passo passam para ficheiros próprios, e quem implementa recebe o caminho em vez de uma cópia.
+- **Escreve os testes antes do código.** Os testes saem da spec que aprovaste: quem implementa escreve-os primeiro, vê-os falhar e só depois escreve o código que os faz passar. Num bug, o teste pede o resultado correto e falha antes da correção. (#43)
+- **Arranca quando dizes "implementa isto".** Num pedido claro, o agente podia escrever logo o código, sem spec. A descrição diz agora, logo no início, que pedidos são para ela. (#43)
+- **Mostra sempre o resumo da spec na conversa.** Tem um formato fixo, com o que muda, as decisões, os testes previstos, os PRs e os riscos. A pergunta que vem a seguir serve só para aprovares ou pedires alterações. (#43)
+- **Um PR por defeito, e a divisão é decisão tua.** Deixa de dividir pelo número de linhas. Só propõe vários PRs quando há funcionalidades que servem e se testam umas sem as outras, e pergunta-te antes. (#43)
+- **A spec tem critérios de aceitação e segurança.** Os critérios são numerados e cada um tem pelo menos um teste. Quando a mudança toca em permissões, dados de alguém ou entradas do utilizador, diz quem pode fazer o quê, com que dados e o que é recusado. (#43)
+- **A review de cada PR é sempre feita por um revisor independente.** Antes, sem a `code-analyst` instalada, o agente podia ler ele próprio um diff pequeno e dar a review por feita. (#43)
+- **Os testes seguem as regras da `write-tests`.** Quem implementa lê-as antes do primeiro teste, e a spec diz o nível de cada teste e como arrancam as dependências reais. (#43)
+- **A spec inclui os casos de falha.** Cada PR que muda comportamento traz um teste do caminho normal e um por cada forma realista de falhar, como entrada inválida, falta de permissão ou limite atingido. Quando nenhuma se aplica, a spec diz porquê. (#43)
+- **Quem implementa não adivinha APIs externas.** Antes de usar uma biblioteca ou serviço de uma forma nova no projeto, confirma-a na documentação ou no código da versão instalada. Se não conseguir, para e avisa. (#43)
+- **Lê o detalhe só quando precisa dele.** O ficheiro principal fica com o fluxo e as aprovações, menos de metade do tamanho anterior. As regras de cada passo passam para ficheiros próprios, e quem implementa recebe o caminho em vez de uma cópia. (#43)
 
 #### write-tests
 
-- **Escreve o teste antes do código também nos pedidos simples.** Em "corrige este bug" ou "quero uma função que…", escreve o teste com o resultado que queres, vê-o falhar e só depois faz a mudança, sem spec. Se a mudança for maior do que parecia, propõe a `implement-change`. Um pedido simples fica na `write-tests`; "implementa", uma issue ou um pedido com registo vão para a `implement-change`. Num pedido muito pequeno, o agente ainda pode fazer a mudança sem a chamar: para teres a certeza, chama-a pelo nome.
-- **Arranca mais vezes quando pedes testes.** Com um pedido já claro, o agente escrevia muitas vezes os testes sem a chamar. A descrição diz agora quando a usar e porquê.
-- **Os testes provam o que foi pedido.** O resultado esperado vem do requisito, e não do que o código devolve hoje. Cada ligação testada, como uma base de dados ou uma API, tem um caso normal e pelo menos um de falha.
-- **Confirma que o teste apanha o erro.** No comportamento principal, estraga o código de propósito, vê o teste falhar e repõe o código.
-- **Testes independentes.** Passam em qualquer ordem, limpam o que criam e não usam esperas fixas para esconder falhas. Antes de começar, a skill corre os testes que já existem.
-- **O relatório lista cada teste.** Diz o que cada um prova, se passou, quais foram confirmados ao estragar o código e os defeitos encontrados.
+- **Escreve o teste antes do código também nos pedidos simples.** Em "corrige este bug" ou "quero uma função que…", escreve o teste com o resultado que queres, vê-o falhar e só depois faz a mudança, sem spec. Se a mudança for maior do que parecia, propõe a `implement-change`. Um pedido simples fica na `write-tests`; "implementa", uma issue ou um pedido com registo vão para a `implement-change`. Num pedido muito pequeno, o agente ainda pode fazer a mudança sem a chamar: para teres a certeza, chama-a pelo nome. (#43)
+- **Arranca mais vezes quando pedes testes.** Com um pedido já claro, o agente escrevia muitas vezes os testes sem a chamar. A descrição diz agora quando a usar e porquê. (#43)
+- **Os testes provam o que foi pedido.** O resultado esperado vem do requisito, e não do que o código devolve hoje. Cada ligação testada, como uma base de dados ou uma API, tem um caso normal e pelo menos um de falha. (#43)
+- **Confirma que o teste apanha o erro.** No comportamento principal, estraga o código de propósito, vê o teste falhar e repõe o código. (#43)
+- **Testes independentes.** Passam em qualquer ordem, limpam o que criam e não usam esperas fixas para esconder falhas. Antes de começar, a skill corre os testes que já existem. (#43)
+- **O relatório lista cada teste.** Diz o que cada um prova, se passou, quais foram confirmados ao estragar o código e os defeitos encontrados. (#43)
 
 ## 1.0.0 (2026-12-19)
 
