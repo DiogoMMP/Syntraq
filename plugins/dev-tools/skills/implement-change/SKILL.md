@@ -35,7 +35,7 @@ Each type keeps its **own independent numbering** (`F0001`, `F0002`, … / `B000
 
 ## Reference files
 
-The detail of each step lives in its own file, beside this one. **Read the file in full when you reach its step, before doing the step**, even if you think you remember it, and after the conversation has been compacted, read again the one of the phase you are in. This file alone is not enough to do those steps.
+The detail of each step lives in its own file, beside this one. **Read the file in full when you reach its step, before doing the step**, even if you think you remember it, and again, for the phase you are in, after the conversation is compacted. This file alone is not enough to do those steps.
 
 | When | Read |
 | :--- | :--- |
@@ -65,6 +65,8 @@ The request may arrive in any shape. Take it as given and convert it into someth
 | A pasted conversation or set of notes | Extract the requirement; separate what was **decided** from what was merely **discussed**. |
 
 Then state, in chat, the request **as you understood it** — one short paragraph plus the acceptance criteria you extracted — and name the source of each. This is cheap, and it catches a misunderstanding before a day of work rather than after.
+
+**Is it for this skill?** It is when the user says to implement something, names an issue or a spec, or wants a plan or a record. A plain request to fix a bug or add a small function, with none of those, belongs to `write-tests` (*Test first*): no spec, the test before the code. Once the user has chosen this skill, small size is no reason to leave it.
 
 **Determine the change type — feature, bugfix, or hotfix.** Infer it from the evidence rather than asking by default:
 
@@ -126,7 +128,7 @@ How to investigate, and how to find the root cause of a bug before planning its 
 
 0. **Pick the approach first, when there is more than one.** When the change could reasonably be built in genuinely different ways (a new service or an extension of an existing one, a schema change or a computed value, a library or hand-written code), lay out **2–3 approaches** in a message of their own before any other question: for each, how it works in a sentence or two, what it costs (size, risk, what it changes for later), and which one you recommend and why. Then ask the user to pick with `AskUserQuestion`, recommendation first. Skip this step when there is one sensible way, and say so in one line. Record the chosen approach under §2 *Decisions* and the others under *Rejected alternatives*.
 
-1. **Resolve every open decision first.** Use `AskUserQuestion`, one decision at a time, each with a recommendation and its trade-off — which component, behaviour on conflict, whether an existing interface changes or a new one appears. **Do not touch code while a question is open.** Don't draft the README around a guess when a real decision is still open. **Whether to split the change into several PRs is one of these decisions**, and it is the user's: ask only when there is a split worth offering (see *One PR, or several* in `references/spec.md`); otherwise it is one PR, without asking.
+1. **Resolve every open decision first.** Use `AskUserQuestion`, one decision at a time, each with a recommendation and its trade-off — which component, behaviour on conflict, whether an existing interface changes or a new one appears. **Do not touch code while a question is open.** Don't draft the README around a guess when a real decision is still open. Splitting the change into several PRs is also the user's decision: *One PR, or several* in `references/spec.md` says when to ask.
 
 2. **Write the full `docs/changes/<type>/<PREFIX><NNNN>-<slug>/README.md` directly — this *is* the plan**, not a chat summary standing in for it. Fill in every section that [`references/spec.md`](references/spec.md) lists with the decisions just made. **Write it so a stranger can build from it alone**: the implementing agent in Phase 3 sees only this file and the repo — no chat, no "as we discussed", no decision that lives only in the conversation. Every decision, every path, every acceptance criterion and every source (issue text, screenshot description, wiki excerpt) the work depends on is in the README itself or in a repo file it names. It's a draft until the gate in step 3 approves it, so it's fine to revise it in place if the user asks for changes before that.
 

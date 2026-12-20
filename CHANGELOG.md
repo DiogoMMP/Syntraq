@@ -14,7 +14,7 @@ A `implement-change` escreve os testes antes do código e ocupa menos contexto, 
 
 #### create-pr
 
-- **Lembra que um hotfix tem de voltar à `develop`.** No relatório final de um hotfix para a `main`, diz que a correção ainda tem de chegar à `develop`, mesmo que o template do repositório não o peça.
+- **Lembra que um hotfix tem de voltar à `develop`.** No relatório final de um hotfix para a `main`, diz, nos repositórios que têm `develop`, que a correção ainda tem de lá chegar, mesmo que o template do repositório não o peça.
 
 ### dev-tools 1.8.0
 
@@ -29,11 +29,11 @@ A `implement-change` escreve os testes antes do código e ocupa menos contexto, 
 - **Os testes seguem as regras da `write-tests`.** Quem implementa lê-as antes do primeiro teste, e a spec diz o nível de cada teste e como arrancam as dependências reais.
 - **A spec inclui os casos de falha.** Cada PR que muda comportamento traz um teste do caminho normal e um por cada forma realista de falhar, como entrada inválida, falta de permissão ou limite atingido. Quando nenhuma se aplica, a spec diz porquê.
 - **Quem implementa não adivinha APIs externas.** Antes de usar uma biblioteca ou serviço de uma forma nova no projeto, confirma-a na documentação ou no código da versão instalada. Se não conseguir, para e avisa.
-- **Lê o detalhe só quando precisa dele.** O ficheiro principal fica com o fluxo e as aprovações, cerca de um terço do tamanho anterior. As regras de cada passo passam para ficheiros próprios, e quem implementa recebe o caminho em vez de uma cópia.
+- **Lê o detalhe só quando precisa dele.** O ficheiro principal fica com o fluxo e as aprovações, menos de metade do tamanho anterior. As regras de cada passo passam para ficheiros próprios, e quem implementa recebe o caminho em vez de uma cópia.
 
 #### write-tests
 
-- **Escreve o teste antes do código também nos pedidos simples.** Em "corrige este bug" ou "quero uma função que…", escreve o teste com o resultado que queres, vê-o falhar e só depois faz a mudança, sem spec. Se a mudança for maior do que parecia, propõe a `implement-change`. Num pedido muito pequeno, o agente ainda pode fazer a mudança sem a chamar: para teres a certeza, chama-a pelo nome.
+- **Escreve o teste antes do código também nos pedidos simples.** Em "corrige este bug" ou "quero uma função que…", escreve o teste com o resultado que queres, vê-o falhar e só depois faz a mudança, sem spec. Se a mudança for maior do que parecia, propõe a `implement-change`. Um pedido simples fica na `write-tests`; "implementa", uma issue ou um pedido com registo vão para a `implement-change`. Num pedido muito pequeno, o agente ainda pode fazer a mudança sem a chamar: para teres a certeza, chama-a pelo nome.
 - **Arranca mais vezes quando pedes testes.** Com um pedido já claro, o agente escrevia muitas vezes os testes sem a chamar. A descrição diz agora quando a usar e porquê.
 - **Os testes provam o que foi pedido.** O resultado esperado vem do requisito, e não do que o código devolve hoje. Cada ligação testada, como uma base de dados ou uma API, tem um caso normal e pelo menos um de falha.
 - **Confirma que o teste apanha o erro.** No comportamento principal, estraga o código de propósito, vê o teste falhar e repõe o código.

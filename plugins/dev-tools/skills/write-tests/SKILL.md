@@ -8,23 +8,23 @@ allowed-tools: ["Bash", "Read", "Write", "Edit", "Grep", "Glob", "AskUserQuestio
 
 Writes the tests of a small change before its code, or tests for code that already exists — **unit**, **integration** at the service/API level, or both. Deliberately **not** E2E/UI browser automation (Playwright/Cypress/Selenium) — that's a different discipline with its own setup and is out of scope here.
 
-**Deliberately out of scope:** this skill never touches `docs/` and never commits, pushes or opens a PR. In a larger tracked change, `implement-change`'s implementing agents write the tests themselves, following this skill's [`references/rules.md`](references/rules.md), because they cannot ask the user questions. Hand off to `commit-push` / `create-pr` once tests are written and passing.
+**Deliberately out of scope:** this skill never writes change records or other documents in `docs/`, and never commits, pushes or opens a PR. In a larger tracked change, `implement-change`'s implementing agents write the tests themselves, following this skill's [`references/rules.md`](references/rules.md), because they cannot ask the user questions. Hand off to `commit-push` / `create-pr` once tests are written and passing.
 
 ---
 
 ## Test first — when the request is a change to the code
 
-For a bug to fix, or a function or behaviour to add or change, asked directly and without a spec. The user asked for the change, so do not ask what to target or which level: take both from the request and from what the code does. Ask only when the request does not say what the right result is and the code and its docs do not either.
+For a bug to fix, or a function or behaviour to add or change, asked directly and without a spec. The user asked for the change, so do not ask what to target or which level: take both from the request and from what the code does. Ask, with `AskUserQuestion`, only when the request does not say what the right result is and the code and its docs do not either.
 
 1. **Learn the project's test conventions** (Phase 1) and read [`references/rules.md`](references/rules.md) in full, and [`references/integration.md`](references/integration.md) when the behaviour crosses a real dependency. For a bug, find the root cause before choosing the fix.
 2. **Write the tests before touching the production code**: the result the user wants, and the ways it can realistically fail. For a bug, the test asks for the correct result.
-3. **Run them and see them fail** because the behaviour is missing or wrong, not because of an import, compile or fixture error. A new function gets only its signature and a stub body first, raising "not implemented", so that each test fails on its own. Already wrote the code? Undo it, see the test fail, and put it back.
-4. **Write the least code that makes them pass**, run the whole suite, and tidy up with the tests green.
-5. **Report** (Phase 5), with the red run and the green run.
+3. **Run them and see them fail** because the behaviour is missing or wrong, not because of an import, compile or fixture error. For a new function, add a stub first (`rules.md`). Already wrote the code? Undo it, see the test fail, and put it back.
+4. **Write the least code that makes them pass**, run the whole suite (or say what you skipped, when it is slow), and tidy up with the tests green.
+5. **Report** (Phase 5), with the red run, the green run and any gap you noticed nearby.
 
-No test for documentation, configuration, purely visual changes or a project with no tests where the user does not want any: say so in one line and make the change. A refactor that keeps the behaviour starts with tests that pin it.
+No test for configuration or purely visual changes, or when the user says they do not want one: say so in one line and make the change. In a project with no tests, ask first whether to set them up (Phase 1) or to go without. A refactor that keeps the behaviour starts with tests that pin it.
 
-**Hand over to `implement-change`** when the change is bigger than it looked (several behaviours or parts of the project, or a decision the user has to make) or when the user wants a spec or a written record: say so and offer it, before writing code.
+**Hand over to `implement-change`** when the change is bigger than it looked (several behaviours or parts of the project, or a decision the user has to make) or when the user wants a spec or a written record: say so and offer it, before writing code. If the user prefers to go on without it, continue here.
 
 ---
 

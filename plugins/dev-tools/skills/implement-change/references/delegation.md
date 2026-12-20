@@ -4,10 +4,8 @@ Read by the main agent once the spec is accepted. `implementer.md` is the part w
 
 ## Models
 
-Resolve the implementer model as `SKILL.md` says ("Which model does what") and pass it as the `model` parameter of every implementer `Agent` call. What that section leaves out:
+`SKILL.md` ("Which model does what") says how to choose the implementer model. Also:
 
-- A spec that leaves nothing to invent (see "§3 leaves nothing to invent" in `spec.md`) is what lets a cheaper model build it well.
-- The `Agent models (Claude Code): …` line is marked as Claude Code's because other agents (Codex, Cursor) do not know these names.
 - Do not use the agent's memory as a source: it lives on one machine and nobody else sees it.
 - A client whose agent tool has no `model` parameter runs the implementers on whatever it has; say so.
 
@@ -51,7 +49,7 @@ Verifying the files is not reviewing the code, and neither is reading the diff y
 
 - **Clean** (no `blocker` or `major` left after the refuter and your own check) → the PR is done. Its `minor`s go into the report.
 - **Findings** → the **fix loop**, at most five rounds per PR. A round is one fix by an implementer plus one review **scoped to the fix**, by the same reviewer as the first review (`code-analyst`, or the fallback reviewer when it is not installed) on that working directory, told which findings to check and that only the fix is new.
-  - **Rounds 1–3 — the same implementer.** Send the open findings, verbatim, to the agent that built the PR (`SendMessage` to its id); it still has its context. It fixes, re-runs the gate and the tests that cover the change, adds a "Review round <n>" entry to its RESULT file (findings, what it changed, the commands and their output) and replies with a status line. When the round changed the regression test, its old red run no longer counts: it proves the test again in three runs (Phase 4) and replaces the runs in RESULT §5, so the recorded red run is the final test's. Where the client cannot message a running agent, a fresh one with the spec, the RESULT file and the findings.
+  - **Rounds 1–3 — the same implementer.** Send the open findings, verbatim, to the agent that built the PR (`SendMessage` to its id); it still has its context. It fixes, re-runs the gate and the tests that cover the change, adds a "Review round <n>" entry to its RESULT file (findings, what it changed, the commands and their output) and replies with a status line. When the round changed the regression test, its old red run no longer counts: it proves the test again as `rules.md` says and replaces the runs in RESULT §5, so the recorded red run is the final test's. Where the client cannot message a running agent, a fresh one with the spec, the RESULT file and the findings.
   - **Rounds 4–5 — a fresh implementer on `opus`**, with the spec, the RESULT file and the open findings, told: *a previous implementer tried this [n] times; you own it now; the RESULT file says what was tried*. A loop that survives three rounds usually means the implementer cannot see its own problem.
   - **Never fix the code yourself.** Your fixes would skip review, and your context is for coordinating.
   - **At the cap**, decide each finding still open: the reviewer is wrong or it is arguable → keep the code and say why; real but nothing builds on it → record it as known; real and a later PR builds on it → it is a spec defect, take it to the user. Each decision goes into the report and into that PR's RESULT §2 (through the implementer: one message, no code change).
