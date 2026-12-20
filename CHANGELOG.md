@@ -2,9 +2,9 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
-## 1.1.0 (2026-12-19)
+## 1.1.0 (2026-12-20)
 
-A `implement-change` escreve os testes antes do código e ocupa menos contexto, e a `write-tests` arranca mesmo quando o pedido já é claro.
+A `implement-change` escreve os testes antes do código e ocupa menos contexto, e a `write-tests` faz o mesmo nos bugs e pedidos pequenos, sem spec.
 
 ### git-workflow 1.9.1
 
@@ -21,7 +21,10 @@ A `implement-change` escreve os testes antes do código e ocupa menos contexto, 
 #### implement-change
 
 - **Escreve os testes antes do código.** Os testes saem da spec que aprovaste: quem implementa escreve-os primeiro, vê-os falhar e só depois escreve o código que os faz passar. Num bug, o teste pede o resultado correto e falha antes da correção.
+- **Arranca quando dizes "implementa isto".** Num pedido claro, o agente podia escrever logo o código, sem spec. A descrição diz agora, logo no início, que pedidos são para ela.
 - **Mostra sempre o resumo da spec na conversa.** Tem um formato fixo, com o que muda, as decisões, os testes previstos, os PRs e os riscos. A pergunta que vem a seguir serve só para aprovares ou pedires alterações.
+- **Um PR por defeito, e a divisão é decisão tua.** Deixa de dividir pelo número de linhas. Só propõe vários PRs quando há funcionalidades que servem e se testam umas sem as outras, e pergunta-te antes.
+- **A spec tem critérios de aceitação e segurança.** Os critérios são numerados e cada um tem pelo menos um teste. Quando a mudança toca em permissões, dados de alguém ou entradas do utilizador, diz quem pode fazer o quê, com que dados e o que é recusado.
 - **A review de cada PR é sempre feita por um revisor independente.** Antes, sem a `code-analyst` instalada, o agente podia ler ele próprio um diff pequeno e dar a review por feita.
 - **Os testes seguem as regras da `write-tests`.** Quem implementa lê-as antes do primeiro teste, e a spec diz o nível de cada teste e como arrancam as dependências reais.
 - **A spec inclui os casos de falha.** Cada PR que muda comportamento traz um teste do caminho normal e um por cada forma realista de falhar, como entrada inválida, falta de permissão ou limite atingido. Quando nenhuma se aplica, a spec diz porquê.
@@ -30,10 +33,12 @@ A `implement-change` escreve os testes antes do código e ocupa menos contexto, 
 
 #### write-tests
 
-- **Arranca antes de se escrever qualquer teste.** Com um pedido já claro, o agente escrevia muitas vezes os testes sem a chamar. A descrição diz agora quando a usar e porquê.
+- **Escreve o teste antes do código também nos pedidos simples.** Em "corrige este bug" ou "quero uma função que…", escreve o teste com o resultado que queres, vê-o falhar e só depois faz a mudança, sem spec. Se a mudança for maior do que parecia, propõe a `implement-change`. Num pedido muito pequeno, o agente ainda pode fazer a mudança sem a chamar: para teres a certeza, chama-a pelo nome.
+- **Arranca mais vezes quando pedes testes.** Com um pedido já claro, o agente escrevia muitas vezes os testes sem a chamar. A descrição diz agora quando a usar e porquê.
 - **Os testes provam o que foi pedido.** O resultado esperado vem do requisito, e não do que o código devolve hoje. Cada ligação testada, como uma base de dados ou uma API, tem um caso normal e pelo menos um de falha.
 - **Confirma que o teste apanha o erro.** No comportamento principal, estraga o código de propósito, vê o teste falhar e repõe o código.
 - **Testes independentes.** Passam em qualquer ordem, limpam o que criam e não usam esperas fixas para esconder falhas. Antes de começar, a skill corre os testes que já existem.
+- **O relatório lista cada teste.** Diz o que cada um prova, se passou, quais foram confirmados ao estragar o código e os defeitos encontrados.
 
 ## 1.0.0 (2026-12-19)
 
