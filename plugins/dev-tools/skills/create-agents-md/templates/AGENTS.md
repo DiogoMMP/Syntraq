@@ -42,6 +42,7 @@ src/<layer>/   # what lives here
 - <Error handling, naming, imports, module system quirks.>
 - <Configuration: where env vars are read — names only, never values.>
 - <Optional — Agent models (Claude Code): implementer=sonnet, reviewer=sonnet, security=opus, refuter=opus — read by the `implement-change` and `code-analyst` skills.>
+- <Optional — Docs destination: Notion — <parent page link> — read by the `shape-idea` and `write-doc` skills; one line per kind (`(product)`, `(technical)`, `(functional)`) when they go to different places.>
 
 ## Tests
 
