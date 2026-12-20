@@ -5,9 +5,9 @@
 
 # Syntraq
 
-![Claude Code](https://img.shields.io/badge/-Claude%20Code-D97757?logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/-Codex-10A37F) ![Cursor](https://img.shields.io/badge/-Cursor-000000?logo=cursor&logoColor=white) ![Antigravity](https://img.shields.io/badge/-Antigravity-4285F4?logo=google&logoColor=white) ![Hermes](https://img.shields.io/badge/-Hermes-6B46C1) [![Syntraq](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=v*&label=Syntraq)](CHANGELOG.md) ![Plugins](https://img.shields.io/badge/plugins-6-7C5CFF) ![Skills](https://img.shields.io/badge/skills-39-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Claude Code](https://img.shields.io/badge/-Claude%20Code-D97757?logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/-Codex-10A37F) ![Cursor](https://img.shields.io/badge/-Cursor-000000?logo=cursor&logoColor=white) ![Antigravity](https://img.shields.io/badge/-Antigravity-4285F4?logo=google&logoColor=white) ![Hermes](https://img.shields.io/badge/-Hermes-6B46C1) [![Syntraq](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=v*&label=Syntraq)](CHANGELOG.md) ![Plugins](https://img.shields.io/badge/plugins-6-7C5CFF) ![Skills](https://img.shields.io/badge/skills-41-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
 
-Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, documentação técnica gerada a partir do código e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões.
+Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, ideias desenvolvidas até um documento de produto, documentação técnica e funcional escrita a partir de fontes reais e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões.
 
 Cada plugin instala-se à parte e tem o seu próprio README com a descrição completa de cada skill. As skills foram escritas para o [Claude Code](https://code.claude.com), que é onde são testadas; nos outros agentes seguem os mesmos passos, e a secção *Other harnesses* no fim de cada skill diz que ferramenta usar no lugar das do Claude Code. Algumas dependem de um ambiente próprio: a `diagnose-session` lê sessões do Claude Code e as `-word` do `reports` correm dentro do Word, com o Claude.
 
@@ -103,10 +103,12 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `write-tests` | Escreve o teste antes do código em bugs e mudanças pequenas, e testes unitários e/ou de integração para código que já existe |
 | `diagnose-session` | Lê uma sessão do Claude Code e explica, com provas linha a linha, porque é que uma skill não arrancou ou saltou um passo, e propõe a correção |
 
-### [`project-docs`](plugins/project-docs/README.md) — Documentação técnica [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fproject-docs%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
+### [`project-docs`](plugins/project-docs/README.md) — Produto e documentação [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fproject-docs%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
+| `shape-idea` | Desenvolve contigo uma ideia de produto, põe-na em causa e escreve um documento de produto vivo, com as funcionalidades organizadas em sprints |
+| `write-doc` | Escreve ou atualiza um documento técnico ou funcional, em Markdown, Notion ou Confluence |
 | `docs-tree` | Gera a árvore de documentação técnica a partir do código: arquitetura, spec técnica, desenvolvimento, operações |
 | `update-docs` | Põe a documentação em dia com uma alteração, tocando só nas secções que o diff afeta |
 | `create-adr` | Regista uma decisão de arquitetura (ADR) na pasta de ADRs do repositório |
@@ -197,8 +199,8 @@ syntraq/
 | | Pessoa | Contributo |
 | :---: | :--- | :--- |
 | <a href="https://github.com/karpathy"><img src="https://github.com/karpathy.png?size=128" width="64" alt="Andrej Karpathy"></a> | **Andrej Karpathy**<br>[@karpathy](https://github.com/karpathy) | O método do [`knowledge-base`](plugins/knowledge-base/README.md): fontes em `raw/`, compiladas numa wiki por um LLM ([nota "LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)). |
-| <a href="https://github.com/obra"><img src="https://github.com/obra.png?size=128" width="64" alt="Jesse Vincent"></a> | **Jesse Vincent**<br>[@obra](https://github.com/obra) | O [superpowers](https://github.com/obra/superpowers) (licença MIT), de onde adaptámos a revisão de PRs, os testes e o diagnóstico das skills, as notas de versão e o suporte a outros agentes. |
-| <a href="https://github.com/michelgomessilva"><img src="https://github.com/michelgomessilva.png?size=128" width="64" alt="Michel Silva"></a> | **Michel Silva**<br>[@michelgomessilva](https://github.com/michelgomessilva) | A skill [`implement-change`](plugins/dev-tools/README.md) e, do [mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (licença MIT), os testes antes do código, os critérios de aceitação, a segurança e os casos de falha na spec, a regra de não adivinhar APIs externas, a verificação do isolamento de dados na review e parte das regras da `write-tests`. |
+| <a href="https://github.com/obra"><img src="https://github.com/obra.png?size=128" width="64" alt="Jesse Vincent"></a> | **Jesse Vincent**<br>[@obra](https://github.com/obra) | O [superpowers](https://github.com/obra/superpowers) (licença MIT), de onde adaptámos a revisão de PRs, os testes e o diagnóstico das skills, a forma de desenvolver uma ideia, as notas de versão e o suporte a outros agentes. |
+| <a href="https://github.com/michelgomessilva"><img src="https://github.com/michelgomessilva.png?size=128" width="64" alt="Michel Silva"></a> | **Michel Silva**<br>[@michelgomessilva](https://github.com/michelgomessilva) | As skills [`implement-change`](plugins/dev-tools/README.md) e [`shape-idea`](plugins/project-docs/README.md) (o documento de produto) e, do [mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (licença MIT), os testes antes do código, os critérios de aceitação, a segurança e os casos de falha na spec, a regra de não adivinhar APIs externas, a verificação do isolamento de dados na review e parte das regras da `write-tests`. |
 
 ---
 

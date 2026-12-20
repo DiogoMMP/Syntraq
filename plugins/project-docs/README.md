@@ -1,10 +1,10 @@
-# `project-docs` — Documentação técnica
+# `project-docs` — Produto e documentação
 
 [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fproject-docs%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](../../CHANGELOG.md)
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
-A documentação técnica de um repositório, escrita a partir do código e mantida verdadeira: gerar a árvore de documentação, atualizar só o que uma alteração tocou e registar as decisões de arquitetura. A regra de ouro: **só entra o que foi medido ou citado de ficheiros reais**. Contagens são contadas, "não existe X" regista a pesquisa que o provou, e o que não se sabe vira `TODO`, nunca uma inferência. Funcionam em qualquer stack, adaptam-se à estrutura de documentação que o projeto já tem e nunca fazem commit — isso fica para o [`git-workflow`](../git-workflow/README.md).
+Da ideia à documentação: desenvolver uma ideia até um documento de produto, escrever um documento técnico ou funcional, gerar a árvore de documentação de um repositório, atualizar só o que uma alteração tocou e registar as decisões de arquitetura. A regra de ouro: **só entra como facto o que foi dito por ti, medido ou citado de fontes reais**. Contagens são contadas, "não existe X" regista a pesquisa que o provou, e o que não se sabe fica marcado como suposição ou `TODO`. Funcionam em qualquer stack, adaptam-se à documentação que o projeto já tem, mostram o texto antes de publicar e nunca fazem commit — isso fica para o [`git-workflow`](../git-workflow/README.md).
 
 Para o README do projeto e para o `AGENTS.md` há o [`dev-tools`](../dev-tools/README.md); para conhecimento pessoal (notas, wiki, decisões de uma knowledge base) há o [`knowledge-base`](../knowledge-base/README.md).
 
@@ -21,11 +21,31 @@ Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no REA
 
 | Skill | O que faz |
 | :--- | :--- |
+| [`shape-idea`](skills/shape-idea/SKILL.md) | Desenvolve contigo uma ideia de produto, põe-na em causa e escreve um documento de produto vivo, com as funcionalidades organizadas em sprints |
+| [`write-doc`](skills/write-doc/SKILL.md) | Escreve ou atualiza um documento técnico ou funcional, em Markdown, Notion ou Confluence |
 | [`docs-tree`](skills/docs-tree/SKILL.md) | Gera a árvore de documentação técnica a partir do código: arquitetura, spec técnica, desenvolvimento, operações |
 | [`update-docs`](skills/update-docs/SKILL.md) | Põe a documentação em dia com uma alteração, tocando só nas secções que o diff afeta |
 | [`create-adr`](skills/create-adr/SKILL.md) | Regista uma decisão de arquitetura (ADR) na pasta de ADRs do repositório |
 
 ## Em detalhe
+
+<details>
+<summary><b><code>shape-idea</code></b> — Da ideia ao documento de produto</summary>
+
+Faz uma pergunta de cada vez até perceber o problema, para quem é e o que seria um bom resultado. Antes de escrever, põe a ideia em causa: procura o que já existe, aponta a suposição mais arriscada e a forma mais barata de a testar, e diz se vale a pena construir, testar primeiro ou largar. O documento separa o que disseste, o que foi comprovado e o que é suposição, e organiza as funcionalidades em sprints, cada um com um objetivo e algo para mostrar no fim. Cada funcionalidade e cada sprint têm um ID para pedires à `implement-change` ("implementa a FT1 do documento de produto", ou "implementa o S1…"). Volta a chamá-la para o atualizar. Não escreve código.
+
+→ [`SKILL.md`](skills/shape-idea/SKILL.md)
+
+</details>
+
+<details>
+<summary><b><code>write-doc</code></b> — Escreve um documento técnico ou funcional</summary>
+
+Um assunto, um tipo de leitor, um documento. O técnico explica a quem programa como funciona, porquê e o que o parte; o funcional explica a quem usa ou dá suporte o que faz e com que regras, sem nomes do código. Lê o código e as fontes que lhe deres e, quando o código e a intenção não batem certo, mostra-te os dois em vez de escolher. Antes de to mostrar, um agente sem contexto tenta responder às perguntas do leitor só com o texto. Também atualiza um documento que já existe, mudando só o que deixou de ser verdade.
+
+→ [`SKILL.md`](skills/write-doc/SKILL.md)
+
+</details>
 
 <details>
 <summary><b><code>docs-tree</code></b> — Gera a árvore de documentação técnica a partir do código</summary>
@@ -53,6 +73,15 @@ Descobre onde o projeto guarda os ADRs (ou propõe `docs/adr/`), numera a partir
 → [`SKILL.md`](skills/create-adr/SKILL.md)
 
 </details>
+
+## Onde ficam os documentos
+
+A `shape-idea` e a `write-doc` escrevem em Markdown, Notion ou Confluence. O destino vem do teu pedido ou de uma linha nas *Conventions* do `AGENTS.md`:
+
+- `Docs destination: Notion — <link da página>` — para todos os documentos;
+- `Docs destination (product): Confluence — <espaço ou página>` — só para um tipo (`product`, `technical` ou `functional`).
+
+Sem essa linha, a skill pergunta e propõe acrescentá-la. Para Notion e Confluence é preciso ter o conector ligado no agente. A página é a única versão: no repositório fica só o link.
 
 ## Versões
 
