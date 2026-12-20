@@ -1,18 +1,36 @@
 ---
 name: write-tests
-description: "Use before writing or changing any automated test, even for one clear function and even when nothing is left to decide: it has the rules a quick test misses (expected values from the requirement and not from the current output, a failure case per boundary, tests that clean up, seeing the test fail before trusting it). Writes unit and/or integration tests (service or API level, no browser E2E) in any stack, with the project's framework and real dependencies (Testcontainers, a docker-compose test profile, an in-process host), keeps them few, runs them, and can sweep the project for coverage gaps. Never touches docs/, never commits, pushes or opens a PR. Use when the user wants tests written, coverage added or something tested, or asks what lacks coverage — e.g. 'escreve testes para isto', 'cria testes unitários', 'preciso de testes de integração', 'write tests for this', 'add unit tests', 'test this endpoint', 'o que falta cobrir de testes'."
+description: "Use before writing or changing any automated test, even for one clear function and even when nothing is left to decide, and before fixing a bug or adding or changing a function: it has the rules a quick test misses (expected values from the requirement, not the current output; a failure case per boundary; tests that clean up), and for a change to the code the test comes first and is seen to fail before the code is written. Writes unit and integration tests (service or API level, no browser E2E) in any stack, with the project's framework and real dependencies, keeps them few, runs them, and can sweep for coverage gaps. Not when implement-change runs (a spec or record is wanted): it applies these rules itself. Never commits, pushes or opens a PR. Use for requests like 'corrige este bug', 'isto está a falhar, corrige', 'quero uma função que…', 'muda isto para…', 'fix this bug', 'add a function', 'escreve testes para isto', 'testes de integração', 'add unit tests', 'o que falta cobrir de testes'."
 allowed-tools: ["Bash", "Read", "Write", "Edit", "Grep", "Glob", "AskUserQuestion", "WebFetch", "WebSearch"]
 ---
 
 # Write Tests — unit and/or integration, any stack
 
-Writes tests for existing (or just-written) code — **unit**, **integration** at the service/API level, or both. Deliberately **not** E2E/UI browser automation (Playwright/Cypress/Selenium) — that's a different discipline with its own setup and is out of scope here.
+Writes the tests of a small change before its code, or tests for code that already exists — **unit**, **integration** at the service/API level, or both. Deliberately **not** E2E/UI browser automation (Playwright/Cypress/Selenium) — that's a different discipline with its own setup and is out of scope here.
 
 **Deliberately out of scope:** this skill never touches `docs/` and never commits, pushes or opens a PR. In a larger tracked change, `implement-change`'s implementing agents write the tests themselves, following this skill's [`references/rules.md`](references/rules.md), because they cannot ask the user questions. Hand off to `commit-push` / `create-pr` once tests are written and passing.
 
 ---
 
+## Test first — when the request is a change to the code
+
+For a bug to fix, or a function or behaviour to add or change, asked directly and without a spec. The user asked for the change, so do not ask what to target or which level: take both from the request and from what the code does. Ask only when the request does not say what the right result is and the code and its docs do not either.
+
+1. **Learn the project's test conventions** (Phase 1) and read [`references/rules.md`](references/rules.md) in full, and [`references/integration.md`](references/integration.md) when the behaviour crosses a real dependency. For a bug, find the root cause before choosing the fix.
+2. **Write the tests before touching the production code**: the result the user wants, and the ways it can realistically fail. For a bug, the test asks for the correct result.
+3. **Run them and see them fail** because the behaviour is missing or wrong, not because of an import, compile or fixture error. A new function gets only its signature and a stub body first, raising "not implemented", so that each test fails on its own. Already wrote the code? Undo it, see the test fail, and put it back.
+4. **Write the least code that makes them pass**, run the whole suite, and tidy up with the tests green.
+5. **Report** (Phase 5), with the red run and the green run.
+
+No test for documentation, configuration, purely visual changes or a project with no tests where the user does not want any: say so in one line and make the change. A refactor that keeps the behaviour starts with tests that pin it.
+
+**Hand over to `implement-change`** when the change is bigger than it looked (several behaviours or parts of the project, or a decision the user has to make) or when the user wants a spec or a written record: say so and offer it, before writing code.
+
+---
+
 ## Phase 0 — What to target, and at which level
+
+For tests of code that already exists. A change to the code goes through *Test first* above.
 
 **Ask what to target, don't assume:**
 
@@ -78,7 +96,7 @@ Short and factual:
 - **What got tests, and at which level(s)** — the files/functions/endpoints/components, one line each.
 - **Framework(s) used**, and — for integration — how the real dependency was stood up.
 - **Coverage gaps noticed but left out of scope** (Phase 0's flagging) — named, so the user can decide whether to follow up, now or with a fresh run of this skill.
-- **Each test** — `file:line`, the behaviour it proves, and pass or fail; the state of the suite before you started; and which behaviours were proved by breaking the code.
+- **Each test** — `file:line`, the behaviour it proves, and pass or fail; the state of the suite before you started; which behaviours were proved by breaking the code, with the assertion that failed, and which tests were not.
 - **Test run results** — the command and its pass/fail counts, anything skipped and why.
 - **Defects found** — `file:line` and the test that shows each one, not worked around.
 - **Next step** — the work is uncommitted: `commit-push` to commit (and push). Do not run it from here.
