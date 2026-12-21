@@ -17,8 +17,8 @@ A skill que respondia aos bots passa a responder também aos teus colegas e tem 
 
 #### plan-issues
 
-- **Nova: planeia o trabalho e cria as issues no GitHub ou as tasks no Jira.** Pergunta quantas pessoas são, os prazos e o quadro, e escreve um documento com a divisão, a ordem e o texto de cada issue. Não cria nada sem aprovares esse documento. Também altera issues que já existem, mostrando o antes e o depois.
-- **Usa a conta certa.** Tenta primeiro o conector MCP, depois o `gh` e por fim o teu Chrome, e passa à frente os que não têm acesso ao projeto. Marca responsáveis, sub-issues e que issues bloqueiam outras, e no fim confirma tudo. No Jira ainda não foi testada.
+- **Nova: planeia o trabalho e cria as issues no GitHub ou as tasks no Jira.** Pergunta quantas pessoas são, os prazos e o quadro, e escreve um documento com a divisão, a ordem e o texto de cada issue. Não cria nada sem aprovares esse documento. Também altera issues que já existem: mostra-te o antes e o depois, exceto numa alteração pequena que já descreveste por inteiro.
+- **Usa a conta certa.** Tenta primeiro a ligação ao GitHub ou ao Jira que tens no agente (MCP), depois a linha de comandos (`gh`) e por fim o teu Chrome, e passa à frente as que não têm acesso ao projeto. Marca responsáveis, sub-issues e que issues bloqueiam outras, e no fim confirma tudo. No Jira ainda não foi testada.
 
 ## 1.3.0 (2026-12-21)
 

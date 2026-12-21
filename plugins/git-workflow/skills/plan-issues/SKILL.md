@@ -1,6 +1,6 @@
 ---
 name: plan-issues
-description: "Use before creating or changing any GitHub issue or Jira task, even a few that are fully described and even when the user says to create them at once without a document: 'cria as issues para isto', 'cria já três issues', 'divide o trabalho por nós os 4', 'cria tasks no Jira', 'faz o plano de issues', 'mete esta issue bloqueada pela 12', 'create issues for this', 'split this into tickets'. Asks how many people there are, the deadlines and the board, splits the work with dependencies, writes it in ONE markdown document (who does what, order, summary table, full text of each issue) and creates nothing until the user approves it. Then creates them through the first access with the right account: the MCP connector, the `gh` CLI, or the user's Chrome. Sets labels, assignees, sub-issues, blocked-by links and board status, checks each one and writes the real numbers back. Changes existing issues the same way."
+description: "Use before creating or changing any GitHub issue or Jira task, even a few that are fully described and even when the user says to create them at once without a document: 'cria as issues para isto', 'cria já três issues', 'divide o trabalho por nós os 4', 'cria tasks no Jira', 'faz o plano de issues', 'mete esta issue bloqueada pela 12', 'create issues for this', 'split this into tickets'. For an idea not decided yet use shape-idea; to write the code of an issue, implement-change. Asks how many people there are, the deadlines and the board, splits the work with dependencies, writes it in ONE markdown document (who does what, order, summary table, full text of each issue) and creates nothing until the user approves it. Then creates them through the first access with the right account: the MCP connector, the `gh` CLI, or the user's Chrome. Sets labels, assignees, sub-issues, blocked-by links and board status, checks each one and writes the real numbers back. Changes existing issues the same way."
 allowed-tools: ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "AskUserQuestion", "ToolSearch"]
 ---
 
@@ -10,7 +10,7 @@ allowed-tools: ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "AskUserQuestio
 
 **Five rules that hold everywhere:**
 
-- **The document comes first.** Nothing is created or changed in GitHub or Jira — not an issue, a label, a field or a comment — before the user has approved the document that says so, even when they ask to create the issues at once. "Cria já", "não preciso de ver" or "cria diretamente" authorises the work, not a text the user has not seen: say so in one line, write a short document and show it. Being in a hurry shortens the document, never skips it. The one exception is a small change to an existing issue that the user spelled out in full (see *Changing issues that already exist*).
+- **The document comes first.** Nothing is created or changed in GitHub or Jira — not an issue, a label, a field or a comment — before the user has approved the text that says so (the document, or the before → after of a change to existing issues), even when they ask to create the issues at once. "Cria já", "não preciso de ver" or "cria diretamente" authorises the work, not a text the user has not seen: say so in one line, write a short document and show it. Being in a hurry shortens the document, never skips it. The one exception is a small change to an existing issue that the user spelled out in full (see *Changing issues that already exist*).
 - **The right account, checked before writing.** Issues are often in a repository the connected account cannot see. Each access is tested by reading (Step 2), and the account is checked again before the first write.
 - **Nothing invented.** Every issue comes from what the user said or from a source they pointed to. A date, a person, a number or a decision nobody gave is an open question in the document, not a guess.
 - **Never twice.** After a failure or an interruption, look for the issue before creating it again (Step 6).
@@ -22,11 +22,13 @@ allowed-tools: ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "AskUserQuestio
 
 ## Step 1 — Where the issues go
 
+**First, look for a plan already under way.** An issues document for this work with status `approved` was interrupted: do Step 2, compare its table with the tracker, and go on in Step 6 with what is missing (issues without a number, then relations and board for all of them). With status `draft`, it still needs the user's yes.
+
 Find out, from what the user said, the current repository (`git remote -v`), the project's `AGENTS.md`/`CLAUDE.md` and earlier issue documents:
 
 - **The tracker** — GitHub or Jira — and the exact place: `owner/repo`, or the Jira site and project key.
 - **The board**, if there is one: the GitHub Project (owner and number) or the Jira board.
-- **The account** that must be the author. The user's rules (`AGENTS.md`/`CLAUDE.md`, memories) may say which one belongs to this folder.
+- **The account** that must be the author. The user's rules (`AGENTS.md`/`CLAUDE.md`, memories) may say which one belongs to this folder. When nothing says it and more than one account could create the issues, ask; never take the first one that works.
 
 The folder you are in is not always the project the issues are for: in a knowledge base, the repository is usually another one. If the place is not clear from these, ask (Step 4), never assume the current remote.
 
@@ -62,7 +64,6 @@ Ask with `AskUserQuestion`, the recommended option first, at most four per call,
 | **How to split** | Preferences and limits: who wants or avoids what, who has less time, what they must all do together. |
 | **Dates** | The deadlines that exist, and whether to plan by week or sprint. |
 | **Size** | One issue per piece one person finishes in a few days (recommended), or larger ones with sub-issues. |
-| **Dependencies** | Whether to mark blocked issues in the tracker (recommended with two or more people), not only in the text. |
 | **Board** | Which one, and which column each issue starts in: only what can start now goes to Ready or To Do. |
 | **Optional work** | Whether what is nice to have gets issues marked as optional, or stays out. |
 
@@ -77,7 +78,7 @@ Suggest what the user did not think of, once and with the reason. For example:
 
 **Where.** Where the project already keeps such documents; look for earlier ones first (a knowledge base has them under `outputs/`, a repository may use `docs/`). None → propose a path and ask. A document inside a public repository is public once committed: say so.
 
-**How.** Follow [`templates/issues.md`](templates/issues.md) and the format of the earlier ones, in the user's language. The issue text goes in the language the existing issues use. For one or two issues, keep only the header, the issue text and the *To apply* list. Give each issue a temporary letter (`A`, `B`…) and refer to other issues by it, as `[A]`.
+**How.** Follow [`templates/issues.md`](templates/issues.md) and the format of the earlier ones, in the user's language. The issue text goes in the language the existing issues use. For one or two issues, keep only the header, the table of issues, the issue text and the *To apply* list. Give each issue a temporary letter (`A`, `B`…) and refer to other issues by it, as `[A]`.
 
 **What makes a good issue:**
 
@@ -95,30 +96,30 @@ Suggest what the user did not think of, once and with the reason. For example:
 
 ## Step 6 — Create them
 
-Only after a clear yes, and exactly what the document says. Follow `references/access.md` for the commands of the access you use.
+Only after a clear yes, and exactly what the document says. Set its status to `approved` first. Follow `references/access.md` for the commands of the access you use.
 
 1. **Check the account again**, from the same place that will write.
 2. **Create what the issues need**: the labels and fields listed in the document.
 3. **Order by dependency**, so that an issue's blockers already have a number when it is created. Parents come before their sub-issues.
 4. **Create the first one alone and open it**: template, labels, assignees, board and line breaks as they should be. If something is wrong, correct it there before going on.
-5. **Create the rest one at a time.** In each body, replace every `[A]` with the real `#12` or `ABC-12`. After each one, write its number in the document's table: that is what lets an interrupted run go on where it stopped.
+5. **Create the rest one at a time.** In each body, replace every `[A]` with the real `#12` or `ABC-12`; one that has no number yet (a parent that lists its sub-issues) stays, and is replaced once all of them exist. After each one, write its number in the document's table: that is what lets an interrupted run go on where it stopped.
 6. **Link them**: blocked-by, parent and sub-issue as real relations in the tracker, not only as text. Then the board column, week and other fields.
 
 **When one fails**, or the answer is not clear, search the tracker for its title before trying again: it may have been created. After two failures of the same kind, stop, say what is done and what is not, and ask. If the account changes halfway (a browser that comes back signed in to another one), stop at once.
 
 ## Step 7 — Check it and close the document
 
-Read everything back from the tracker, not from your own notes, and compare with the document: number of issues, titles, people, labels, dependencies in the right direction, column and week. Correct what differs and is yours; report what you could not correct.
+Read everything back from the tracker, not from your own notes, and compare with the document: number of issues, titles, people, labels, dependencies in the right direction, column and week, and no `[A]` left in any body. Correct what differs and is yours; report what you could not correct.
 
 Then update the document: status `applied`, the date, the account, the letter → number table with links, and anything that was done differently from the plan. It stays as the record of why the work was split like this.
 
 ## Changing issues that already exist
 
-For "muda o título da 12", "passa isto ao João", "a 9 fica bloqueada pela 7", or a plan that changed:
+For "muda o título da 12", "passa isto ao João", "a 9 fica bloqueada pela 7", or a plan that changed. Do Steps 1 and 2 first (place, access, account), then:
 
 1. **Read the issues as they are now**, comments included. Others may have edited them: ticked boxes, new text and comments are never lost.
 2. **Write the change in the document** that planned them (without one, a short new one only when the change touches several issues): what changes, from what to what, and why.
-3. **Show before → after for each issue and wait for a yes**, as in Step 5. One small change the user spelled out in full (which issue, which value) is already approved: make it and report it.
+3. **Show before → after for each issue and wait for a yes**, as in Step 5. One small change the user spelled out in full is already approved: make it and report it. In full means that the repository, the issue and the value have only one possible reading; a first name that matches no username, or more than one, is a question first.
 4. **Change only the fields agreed.** For a body, take the current text and edit the part that changes, never paste the old version of the document over it. When people already started, say in a comment what changed and why, if the user approves that comment.
 5. **Check** as in Step 7, and note the date of the change in the document.
 

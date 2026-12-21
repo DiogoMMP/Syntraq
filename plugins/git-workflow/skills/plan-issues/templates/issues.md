@@ -9,7 +9,7 @@ type: issues
 based_on:
   - "<source of the work: file, link or conversation, with its version or date>"
 target: <owner/repo or Jira project, and the board>
-status: draft
+status: draft   # then approved, then applied
 ---
 
 # Issues — <project or delivery>
@@ -32,7 +32,6 @@ flowchart LR
 ```
 
 - **What blocks most people:** <issue, and by when it should be closed>
-- **What can start now:** <issues>
 
 ## Issues
 
