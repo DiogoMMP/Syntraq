@@ -88,7 +88,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `commit-push` | Cria commits no formato do repositório (Conventional Commits por defeito) e faz push, seguindo GitFlow |
 | `create-pr` | Abre um pull request preenchendo o template do repositório (ou um template por defeito, se não houver); fecha as issues na `main`, marca-as com `Testing: #N` na `develop` |
 | `code-analyst` | Analisa o diff de uma branch com vários agentes especializados em paralelo (só leitura); é chamada pelo `create-pr` |
-| `address-bot-review` | Trata as reviews de um bot num PR: lê todos os findings, analisa, corrige o que é válido e responde finding a finding |
+| `address-review` | Trata a review que um PR recebeu, de um bot ou de um colega: analisa todos os comentários, corrige o que é válido e responde a cada um |
 | `review-pr` | Revê um PR e publica uma review no GitHub com a conta da pasta: aprova ou pede alterações quando és reviewer |
 | `release-notes` | Escreve as notas de uma versão (CHANGELOG ou release) em linguagem que quem não é técnico percebe, a partir dos commits; é chamada pela `commit-push` quando sobe uma versão |
 
