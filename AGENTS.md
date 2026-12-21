@@ -16,7 +16,7 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 - `python scripts/test_lint_skills.py` — the lint's own tests
 - `python scripts/release.py` — show the tag and release the release workflow would create for each Syntraq version in CHANGELOG.md (`--publish` creates them; CI does it on main)
 - `python scripts/test_release.py` — its tests
-- `python scripts/run_evals.py` — run the behaviour evals (`claude plugin eval`) of the skills changed since `origin/main`, by hand before committing a skill change (`--skill`, `--plugin`, `--all`, `--dry-run`)
+- `python scripts/run_evals.py` — run the behaviour evals (`claude plugin eval`) of the skills changed since `origin/main`, by hand before committing a skill change (`--skill`, `--plugin`, `--all`, `--jobs`, `--dry-run`)
 - `python scripts/test_run_evals.py` — its tests
 - `python scripts/test_session_timeline.py` — tests of the session reader used by `diagnose-session`
 - `python scripts/sync_manifests.py` — regenerate the other harnesses' manifests from the Claude ones (`--check` only compares; the pre-commit hook and CI run it)

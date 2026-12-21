@@ -17,7 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -129,9 +129,11 @@ def copy_plugin(root: Path, plugin: str, work: Path) -> None:
 
 
 def delete_copy(work: Path) -> None:
-    """Delete a copy; folders copied as read-only (a synced folder has them on Windows) must be made writable first."""
-    for folder, _, _ in os.walk(work):
+    """Delete a copy; anything copied as read-only (a synced folder is, on Windows) must be made writable first."""
+    for folder, _, files in os.walk(work):
         os.chmod(folder, 0o700)
+        for name in files:
+            os.chmod(os.path.join(folder, name), 0o600)
     shutil.rmtree(work, ignore_errors=True)
     if work.exists():
         print(f"could not delete {work}", file=sys.stderr)
@@ -147,10 +149,34 @@ def run_target(root: Path, plugin: str, label: str, cmd: List[str], stamp: str) 
         full = cmd + ["--output-dir", str(out_dir), "--report", str(out_dir / "report.html")]
         done = subprocess.run(full, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
         return done.returncode, done.stdout
-    except (OSError, shutil.Error) as e:
+    except OSError as e:
         return 1, f"could not run: {e}\n"
     finally:
         delete_copy(work)
+
+
+def run_all(root: Path, plugins: List[str], commands: List[Tuple[str, List[str]]], jobs: int) -> Dict[str, int]:
+    """Run the commands, at most `jobs` at a time, printing each output when it ends; return the exit code per label.
+
+    Only this thread starts a run, and only when one is free, so Ctrl+C leaves nothing queued to start (and be paid for).
+    """
+    stamp = datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
+    waiting = list(zip(plugins, commands))
+    running: Dict[Future, str] = {}
+    codes: Dict[str, int] = {}
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        while waiting or running:
+            while waiting and len(running) < jobs:
+                plugin, (label, cmd) = waiting.pop(0)
+                running[pool.submit(run_target, root, plugin, label, cmd, stamp)] = label
+            # The timeout lets Ctrl+C in on Windows, where an endless wait can hold it back.
+            done, _ = wait(running, timeout=0.5, return_when=FIRST_COMPLETED)
+            for future in done:
+                label = running.pop(future)
+                codes[label], output = future.result()
+                print(f"== {label}\n{output}")
+                sys.stdout.flush()
+    return codes
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -204,7 +230,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0
 
     runnable: List[Tuple[str, Optional[str]]] = []
-    for plugin, skill in targets:
+    for plugin, skill in dict.fromkeys(targets):
         if skill and not list((root / "plugins" / plugin / "evals").glob(f"{skill}{CASE_SEP}*")):
             print(f"{plugin}/{skill}: no eval cases, skipped")
             continue
@@ -220,21 +246,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
 
     commands = build_commands(runnable, args, claude)
-    stamp = datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
-    codes: Dict[str, int] = {}
     if commands:
         print(f"Running {', '.join(label for label, _ in commands)} (up to {args.jobs} at a time); each output is shown when it ends.")
         sys.stdout.flush()
-    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futures = {
-            pool.submit(run_target, root, plugin, label, cmd, stamp): label
-            for (plugin, _), (label, cmd) in zip(runnable, commands)
-        }
-        for future in as_completed(futures):
-            label = futures[future]
-            codes[label], output = future.result()
-            print(f"== {label}\n{output}")
-            sys.stdout.flush()
+    try:
+        codes = run_all(root, [plugin for plugin, _ in runnable], commands, args.jobs)
+    except KeyboardInterrupt:
+        print("Interrupted: the evals not started yet were cancelled.", file=sys.stderr)
+        return 130
     results = [(label, codes[label]) for label, _ in commands]
     print("Summary:")
     for label, code in results:

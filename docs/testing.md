@@ -68,13 +68,13 @@ Como correr, à mão, a partir da raiz:
 - `python scripts/run_evals.py --skill <skill>`, `--plugin <plugin>` ou `--all`;
 - `--dry-run` mostra os comandos sem os correr; `--runs` muda as execuções por caso e `--jobs` quantas skills (ou plugins) correm ao mesmo tempo (3 por defeito).
 
-Cada skill corre numa cópia temporária do plugin, sem os resultados anteriores, e o que ela imprime aparece quando acaba.
+Cada skill (ou plugin, com `--plugin` ou `--all`) corre numa cópia temporária do plugin, sem os resultados anteriores, e o que imprime aparece quando acaba. `Ctrl+C` pára os que estão a correr e não arranca mais nenhum.
 
 Os defeitos são 3 execuções por caso, o modelo `sonnet`, passa com nota 0.66 e um teto de 5 $ por chamada do `claude plugin eval`.
 
 Corre-os à mão, antes de commitar uma mudança a uma skill. Nada disto corre no hook de pre-commit nem no CI, e não há credenciais do Claude no repositório. Mudar só a pasta `evals/` de um plugin não obriga a subir a versão.
 
-Limites: as execuções não têm o `AskUserQuestion`, por isso os portões verificam-se pelo que a resposta diz (mostra a proposta e pára a pedir aprovação), e não têm shell (a sandbox não existe no Windows nativo), por isso os cenários dão o contexto no próprio pedido. Os resultados ficam em `plugins/<plugin>/evals/results/<data>-<skill>/`, fora do git.
+Limites: as execuções não têm o `AskUserQuestion`, por isso os portões verificam-se pelo que a resposta diz (mostra a proposta e pára a pedir aprovação), e não têm shell (a sandbox não existe no Windows nativo), por isso os cenários dão o contexto no próprio pedido. Os resultados ficam em `plugins/<plugin>/evals/results/<data>-<skill ou plugin>/`, fora do git.
 
 A pasta de trabalho de cada execução começa vazia. Um cenário que precisa de um projeto real (o `implement-change` com "escreve logo o código") não se testa assim: o agente procura o projeto, não o encontra e pede o caminho sem chegar a arrancar a skill. Criar o projeto pede um script de preparação (`scaffold_script`), que só corre em WSL ou Linux.
 
