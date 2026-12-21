@@ -2,6 +2,24 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 2.0.0 (2026-12-21)
+
+A skill que respondia aos bots passa a responder também aos teus colegas e tem um nome novo, `address-review`. Há ainda uma skill nova, a `plan-issues`, que planeia o trabalho contigo e cria as issues no GitHub ou as tasks no Jira.
+
+### git-workflow 2.0.0
+
+#### address-review
+
+- **Atenção: a `address-bot-review` chama-se agora `address-review`.** Se a chamas pelo nome, passa a escrever `/git-workflow:address-review`. Os pedidos normais, como "responde ao bot do PR", continuam a funcionar.
+- **Responde também a colegas, e aos agentes de IA que eles usam.** Verifica cada comentário no código, venha de quem vier, e responde ao colega na língua dele, sem rótulos como "Inválido" nem elogios vazios. Quando ele deixa vários pontos no texto geral da review, recebe uma só resposta com todos.
+- **Não fica à espera de pessoas.** Depois de publicar as respostas, pergunta se queres voltar a pedir a review. Quando o colega responder, corre a skill outra vez: ela vê o que já foi respondido e trata só do resto.
+- **Serve para uma resposta só.** Se já corrigiste e só te falta responder, pede o rascunho e ela começa daí.
+
+#### plan-issues
+
+- **Nova: planeia o trabalho e cria as issues no GitHub ou as tasks no Jira.** Pergunta quantas pessoas são, os prazos e o quadro, e escreve um documento com a divisão, a ordem e o texto de cada issue. Não cria nada sem aprovares esse documento. Também altera issues que já existem, mostrando o antes e o depois.
+- **Usa a conta certa.** Tenta primeiro o conector MCP, depois o `gh` e por fim o teu Chrome, e passa à frente os que não têm acesso ao projeto. Marca responsáveis, sub-issues e que issues bloqueiam outras, e no fim confirma tudo. No Jira ainda não foi testada.
+
 ## 1.3.0 (2026-12-21)
 
 As reviews passam a verificar, um a um, os critérios de aceitação do ticket, e a `review-pr` mostra-te primeiro um resumo para decidires na conversa.

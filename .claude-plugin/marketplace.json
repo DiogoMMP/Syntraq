@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Syntraq — Power up your agents. Diogo Pereira's agent plugins for git, development, documentation, knowledge bases and study.",
-    "version": "1.3.0"
+    "version": "2.0.0"
   },
   "plugins": [
     {
