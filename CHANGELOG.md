@@ -2,6 +2,28 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 1.3.0 (2026-12-21)
+
+As reviews passam a verificar, um a um, os critérios de aceitação do ticket, e a `review-pr` mostra-te primeiro um resumo para decidires na conversa.
+
+### git-workflow 1.10.0
+
+#### code-analyst
+
+- **Verifica os critérios de aceitação do ticket.** Encontra o ticket no nome da branch, no título, na descrição ou nos commits (Jira, Linear ou issue do GitHub), lê-o e diz se cada critério está cumprido, parcial, em falta, adiado ou se não se vê pelo código. Se não o conseguir ler, avisa em vez de adivinhar. A `create-pr` também passa a mostrar isto antes de abrir o PR.
+
+#### review-pr
+
+- **Mostra um resumo antes do texto completo.** Tem o veredicto, os critérios e os comentários numerados, para poderes responder "tira o 3" ou "o 2 passa a minor". Só cria uma review pendente no GitHub se a pedires, e sempre depois de aprovares o rascunho.
+- **Trata as voltas sem commits novos.** Quando o autor só respondeu ou voltou a pedir review, verifica os comentários anteriores e responde. Se o PR mudou de branch de destino, ou se a última review não foi feita por esta skill, revê tudo.
+- **Protege os tickets privados.** Num repositório público, os critérios de um ticket privado aparecem na review só por número, e a descrição fica na conversa.
+- **O rodapé diz como a review foi feita.** Indica que a primeira passagem teve apoio de IA e quem a validou, e convida o autor a responder se um comentário não fizer sentido.
+- **Publica respostas com apóstrofos sem erros.** Antes, um apóstrofo podia partir o comando que envia a resposta.
+
+### Manutenção
+
+- **O `run_evals.py` corre várias skills ao mesmo tempo.** Cada uma usa uma cópia do plugin, por isso duas skills do mesmo plugin deixam de falhar seguidas quando a pasta está sincronizada. `--jobs` diz quantas correm em paralelo, e os testes do script passam a correr no CI.
+
 ## 1.2.0 (2026-12-20)
 
 Duas skills novas no `project-docs`: uma leva uma ideia até um documento de produto, a outra escreve um documento técnico ou funcional em Markdown, Notion ou Confluence.
