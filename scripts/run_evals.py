@@ -5,12 +5,20 @@ Usage: python scripts/run_evals.py [--all | --plugin PLUGIN ... | --skill SKILL 
 
 Without a selector it runs the cases of the skills changed since the merge base with --base (branch commits, uncommitted
 changes and new files). Each case runs with and without the plugin. Nothing runs in CI or in the pre-commit hook.
+
+Each target runs in its own temporary copy of the plugin, up to --jobs at the same time. `claude plugin eval` refuses a
+plugin with a hard-linked file, and a folder sync client can link the results of one run while the next one starts: the
+copy has no old results and is outside the synced folder. The results still go to the plugin's evals/results/.
 """
 import argparse
+import os
 import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -19,6 +27,7 @@ DEFAULT_RUNS = 3
 DEFAULT_MODEL = "sonnet"
 DEFAULT_THRESHOLD = 0.66
 DEFAULT_MAX_COST = 5.0
+DEFAULT_JOBS = 3
 CASE_SEP = "--"
 
 
@@ -103,6 +112,47 @@ def build_commands(targets: List[Tuple[str, Optional[str]]], opts: argparse.Name
     return commands
 
 
+def positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return value
+
+
+def copy_plugin(root: Path, plugin: str, work: Path) -> None:
+    """Copy the plugin into `work`, at the same relative path, without the results of earlier runs."""
+    evals = root / "plugins" / plugin / "evals"
+
+    def skip(folder: str, names: List[str]) -> List[str]:
+        return [n for n in names if n == "__pycache__" or (n == "results" and Path(folder) == evals)]
+    shutil.copytree(root / "plugins" / plugin, work / "plugins" / plugin, ignore=skip)
+
+
+def delete_copy(work: Path) -> None:
+    """Delete a copy; folders copied as read-only (a synced folder has them on Windows) must be made writable first."""
+    for folder, _, _ in os.walk(work):
+        os.chmod(folder, 0o700)
+    shutil.rmtree(work, ignore_errors=True)
+    if work.exists():
+        print(f"could not delete {work}", file=sys.stderr)
+
+
+def run_target(root: Path, plugin: str, label: str, cmd: List[str], stamp: str) -> Tuple[int, str]:
+    """Run one command on its own copy of the plugin; return its exit code and output."""
+    out_dir = root / "plugins" / plugin / "evals" / "results" / f"{stamp}-{label.split('/')[-1]}"
+    work = Path(tempfile.mkdtemp(prefix="syntraq-evals-"))
+    try:
+        copy_plugin(root, plugin, work)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        full = cmd + ["--output-dir", str(out_dir), "--report", str(out_dir / "report.html")]
+        done = subprocess.run(full, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        return done.returncode, done.stdout
+    except (OSError, shutil.Error) as e:
+        return 1, f"could not run: {e}\n"
+    finally:
+        delete_copy(work)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -119,6 +169,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--judge-model", default=None, help="model of the llm graders (default: the one of claude plugin eval)")
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD, help=f"lowest passing score of a case (default {DEFAULT_THRESHOLD})")
     parser.add_argument("--max-cost-usd", type=float, default=DEFAULT_MAX_COST, help=f"cost cap of each claude plugin eval call (default {DEFAULT_MAX_COST})")
+    parser.add_argument("--jobs", type=positive_int, default=DEFAULT_JOBS, help=f"skills or plugins evaluated at the same time (default {DEFAULT_JOBS})")
     parser.add_argument("--dry-run", action="store_true", help="show the commands without running them")
     args = parser.parse_args(argv)
 
@@ -168,11 +219,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("claude not found on PATH", file=sys.stderr)
         return 2
 
-    results = []
-    for label, cmd in build_commands(runnable, args, claude):
-        print(f"== {label}")
+    commands = build_commands(runnable, args, claude)
+    stamp = datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
+    codes: Dict[str, int] = {}
+    if commands:
+        print(f"Running {', '.join(label for label, _ in commands)} (up to {args.jobs} at a time); each output is shown when it ends.")
         sys.stdout.flush()
-        results.append((label, subprocess.run(cmd, cwd=root).returncode))
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        futures = {
+            pool.submit(run_target, root, plugin, label, cmd, stamp): label
+            for (plugin, _), (label, cmd) in zip(runnable, commands)
+        }
+        for future in as_completed(futures):
+            label = futures[future]
+            codes[label], output = future.result()
+            print(f"== {label}\n{output}")
+            sys.stdout.flush()
+    results = [(label, codes[label]) for label, _ in commands]
     print("Summary:")
     for label, code in results:
         print(f"PASS {label}" if code == 0 else f"FAIL {label} (exit {code})")
