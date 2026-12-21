@@ -1,9 +1,13 @@
 """Tests for run_evals.py. Run: python scripts/test_run_evals.py"""
+import _thread
 import contextlib
 import io
+import os
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -52,15 +56,25 @@ def plugin_repo(extra=None):
     return make_repo(files)
 
 
-def fake_run(*returncodes):
-    """A subprocess.run that really runs git and only pretends to run claude (one return code per call, the last repeats)."""
-    codes = list(returncodes) or [0]
+def fake_run(codes=None, on_claude=None):
+    """A subprocess.run that really runs git and only pretends to run claude.
 
+    `codes` maps a --case value to its return code (default 0); `on_claude(cmd, cwd)` runs during each claude call.
+    """
     def run(cmd, *args, **kwargs):
         if cmd[0] == "git":
             return REAL_RUN(cmd, *args, **kwargs)
-        return SimpleNamespace(returncode=codes.pop(0) if len(codes) > 1 else codes[0])
+        if on_claude:
+            on_claude(cmd, Path(kwargs["cwd"]))
+        case = cmd[cmd.index("--case") + 1] if "--case" in cmd else None
+        return SimpleNamespace(returncode=(codes or {}).get(case, 0), stdout=f"output of {case}\n")
     return mock.Mock(side_effect=run)
+
+
+def two_skills_repo(extra=None):
+    files = {"plugins/p/skills/b/SKILL.md": "Text.\n", "plugins/p/evals/b--trigger/prompt.md": "Text.\n"}
+    files.update(extra or {})
+    return plugin_repo(files)
 
 
 def claude_calls(run):
@@ -184,17 +198,107 @@ class MainTests(unittest.TestCase):
         self.assertEqual(claude_calls(run), [])
 
     def test_main_reports_failures(self):
-        root = plugin_repo({
-            "plugins/p/skills/b/SKILL.md": "Text.\n",
-            "plugins/p/evals/b--trigger/prompt.md": "Text.\n",
-        })
-        code, out, _, run = self.run_main(root, ["--skill", "a", "b"], run=fake_run(0, 1))
+        code, out, _, run = self.run_main(two_skills_repo(), ["--skill", "a", "b"], run=fake_run({"b--*": 1}))
         self.assertEqual(code, 1)
         self.assertIn("PASS p/a", out)
         self.assertIn("FAIL p/b (exit 1)", out)
+        self.assertIn("output of a--*", out)
+        self.assertIn("output of b--*", out)
         calls = claude_calls(run)
         self.assertEqual(len(calls), 2)
-        self.assertEqual([c.kwargs["cwd"] for c in calls], [root, root])
+        for call in calls:
+            self.assertEqual((call.kwargs["stdout"], call.kwargs["stderr"]), (subprocess.PIPE, subprocess.STDOUT))
+
+    def test_main_runs_each_skill_in_its_own_copy_without_old_results(self):
+        root = two_skills_repo({
+            "plugins/p/evals/results/old/aggregate-result.json": "{}",
+            "plugins/p/scripts/__pycache__/x.pyc": "x",
+            "plugins/p/skills/a/results/x.md": "x",
+        })
+        write(root, "plugins/p/skills/a/SKILL.md", "Uncommitted.\n")
+        seen = []
+
+        def look(cmd, cwd):
+            plugin = cwd / cmd[cmd.index("eval") + 1]
+            seen.append((cwd, (plugin / "skills/a/SKILL.md").read_text(encoding="utf-8"),
+                         (plugin / "evals/a--trigger/prompt.md").is_file(), (plugin / "skills/a/results/x.md").is_file(),
+                         (plugin / "evals/results").exists(), (plugin / "scripts/__pycache__").exists()))
+        code, _, _, _ = self.run_main(root, ["--skill", "a", "b"], run=fake_run(on_claude=look))
+        self.assertEqual(code, 0)
+        self.assertEqual([s[1:] for s in seen], [("Uncommitted.\n", True, True, False, False)] * 2)
+        folders = {s[0] for s in seen}
+        self.assertEqual(len(folders), 2)
+        self.assertEqual([f for f in folders if f == root or root in f.parents], [], "the copies are outside the repository")
+        self.assertEqual([f for f in folders if f.exists()], [], "the copies are deleted")
+        self.assertTrue((root / "plugins/p/evals/results/old/aggregate-result.json").is_file())
+
+    def test_main_deletes_a_copy_with_read_only_files_and_folders(self):
+        root = plugin_repo()
+        folder = root / "plugins/p/skills/a"
+        seen = []
+        os.chmod(folder / "SKILL.md", 0o400)
+        os.chmod(folder, 0o500)
+        try:
+            self.run_main(root, ["--skill", "a"], run=fake_run(on_claude=lambda cmd, cwd: seen.append(cwd)))
+        finally:
+            os.chmod(folder, 0o700)
+            os.chmod(folder / "SKILL.md", 0o600)
+        self.assertEqual([f.exists() for f in seen], [False])
+
+    def test_main_keeps_the_results_of_each_skill_in_the_plugin(self):
+        root = two_skills_repo()
+
+        def save(cmd, cwd):
+            write(Path(cmd[cmd.index("--output-dir") + 1]), "aggregate-result.json", cmd[cmd.index("--case") + 1])
+        _, _, _, run = self.run_main(root, ["--skill", "a", "b"], run=fake_run(on_claude=save))
+        saved = (root / "plugins/p/evals/results").glob("*/aggregate-result.json")
+        self.assertEqual(sorted((f.parent.name[-2:], f.read_text(encoding="utf-8")) for f in saved), [("-a", "a--*"), ("-b", "b--*")])
+        for call in claude_calls(run):
+            cmd = call.args[0]
+            self.assertEqual(Path(cmd[cmd.index("--report") + 1]).parent, Path(cmd[cmd.index("--output-dir") + 1]))
+
+    def test_main_runs_a_repeated_skill_once(self):
+        _, _, _, run = self.run_main(plugin_repo(), ["--skill", "a", "a"])
+        self.assertEqual(len(claude_calls(run)), 1)
+
+    def test_main_interrupted_starts_nothing_else(self):
+        code, _, err, run = self.run_main(
+            two_skills_repo(), ["--skill", "a", "b", "--jobs", "1"], run=fake_run(on_claude=lambda *_: _thread.interrupt_main()))
+        self.assertEqual(code, 130)
+        self.assertIn("Interrupted", err)
+        self.assertEqual(len(claude_calls(run)), 1)
+
+    def test_main_runs_skills_at_the_same_time(self):
+        together = threading.Barrier(2, timeout=5)
+        code, _, _, _ = self.run_main(two_skills_repo(), ["--skill", "a", "b"], run=fake_run(on_claude=lambda *_: together.wait()))
+        self.assertEqual(code, 0)
+
+    def test_main_jobs_1_runs_one_at_a_time(self):
+        running, most = [], []
+
+        def track(cmd, cwd):
+            running.append(1)
+            most.append(len(running))
+            time.sleep(0.05)
+            running.pop()
+        self.run_main(two_skills_repo(), ["--skill", "a", "b", "--jobs", "1"], run=fake_run(on_claude=track))
+        self.assertEqual(most, [1, 1])
+
+    def test_main_rejects_jobs_below_1(self):
+        err = io.StringIO()
+        with mock.patch.object(sys, "stderr", err), self.assertRaises(SystemExit):
+            run_evals.main(["--skill", "a", "--jobs", "0"])
+        self.assertIn("must be 1 or more", err.getvalue())
+
+    def test_main_reports_a_run_that_cannot_start(self):
+        def fail(cmd, cwd):
+            if "a--*" in cmd:
+                raise OSError("boom")
+        code, out, _, _ = self.run_main(two_skills_repo(), ["--skill", "a", "b"], run=fake_run(on_claude=fail))
+        self.assertEqual(code, 1)
+        self.assertIn("boom", out)
+        self.assertIn("FAIL p/a", out)
+        self.assertIn("PASS p/b", out)
 
     def test_main_reports_passes(self):
         code, out, _, _ = self.run_main(plugin_repo(), ["--all"])

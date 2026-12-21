@@ -20,6 +20,8 @@ jobs:
         run: python scripts/test_lint_skills.py
       - name: Release script tests
         run: python scripts/test_release.py
+      - name: Eval runner tests
+        run: python scripts/test_run_evals.py
       - name: Session reader tests
         run: python scripts/test_session_timeline.py
       - name: Manifest sync tests
