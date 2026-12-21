@@ -21,8 +21,8 @@ allowed-tools: ["Bash", "Read", "Write", "Grep", "Glob", "AskUserQuestion", "Ski
 ## Step 1 — Resolve the PR, the repo and the identity
 
 ```bash
-gh repo view --json nameWithOwner -q .nameWithOwner
-gh pr view <n> --json number,url,title,body,state,isDraft,author,headRefName,headRefOid,baseRefName,headRepositoryOwner,isCrossRepository,reviewRequests,reviews
+gh repo view --json nameWithOwner,visibility
+gh pr view <n> --json number,url,title,body,state,isDraft,author,headRefName,headRefOid,baseRefName,headRepositoryOwner,isCrossRepository,reviewRequests,reviews,closingIssuesReferences
 ```
 
 - `<n>` is the number or URL the user gave; with none, the current branch's PR. None found → stop and say so. A URL for another repository than this checkout → stop: say a local clone of that repository is needed (the analysis reads real files), and ask whether to clone it to a folder they name. Never clone unasked.
@@ -55,11 +55,12 @@ git fetch origin <baseRefName>
 
 The head ref is `origin/pr/<n>`. Check that `git rev-parse origin/pr/<n>` equals `headRefOid`.
 
-**Incremental re-run.** Read the review history from the REST API, which has the fields used below (`gh pr view`'s `reviews` names them `commit.oid` and `submittedAt`): `gh api --paginate repos/<o>/<r>/pulls/<n>/reviews`. Take the latest review by `<me>` (`user.login`) **with a non-empty body** (a reply in a thread can be listed as a review of its own, with an empty body and the head of that moment, and would hide commits nobody reviewed), its `commit_id` and `submitted_at`. Collect the findings in `<me>`'s earlier review **bodies** (each item under a findings heading), and `<me>`'s earlier inline comments (`gh api --paginate repos/<o>/<r>/pulls/<n>/comments`, filtered by `user.login`), with their `path`, `line`, `body` and thread state (the `reviewThreads` GraphQL query in `address-bot-review` Step 2 gives `isResolved` / `isOutdated`). A body finding that is also an inline comment counts once.
+**Incremental re-run.** Read the review history from the REST API, which has the fields used below (`gh pr view`'s `reviews` names them `commit.oid` and `submittedAt`): `gh api --paginate repos/<o>/<r>/pulls/<n>/reviews`. Take the latest **submitted** review by `<me>` (`user.login`) **that this skill wrote** — its body ends with the `[Claude Code](https://claude.com/claude-code)` line of the Step 5 template. A note written by hand, or a reply in a thread (which can be listed as a review with an empty body), does not prove that the code up to its commit was analysed. Take its `commit_id` and `submitted_at`. Collect the findings in `<me>`'s earlier review **bodies** (each item under a findings heading), and `<me>`'s earlier inline comments (`gh api --paginate repos/<o>/<r>/pulls/<n>/comments`, filtered by `user.login`), with their `path`, `line`, `body` and thread state (the `reviewThreads` GraphQL query in `address-bot-review` Step 2 gives `isResolved` / `isOutdated`). A body finding that is also an inline comment counts once.
 
-- **No earlier review by `<me>`** → full review: the whole PR, `origin/<base>...origin/pr/<n>`.
+- **The base changed since that review** — a `base_ref_changed` or `automatic_base_change_succeeded` event after its `submitted_at` in `gh api --paginate repos/<o>/<r>/issues/<n>/events` → full review, and say why: the PR now contains other commits, even with the same head.
+- **No earlier review by this skill** → full review: the whole PR, `origin/<base>...origin/pr/<n>`.
 - **An earlier review whose `commit_id` is an ancestor of the head, and not the head itself** (`git merge-base --is-ancestor <commit_id> origin/pr/<n>`) → review only what changed since: `<commit_id>..origin/pr/<n>`. Say so in the draft. The PR's full diff is still the context the specialists read around it.
-- **That `commit_id` is the head** (no new commits: the author answered, resolved threads or asked for review again) → a **follow-up without new code**. Do not run `code-analyst`, whose range would be empty. Check every earlier finding against the head (end of Step 4), answer what the author wrote, and take the verdict from what is still open: a finding withdrawn because the author was right can turn it into an `APPROVE`. When the author wrote nothing, resolved nothing and did not ask for review again since that review, say there is nothing new and stop: post nothing.
+- **That `commit_id` is the head** (no new commits: the author answered, resolved threads or asked for review again) and none of the cases above → a **follow-up without new code**. Do not run `code-analyst`, whose range would be empty. Check every earlier finding against the head (end of Step 4), answer what the author wrote, and take the verdict from what is still open: a finding withdrawn because the author was right can turn it into an `APPROVE`. GitHub does not say when a thread was resolved: count only the ones that review did not already list as resolved. When the author wrote nothing, resolved nothing new and did not ask for review again since that review, say there is nothing new and stop: post nothing.
 - **The earlier `commit_id` is gone** (force-push, rebase) → full review, and say why.
 
 **What the author said since — on every re-run (second, third…).** Collect everything `<author>` wrote after `<me>`'s last review was submitted (`submitted_at`), paginated:
@@ -102,7 +103,8 @@ Then, **for each earlier finding of `<me>`** (inline or from a review body) on a
 
 - `blocker`, `major`, `minor` on a line **inside the PR's diff** (an added or context line of the hunk on the right side) → an **inline comment** at that line (`line`, `side: "RIGHT"`; `start_line` and `start_side` for a range).
 - A finding on a line **outside the diff**, or about the PR as a whole → the body, under "Fora do diff".
-- The ticket's acceptance criteria → the body, one line each with their state. A criterion not met is also a finding, listed under its severity. The ticket may be private and the PR public: name each criterion in a few words of your own, never paste the ticket's text, comments or names.
+- The ticket's acceptance criteria → the body, one line each with their state. `code-analyst` already returns the ones not met as findings, placed by the rules above. Name each criterion in a few words of your own, never paste the ticket's text, comments or names. **When the repository is public and the ticket is not**, even that reveals the ticket: the body and the comments give only the counts and the numbers ("3 de 5 cumpridos; por cumprir: 2 e 4"), a finding that comes from a criterion says only its number, and the descriptions stay in the chat.
+- On a **follow-up without new code**, the criteria are the ones in that earlier review, updated by Step 4 and marked "da review anterior" (none there → leave the section out and say under "Não verificado" that they were not checked), and the *Âmbito* line says "sem commits novos · agentes: nenhum".
 - `nit`s → the body, as a short list; inline only when the user asks.
 - *Refutados* from the analyst → never posted as findings. They stay in the chat report for the user.
 - *Já existia antes deste PR* → the body, under its own heading, clearly marked as not caused by this PR, and never a reason for `REQUEST_CHANGES`.
@@ -131,7 +133,11 @@ Olá @<author>, obrigado pelo PR! <or, on a re-run: Obrigado pelas alterações 
 **Âmbito:** <N> ficheiros, <M> commits<, revisão incremental desde <short sha>> · agentes: <roles> · refutados: <k>
 
 ### Critérios de aceitação (<ticket>)
-- ✅ <criterion> · ⚠️ <criterion>: falta <what> · ❌ <criterion>: não encontrado · ❔ <criterion>: não verificável pelo código
+- ✅ <n>. <criterion>
+- ⚠️ <n>. <criterion> — falta <what>
+- ❌ <n>. <criterion> — não encontrado
+- ❔ <n>. <criterion> — não verificável pelo código
+- ⏭️ <n>. <criterion> — fica para depois: <who says so>
 
 ### Bloqueantes / importantes
 - [blocker] `path:line` — <what, in one line> (comentário inline)
@@ -185,12 +191,12 @@ Before posting, check the head has not moved: `gh pr view <n> --json headRefOid`
 
 **Start with a summary the user can decide from**, in the user's language, before the full text:
 
-- the PR, its author, the verdict, and the event with the reason for it;
-- the ticket's criteria: how many are met, and which are not (or that they were not checked, and why);
+- the PR, its author, the account that posts (`<me>`), the verdict, and the event with the reason for it (reviewer or not, verdict);
+- the ticket's criteria: how many are met, and which are not (or that they were not checked, and why), and, when the ticket is not public, that it is private and what the review says about it;
 - every comment to be posted, numbered, one line each: severity, `path:line`, the problem;
 - on a re-run: what is resolved, still open and withdrawn, and how many replies go out.
 
-**Then show in chat, in full**: the PR, `<me>`, the **event and why** (reviewer or not, verdict), who the author is, the whole body, every inline comment with its `path:line`, and every reply to the author's thread comments with a link to the thread. Then ask with `AskUserQuestion`: **"Publicar"** / **"Alterar"** / **"Publicar só como comentário"** (the last one only when the event is not already `COMMENT`). Never post on silence or on an earlier "faz review" — that was about the analysis, not this text. On "Alterar", the user can point at comments by number ("tira o 3", "o 2 passa a minor"): revise, recompute the verdict and the event, and show the summary and the full draft again. The whole decision happens in this chat: never leave a pending review on GitHub for the user to finish there.
+**Then show in chat, in full**: the whole body, every inline comment with its `path:line`, and every reply to the author's thread comments with a link to the thread. Then ask with `AskUserQuestion`: **"Publicar"** / **"Alterar"** / **"Publicar só como comentário"** (the last one only when the event is not already `COMMENT`). Never post on silence or on an earlier "faz review" — that was about the analysis, not this text. On "Alterar", the user can point at comments by number ("tira o 3", "o 2 passa a minor"): revise, recompute the verdict and the event, and show the summary and the full draft again. The whole decision happens in this chat: never propose or leave a pending review on GitHub for the user to finish there. Only when the user asks for a pending one, create it by leaving `event` out of the Step 7 payload — after the same summary, full draft and approval here — and say that they still have to submit it and that the thread replies were not posted.
 
 ## Step 7 — Post
 
@@ -215,8 +221,10 @@ gh api --method POST repos/<o>/<r>/pulls/<n>/reviews --input <payload.json>
 Then post each reply to the author's thread comments, sequentially, one call each, on the thread's root comment:
 
 ```bash
-gh api --method POST repos/<o>/<r>/pulls/<n>/comments/<root-comment-id>/replies -f body='<reply>'
+gh api --method POST repos/<o>/<r>/pulls/<n>/comments/<root-comment-id>/replies --input <reply.json>   # {"body": "<reply>"}
 ```
+
+Write each reply to a temporary JSON file outside the repository, like the review: a reply may quote the author, and an apostrophe in a shell argument would break the command or run what follows it.
 
 If one fails, report it and continue with the rest; never retry one that succeeded.
 
