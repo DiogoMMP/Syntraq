@@ -49,6 +49,11 @@ COMPILED_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})(?:[T ](\d{1,2}):(\d{2}))?\b")
 DAY_HEADING_RE = re.compile(r"^#{2,4}\s+(\d{4}-\d{2}-\d{2})\b(.*)$")
 CHECK_RE = re.compile(r"^\s*[-*]\s+\[([ xX])\]\s+(.*)$")
 WIKILINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
+FENCE = re.compile(r"^[\s>]*(?:[-*+]\s+|\d+[.)]\s+)?(`{3,}|~{3,})(.*)$")
+# Inline code, $$display$$ and $inline$ formulas: what looks like a link in them isn't one.
+VERBATIM = re.compile(
+    r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)|(?<!\\)\$\$.+?\$\$|(?<![\\$])\$(?![\s$])(?:\\.|[^$\\\n])*?(?<!\s)\$(?!\d)", re.S
+)
 NUM_RE = re.compile(r"(\d+(?:[.,]\d+)?)")
 SMALL_WORDS = {"de", "da", "do", "das", "dos", "e", "a", "o", "em", "no", "na", "para", "com",
                "of", "the", "and", "for", "in", "on", "to"}
@@ -136,6 +141,32 @@ def read(p: Path) -> str:
         return p.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
+
+
+def visible_lines(text: str) -> list[str]:
+    """The lines of `text`, with those of fenced code blocks emptied (numbering kept)."""
+    out, fence, quoted = [], "", False
+    for line in text.splitlines():
+        m = FENCE.match(line)
+        if fence and quoted and not line.lstrip().startswith(">"):
+            fence = ""          # the quote ended, and its code block with it
+        if fence:
+            if m and m[1][0] == fence[0] and len(m[1]) >= len(fence) and not m[2].strip():
+                fence = ""
+            out.append("")
+        elif m and not (m[1][0] == "`" and "`" in m[2]):
+            fence, quoted = m[1], line.lstrip().startswith(">")
+            out.append("")
+        else:
+            out.append(line)
+    return out
+
+
+def wikilinks(text: str) -> list[str]:
+    """The target of every wikilink in `text`, except those inside code or a formula."""
+    text = "\n".join(visible_lines(text))
+    code = [m.span() for m in VERBATIM.finditer(text)]
+    return [m[1].strip() for m in WIKILINK_RE.finditer(text) if not any(a <= m.start() < b for a, b in code)]
 
 
 def read_json(p: Path, default=None):
@@ -422,15 +453,15 @@ def collect(kb: Path, settings: dict) -> dict:
             continue
         articles.append({"path": rel(p, wiki_root), "name": nfc(p.stem), "mtime": mtime_date(p)})
         names.add(key(p.stem))
-    index_links = {key(Path(t.strip()).name) for t in WIKILINK_RE.findall(read(wiki_root / "index.md"))}
+    index_links = {key(Path(t).name) for t in wikilinks(read(wiki_root / "index.md"))}
     broken, broken_in = Counter(), defaultdict(set)
     for a in articles:
-        for t in WIKILINK_RE.findall(read(wiki_root / a["path"])):
-            tk = key(Path(t.strip()).name)
+        for t in wikilinks(read(wiki_root / a["path"])):
+            tk = key(Path(t).name)
             tk = tk[:-3] if tk.endswith(".md") else tk
             if tk and tk not in names and tk not in {"index", "sources", "readme"}:
-                broken[t.strip()] += 1
-                broken_in[t.strip()].add(a["name"])
+                broken[t] += 1
+                broken_in[t].add(a["name"])
     not_in_index = [a["name"] for a in articles if key(a["name"]) not in index_links] \
         if (wiki_root / "index.md").exists() else []
 

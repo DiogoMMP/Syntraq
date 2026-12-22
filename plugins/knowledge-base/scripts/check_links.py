@@ -29,7 +29,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote
 
-from dashboard import WIKI_SPECIAL, frontmatter, key, obsidian_vault, read, walk
+from dashboard import VERBATIM, WIKI_SPECIAL, frontmatter, key, obsidian_vault, read, visible_lines, walk
 
 SPECIAL = WIKI_SPECIAL | {"estrutura.md"}   # never orphans
 NOT_A_MAP = {"readme.md", "sources.md"}    # a link from these doesn't rescue an orphan
@@ -37,35 +37,11 @@ WIKILINK = re.compile(r"\[\[([^\[\]\n]+)\]\]")
 MD_LINK = re.compile(r"(?<!\])\]\((<[^<>\n]+>|(?:[^()\n]|\([^()\n]*\))+)\)")
 TITLE = re.compile(r"""\s+(?:"[^"]*"|'[^']*')\s*$""")
 SCHEME = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
-FENCE = re.compile(r"^[\s>]*(?:[-*+]\s+|\d+[.)]\s+)?(`{3,}|~{3,})(.*)$")
-# Inline code, $$display$$ and $inline$ formulas: what looks like a link in them isn't one.
-VERBATIM = re.compile(
-    r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)|(?<!\\)\$\$.+?\$\$|(?<![\\$])\$(?![\s$])(?:\\.|[^$\\\n])*?(?<!\s)\$(?!\d)", re.S
-)
 SOURCE_FILE = re.compile(r"\.(?:pdf|docx?|pptx?|xlsx?|png|jpe?g|svg)$", re.I)
 
 
 def load(p: Path) -> str:
     return read(p).lstrip("\ufeff")       # a BOM would hide the first heading or the frontmatter
-
-
-def visible_lines(text: str) -> list[str]:
-    """The lines of `text`, with those of fenced code blocks emptied (numbering kept)."""
-    out, fence, quoted = [], "", False
-    for line in text.splitlines():
-        m = FENCE.match(line)
-        if fence and quoted and not line.lstrip().startswith(">"):
-            fence = ""          # the quote ended, and its code block with it
-        if fence:
-            if m and m[1][0] == fence[0] and len(m[1]) >= len(fence) and not m[2].strip():
-                fence = ""
-            out.append("")
-        elif m and not (m[1][0] == "`" and "`" in m[2]):
-            fence, quoted = m[1], line.lstrip().startswith(">")
-            out.append("")
-        else:
-            out.append(line)
-    return out
 
 
 def anchor(text: str) -> str:

@@ -20,6 +20,10 @@ As tuas notas aproveitam melhor o Obsidian: as fontes abrem o PDF no slide certo
 - **Os links e os destaques seguem regras fixas.** Cada tipo de destaque tem sempre o mesmo significado: aviso, exemplo, pergunta em aberto ou nota à parte. Os artigos que já tens não são reescritos por causa disto. (#47)
 - **Confirma os links do que acabou de escrever.** Corrige os que falham e diz-te quantos problemas mais antigos existem, sem lhes mexer. (#47)
 
+#### dashboard
+
+- **O código já não conta como link partido.** Uma lista de listas em Prolog, como `[[a,b]]`, aparecia na saúde da wiki como um link por corrigir. (#47)
+
 #### wiki-lint
 
 - **Verifica todos os links de uma vez, sem o Obsidian aberto.** Encontra links partidos, secções que não existem, nomes repetidos, artigos a que nada liga e links que o Obsidian não mostra bem. Precisa do Python; sem ele, a verificação continua a ser feita pelo agente. (#47)

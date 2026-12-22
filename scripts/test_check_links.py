@@ -1,4 +1,4 @@
-"""Tests for check_links.py. Run: python scripts/test_check_links.py"""
+"""Tests for check_links.py and the link count of dashboard.py. Run: python scripts/test_check_links.py"""
 import contextlib
 import io
 import sys
@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "plugins" / "knowledge-base" / "scripts"))
 import check_links as cl  # noqa: E402
+import dashboard  # noqa: E402
 
 
 class CheckLinks(unittest.TestCase):
@@ -162,6 +163,13 @@ class CheckLinks(unittest.TestCase):
         (self.kb.parent / ".obsidian").mkdir()
         (self.kb.parent / "Fora.md").write_text("", encoding="utf-8")
         self.assertEqual(self.in_a("[[Fora]] [[kb/wiki/X/B]]"), [])
+
+    def test_dashboard_ignores_links_in_code(self):
+        self.write("wiki/index.md", "[[A]] `[[B]]`")
+        self.write("wiki/X/A.md", "`[[a,b]]`\n```prolog\n[[c,d]]\n```\n$[[e]]$\n[[B#Regra `x`]] [[Nada]]\n[[Nada|n]]\n")
+        found = dashboard.collect(self.kb, {})
+        self.assertEqual(found["broken"], [{"target": "Nada", "count": 2, "in": ["A"]}])
+        self.assertEqual(found["not_in_index"], ["B"])
 
     def test_main(self):
         def run(*args):
