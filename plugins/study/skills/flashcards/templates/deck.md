@@ -23,11 +23,11 @@ status: final
 What does LS → ∞ mean for a rule E → H?
 ---
 That the evidence is logically sufficient for the hypothesis: when E is true, H is true.
-Source: [[Topic article]], slide 14
+Source: [[Topic article]], [slide 14](<../../../../raw/path/to/slides.pdf#page=14>)
 <!-- /card -->
 
 <!-- card id={{COURSE_SLUG}}-0002 type=cloze tags="{{COURSE_SLUG}} {{TOPIC_SLUG}}" -->
 Revised odds: $O(H \mid E) = {{c1::LS}} \cdot O(H)$
 ---
-Source: [[Topic article]], slide 15
+Source: [[Topic article]], [slide 15](<../../../../raw/path/to/slides.pdf#page=15>)
 <!-- /card -->

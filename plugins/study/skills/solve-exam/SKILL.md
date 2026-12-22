@@ -41,8 +41,10 @@ Solves a paper the way the course would: with its methods, its notation and its 
 6. **Solve**, following `templates/solution.md`, one section per question with its catalog id when it has one:
    - **Answer** — what to write in the exam, sized to the marks and the time available (a one-hour paper with five questions of 20% leaves about ten minutes each);
    - **Why** — the reasoning, step by step, at the course's level;
-   - **What earns the marks** (`Exam box`) — from the official solutions and the teacher's style in the exam map, labelled as interpretation;
-   - a closing line with the sources (wiki article, slide/page) and whether it was verified. In **hints** mode, each question gets graded hints (first a nudge, then the method, then the key step) and what the answer should look like — never the answer itself.
+   - **What earns the marks** (a `> [!tip]` callout inside it, printed as the `Exam box`) — from the official solutions and the teacher's style in the exam map, labelled as interpretation;
+   - a closing line, outside the closed callout, with the sources (wiki article, and the slide or page as a link that opens the PDF there: `[slides 12–15](<…/slides.pdf#page=12>)`, counting the pages of the file, with the path relative to the solution) and whether it was verified. In **hints** mode, each question gets graded hints (first a nudge, then the method, then the key step) and what the answer should look like — never the answer itself.
+
+   The answer, the why and what earns the marks go together inside one **closed callout** per question (`> [!example]- Solution`), and each hint inside its own (`> [!tip]- Hint 1`), so in Obsidian the user can try the question before opening it. Start every line of its content with `> `, blank lines, tables and code included. The title of the question and the statement stay outside. In the Word/PDF the renderer prints everything open.
 
 7. **Verify** every answer that can be run: calculations with Python, Prolog with SWI-Prolog (`swipl`), Python code by running it, other languages when their tool is installed. Write the check in a temporary file in the scratchpad — never in `raw/` or the KB — run it, and fix the answer if they disagree. Mark the rest as not verified, with the reason.
 

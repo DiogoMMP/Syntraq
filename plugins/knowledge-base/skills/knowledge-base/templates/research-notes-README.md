@@ -37,4 +37,4 @@ How the wiki treats each kind:
 - `ai-response` is **unverified**: attributed to the AI, never stated as fact unless a `raw/` source backs it up.
 - `question` goes under the open questions of the article it relates to.
 
-After processing, `compile-wiki` rewrites the frontmatter to `status: compiled`, adds `compiled: <date>` and `articles:` (what it fed), and moves the file to `notes/<area>/`. The body is never rewritten.
+After processing, `compile-wiki` rewrites the frontmatter to `status: compiled`, adds `compiled: <date>` and `articles:` (links to what it fed, e.g. `"[[Some Article]]"`), and moves the file to `notes/<area>/`. The body is never rewritten.

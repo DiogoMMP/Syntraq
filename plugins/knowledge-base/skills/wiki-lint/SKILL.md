@@ -1,7 +1,7 @@
 ---
 name: wiki-lint
 description: Health-check the compiled wiki/ of a knowledge base — broken internal links, articles orphaned from wiki/index.md, stale references to files/decisions that no longer exist, and dangling manifest entries. Reports findings and asks before fixing anything. Use when the user wants to lint, clean up, audit, or check the health/consistency of their wiki.
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(mkdir *), Bash(mv *), AskUserQuestion
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(mkdir *), Bash(mv *), Bash(python *), Bash(py *), AskUserQuestion
 ---
 
 # Wiki lint
@@ -12,9 +12,17 @@ The "lint" step from Karpathy's [LLM Knowledge Bases](https://gist.github.com/ka
 
 1. **Find the knowledge base.** Same discovery as `compile-wiki`: look for `wiki/` next to `KB_GUIDE.md` nearby, ask if not found or ambiguous. Read the frontmatter for `mode`.
 
-2. **Check for broken internal links.** Grep every `.md` file under `wiki/` (excluding `wiki/_geral/`, which belongs to another vault) for `[[Article Name]]` wikilinks and relative markdown links. For each, verify the target exists — as a `.md` file somewhere under `wiki/` (including `wiki/_geral/` for links that intentionally point there) for wikilinks, or as a real path for relative links. Ignore anything inside inline code (`` `…` ``) or fenced code blocks — a Prolog list like `[[a,b]]` or a code sample is not a link. Flag anything that doesn't resolve.
+2. **Check the links with the script**: `python <plugin>/scripts/check_links.py <kb>`, where `<plugin>` is this plugin's folder (two levels above this skill; use `py` when `python` doesn't exist). It only reads. It covers `wiki/` (except `wiki/_geral/`, which belongs to another vault), `outputs/` and the `articles:` of the notes, and prints one line per finding, `path:line: [kind] detail`:
+   - `broken` — the target doesn't exist. Look for the article it meant (renamed, merged) before proposing to remove the link.
+   - `heading` — the article exists, the section doesn't. Often a GitHub-style anchor; the fix is `[[Article#Heading]]` with the heading as written.
+   - `ambiguous` — several files have that name; the fix is adding the folder.
+   - `table-pipe` and `spaces` — the target exists but Obsidian doesn't render the link: escape the `|`, or write the spaces as `%20`.
+   - `orphan` — see step 3.
+   - `plain` — a note's `articles:` entry that isn't a quoted link (older KBs). It isn't an error: report the count in one line and offer to turn them all into `"[[Article]]"`, which makes Obsidian link the note to the article.
 
-3. **Check for orphaned articles.** List every article under `wiki/` (excluding `index.md`, `Estrutura.md`, `sources.md`, `README.md`, and anything under `_geral/`). Flag any that aren't linked from `wiki/index.md` or from any other article — they exist but nothing points to them.
+   Report a `warning:` line about `raw/` as it is: the folder is probably unmounted, so those links weren't checked. Don't check again by hand what the script covers. **Only when Python isn't available**, do it by hand: grep every `.md` file under `wiki/` (excluding `wiki/_geral/`, which belongs to another vault) for `[[Article Name]]` wikilinks and relative markdown links. For each, verify the target exists — as a `.md` file somewhere under `wiki/` (including `wiki/_geral/` for links that intentionally point there) for wikilinks, or as a real path for relative links. Ignore anything inside inline code (`` `…` ``) or fenced code blocks — a Prolog list like `[[a,b]]` or a code sample is not a link. Flag anything that doesn't resolve.
+
+3. **Check for orphaned articles.** They are the script's `orphan` findings. Without the script, list every article under `wiki/` (excluding `index.md`, `Estrutura.md`, `sources.md`, `README.md`, and anything under `_geral/`). Flag any that aren't linked from `wiki/index.md` or from any other article — they exist but nothing points to them.
 
 4. **Check that the areas follow `raw/`** (research mode). Compare the top-level folders of `raw/` (it has no rules, so only as a hint) with the areas of `wiki/`, `notes/` and `outputs/`: an area that exists in only one of the three trees, a `wiki/` area with no source left in `raw/`, or `raw/` folders with no area at all. A mismatch usually means `raw/` was reorganised — report it and suggest running `compile-wiki`, whose restructuring step moves the three trees together; don't move anything here.
 
@@ -40,7 +48,7 @@ The "lint" step from Karpathy's [LLM Knowledge Bases](https://gist.github.com/ka
 
 8. **Report findings** as a clear list grouped by category, even if some categories are empty. Don't touch anything yet.
 
-9. **Ask the user which fixes to apply**, e.g.: relink or remove broken links, link orphaned articles into `wiki/index.md` (or confirm they should stay unlinked / be deleted), fix or remove dangling manifest rows, move misplaced notes to their archive folder (relinking the wiki), move or index misplaced outputs, shorten index rows, resolve duplication by moving the knowledge into the wiki and trimming the output, and note stale-reference candidates for the user to confirm before touching the article text. Moves are shown as a full from → to list first.
+9. **Ask the user which fixes to apply**, e.g.: relink or remove broken links, correct links that don't render, turn plain `articles:` entries into links (only the frontmatter of the note, never its body), link orphaned articles into `wiki/index.md` (or confirm they should stay unlinked / be deleted), fix or remove dangling manifest rows, move misplaced notes to their archive folder (relinking the wiki), move or index misplaced outputs, shorten index rows, resolve duplication by moving the knowledge into the wiki and trimming the output, and note stale-reference candidates for the user to confirm before touching the article text. Moves are shown as a full from → to list first.
 
 10. **Apply only the approved fixes**, then report what changed. If anything was fixed and the KB has a dashboard, log it as [`references/dashboard-data.md`](../../references/dashboard-data.md) says (`event wiki-lint "Corrigiu N problemas" --count N`); the page's health section recounts on its own.
 
@@ -50,6 +58,10 @@ The "lint" step from Karpathy's [LLM Knowledge Bases](https://gist.github.com/ka
 - Never touch `raw/` and never flag its structure — it has no rules to break.
 - Never touch `wiki/_geral/` — it's a directory link into another vault, maintained by its own `compile-wiki`/`wiki-lint` run.
 - This complements `compile-wiki`, it doesn't replace it: run this periodically for upkeep, not as part of every compile.
+
+## Credits
+
+The idea of getting unresolved links and orphans from a command instead of by reading, and the Obsidian link rules it checks, are adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses

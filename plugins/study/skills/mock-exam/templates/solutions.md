@@ -23,22 +23,20 @@ questions:
 
 ## Question 1 ({{MARKS}}%) — Topic
 
-**Model answer**
-
-…
-
-**Marking criteria**
-
-| Part | What earns the marks | Marks |
-| --- | --- | --- |
-| a) | … | 10% |
-| b) | … | 10% |
-
-**Mistakes that lose marks**
-
-::: {custom-style="Warning box"}
-- …
-:::
+> [!example]- Solution
+> **Model answer**
+>
+> …
+>
+> **Marking criteria**
+>
+> | Part | What earns the marks | Marks |
+> | --- | --- | --- |
+> | a) | … | 10% |
+> | b) | … | 10% |
+>
+> > [!warning] Mistakes that lose marks
+> > - …
 
 *Based on N23-P3b · verified by running it in {{TOOL}} · see [[Topic article]].*
 

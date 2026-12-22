@@ -41,7 +41,7 @@ Cria a estrutura de pastas de uma knowledge base pessoal, em dois modos: **resea
 <details>
 <summary><b><code>compile-wiki</code></b> — Compila/atualiza a <code>wiki/</code> a partir de notas e do git</summary>
 
-Faz a compilação, seguindo o modo definido no `KB_GUIDE.md`: em modo research lê `raw/`, resume e organiza em artigos por conceito; em modo code lê `notes/` (ficheiros com frontmatter `status: pending`/`compiled`) e tudo o que houver de novo no git — commits, issues e pull requests (via `gh`, se disponível) — desde o último `last_compiled_at`, e regenera sempre por inteiro `wiki/Estrutura.md` (estrutura de pastas, stack técnica, pontos de entrada e o modelo de domínio, se estiver registado). Em ambos os modos cria backlinks e mantém `wiki/index.md` atualizado — os artigos de decisão de forma incremental, a `Estrutura.md` sempre do zero — e, depois de compilar cada nota, move-a da inbox para `notes/<área>/`. Respeita o tipo de cada nota: as tuas opiniões e decisões, mensagens de outras pessoas atribuídas a quem as escreveu e respostas de IA marcadas como não verificadas.
+Faz a compilação, seguindo o modo definido no `KB_GUIDE.md`: em modo research lê `raw/`, resume e organiza em artigos por conceito; em modo code lê `notes/` (ficheiros com frontmatter `status: pending`/`compiled`) e tudo o que houver de novo no git — commits, issues e pull requests (via `gh`, se disponível) — desde o último `last_compiled_at`, e regenera sempre por inteiro `wiki/Estrutura.md` (estrutura de pastas, stack técnica, pontos de entrada e o modelo de domínio, se estiver registado). Em ambos os modos cria backlinks e mantém `wiki/index.md` atualizado — os artigos de decisão de forma incremental, a `Estrutura.md` sempre do zero — e, depois de compilar cada nota, move-a da inbox para `notes/<área>/`. Respeita o tipo de cada nota: as tuas opiniões e decisões, mensagens de outras pessoas atribuídas a quem as escreveu e respostas de IA marcadas como não verificadas. Escreve links e callouts como o Obsidian os espera, cita os PDFs na página certa (um clique abre o slide), guarda as siglas e outros nomes de cada artigo para o encontrares na pesquisa, liga cada nota compilada aos artigos que alimentou e, no fim, confirma os links do que escreveu.
 
 → [`SKILL.md`](skills/compile-wiki/SKILL.md)
 
@@ -77,7 +77,7 @@ Briefing só de leitura: lê `wiki/Estrutura.md` (ou `index.md`), notas pendente
 <details>
 <summary><b><code>wiki-lint</code></b> — Health check da <code>wiki/</code> (links partidos, órfãos, etc.)</summary>
 
-Health check da `wiki/`: links partidos, artigos órfãos (não referenciados no `index.md`), referências desatualizadas a ficheiros/decisões que já não existem, entradas soltas em `wiki/sources.md`/`notes/`, notas fora do sítio (compiladas na inbox ou pendentes no arquivo), outputs fora da estrutura ou sem linha no índice, e conteúdo repetido entre `outputs/` e a wiki. Reporta primeiro, só corrige o que for aprovado.
+Health check da `wiki/`. Um script só de leitura verifica todos os links de uma vez, sem precisar do Obsidian aberto: links partidos, secções que não existem, nomes repetidos, links que o Obsidian não mostra bem e artigos órfãos (não referenciados no `index.md`). A skill procura também referências desatualizadas a ficheiros/decisões que já não existem, entradas soltas em `wiki/sources.md`/`notes/`, notas fora do sítio (compiladas na inbox ou pendentes no arquivo), outputs fora da estrutura ou sem linha no índice, e conteúdo repetido entre `outputs/` e a wiki. Reporta primeiro, só corrige o que for aprovado.
 
 → [`SKILL.md`](skills/wiki-lint/SKILL.md)
 
@@ -118,6 +118,7 @@ Exemplo com uma KB de demonstração (dados fictícios):
 ## Créditos
 
 - A abordagem `raw/` → `wiki/` compilada por LLM é a descrita por [Andrej Karpathy](https://x.com/karpathy/status/2039805659525644595) na nota ["LLM Knowledge Bases"](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) — a inspiração original deste plugin.
+- As regras de links e callouts do Obsidian e a ideia de verificar os links com um comando são adaptadas do [obsidian-skills](https://github.com/obsidianmd/obsidian-skills), do Obsidian (licença MIT).
 
 ## Versões
 
