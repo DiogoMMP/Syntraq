@@ -14,12 +14,13 @@ Every finding cites `<absolute path>:<line>`. A finding without a citation does 
 
 ## The script
 
-`python <plugin>/scripts/session_timeline.py`, where `<plugin>` is this plugin's folder (two levels above this skill; use `py` when `python` does not exist). It reads a session without ever printing a whole record, and it never writes anything. Four subcommands:
+`python <plugin>/scripts/session_timeline.py`, where `<plugin>` is this plugin's folder (two levels above this skill; use `py` when `python` does not exist). It reads a session without ever printing a whole record, and it never writes anything. Five subcommands:
 
 - `find [--cwd PATH] [--projects DIR] [--limit N]` — the most recent sessions of a project, newest first: modified time, lines, bytes, session id, path and the first prompt. `--cwd` is the project's working folder (default: the current one).
 - `timeline PATH [--from N] [--to N] [--tools] [--max-chars N]` — a summary (lines, bytes, unparsable lines, Claude Code versions, first and last time, counts), then one line per event: `<line>\t<time>\t<kind>\t<detail>`. The kinds are `human` (a prompt the user wrote), `skill` (the agent called a skill), `skill-loaded` (a skill's text was injected, as by `/<plugin>:<skill>`), `compact`, `agent`, `agent-report` and, with `--tools`, `tool`.
 - `show PATH LINE [--max-chars N]` — one record, every field clipped (500 characters by default).
 - `subagents PATH` — the subagents of a session: lines, bytes, type, model, description and path.
+- `prompts [--cwd PATH] [--projects DIR] [--limit N] [--max-chars N] [--match QUOTE]...` — what the user typed in every session of a project, with known forms of secrets and emails removed. Used by `create-agents-md`; a diagnosis of one session doesn't need it.
 
 `--max-chars` accepts 1 to 2000. The script only knows the Claude Code format, which is undocumented and changes between versions: check the versions it reports and say so in the report.
 
