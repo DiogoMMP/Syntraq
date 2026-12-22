@@ -8,6 +8,10 @@ As tuas notas aproveitam melhor o Obsidian: as fontes abrem o PDF no slide certo
 
 ### knowledge-base 2.6.0
 
+#### knowledge-base
+
+- **Uma knowledge base nova já nasce com as regras de links e destaques.** Ficam no guia que qualquer agente lê antes de escrever nela.
+
 #### compile-wiki
 
 - **As fontes abrem o PDF na página certa.** Quando uma afirmação, fórmula ou exemplo vem de um slide, o link leva-te a esse slide, e não ao início do ficheiro.
@@ -26,11 +30,23 @@ As tuas notas aproveitam melhor o Obsidian: as fontes abrem o PDF no slide certo
 #### solve-exam
 
 - **Podes tentar antes de ver a resposta.** No Obsidian, cada resolução e cada pista fica fechada até clicares. No Word e no PDF aparece tudo, como antes.
-- **As fontes abrem o PDF no slide certo.** O mesmo acontece nos flashcards, nas correções das tuas tentativas e no catálogo de perguntas dos exames.
+- **As fontes abrem o PDF no slide certo.** Um clique no Obsidian leva-te ao slide de onde vem a resposta.
 
 #### mock-exam
 
 - **A correção de cada pergunta fica fechada no Obsidian.** Podes ver uma sem veres as outras.
+
+#### correct-attempt
+
+- **A correção liga ao slide a rever.** Quando a matéria está num PDF, o link abre-o na página certa.
+
+#### exam-map
+
+- **O catálogo abre o exame na página da pergunta.** Já não tens de a procurar no enunciado.
+
+#### flashcards
+
+- **A fonte de cada cartão abre o slide certo.** Funciona no ficheiro que lês no Obsidian; no Anki aparece só o texto.
 
 ### Manutenção
 
