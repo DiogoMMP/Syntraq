@@ -39,7 +39,7 @@ class CheckLinks(unittest.TestCase):
 
     def test_valid_links(self):
         for link in ("[[B]]", "[[b.md]]", "[[X/B]]", "[[B|texto]]", "[[#A]]\n# A", "![[x.pdf#page=3]]", "[t](B.md)",
-                     "[t](../../raw/x.pdf)", '[t](B.md "título")', "[t](https://a.pt/b c)", "[t](mailto:a@b.pt)"):
+                     "[t](../../raw/x.pdf)", '[t](B.md "título")', "[t](https://a.pt/b c)", "[t](mailto:a@b.pt)", "[t](raw/x.pdf)", "[t](B)", "[[../X/B]]"):
             with self.subTest(link=link):
                 self.assertEqual(self.in_a(link), [])
 
@@ -53,6 +53,37 @@ class CheckLinks(unittest.TestCase):
     def test_link_after_a_code_block_is_checked(self):
         self.assertEqual(self.in_a("```\nx\n```\n[[Nada]]"), [(4, "broken")])
 
+    def test_code_block_edges(self):
+        for text, line in (("```x``` [[A]]\n[[Nada]]", 2), ("````\n```\n[[x]]\n````\n[[Nada]]", 5),
+                           ("```\n```py\n[[x]]\n```\n[[Nada]]", 5), ("> ```\n> [[x]]\n> ```\n[[Nada]]", 4),
+                           ("- ```\n  [[x]]\n  ```\n[[Nada]]", 4), ("> ```\n> [[x]]\n\n[[Nada]]", 4)):
+            with self.subTest(text=text):
+                self.assertEqual(self.in_a(text), [(line, "broken")])
+
+    def test_formula_is_not_a_link(self):
+        self.assertEqual(self.in_a("$E[X](1-p)$ e $P[A](1-P[A])$\n$$\nE[X](1-p)\n$$\n[[Nada]]"), [(5, "broken")])
+
+    def test_prices_are_not_a_formula(self):
+        self.assertEqual(self.in_a("custa $5 [[Nada]] ou $6"), [(1, "broken")])
+
+    def test_heading_with_code(self):
+        self.assertEqual(self.in_a("[[B#Regra 03/12 `x`]]"), [])
+        self.assertEqual(self.in_a("[[B#Outra `x`]]"), [(1, "heading")])
+
+    def test_byte_order_mark(self):
+        self.write("wiki/X/B.md", "\ufeff# Título\n")
+        self.assertEqual(self.in_a("[[B#Título]]"), [])
+        self.write("notes/n.md", '\ufeff---\narticles: ["[[Nada]]"]\n---\n')
+        self.assertEqual(self.found(), [("n.md", 2, "broken")])
+
+    def test_outputs_are_checked(self):
+        self.write("outputs/o.md", "[[Nada]]")
+        self.assertEqual(self.found(), [("o.md", 1, "broken")])
+
+    def test_hash_in_a_file_name(self):
+        self.write("raw/a#b.pdf", "")
+        self.assertEqual(self.in_a("[t](../../raw/a%23b.pdf) [t](../../raw/a#b.pdf)"), [])
+
     def test_headings_and_blocks(self):
         self.assertEqual(self.in_a("[[B#Regra 03 12 x]] [[B#B#Regra 03/12 x]] [[B#^bloco]]"), [])
         self.assertEqual(self.in_a("[[B#Outra]]\n[[B#^nada]]\n[t](B.md#regra-0312-x)"),
@@ -60,6 +91,7 @@ class CheckLinks(unittest.TestCase):
 
     def test_pipe_in_a_table(self):
         self.assertEqual(self.in_a("| a |\n| --- |\n| [[B|t]] |\n| [[B\\|t]] |"), [(3, "table-pipe")])
+        self.assertEqual(self.in_a("> | [[B|t]] |"), [(1, "table-pipe")])
 
     def test_spaces_in_a_path(self):
         self.write("raw/com espaço.pdf", "")
@@ -100,9 +132,16 @@ class CheckLinks(unittest.TestCase):
 
     def test_unmounted_raw_is_a_warning_not_broken_links(self):
         (self.kb / "raw/x.pdf").unlink()
-        self.write("wiki/X/A.md", "[t](../../raw/x.pdf)")
+        self.write("wiki/X/A.md", "[t](../../raw/x.pdf) ![[x.pdf#page=3]] [[raw/y]]\n[t](nada.md)\n[[Nada]]")
         findings, info = cl.check(self.kb)
-        self.assertEqual((findings, info["raw_skipped"]), ([], 1))
+        self.assertEqual(([f[1:3] for f in findings], info["raw_skipped"]), ([(2, "broken"), (3, "broken")], 3))
+
+    def test_kb_without_raw_reports_missing_files(self):
+        (self.kb / "raw/x.pdf").unlink()
+        (self.kb / "raw").rmdir()
+        self.assertEqual(self.in_a("![[x.pdf]]"), [(1, "broken")])
+        self.write("wiki/sources.md", "")          # a research KB: its raw/ is a folder that isn't mounted
+        self.assertEqual(self.in_a("![[x.pdf]]"), [])
 
     def test_note_articles(self):
         self.write("notes/X/n.md", '---\narticles:\n  - "[[A]]"\n  - B\n  - [[A]]\n  - "[[Nada]]"\nkind: thought\n---\n[[corpo]]\n')
@@ -111,6 +150,13 @@ class CheckLinks(unittest.TestCase):
     def test_note_articles_in_one_line(self):
         self.write("notes/X/n.md", '---\narticles: ["[[A]]", B]\n---\n')
         self.assertEqual(self.found(), [("n.md", 2, "plain")])
+
+    def test_note_articles_other_forms(self):
+        self.write("notes/README.md", "---\narticles: B\n---\n")
+        self.write("notes/X/n.md", '---\narticles: "[[A]]"\ntags:\n  - x\n---\n')
+        self.assertEqual(self.found(), [])
+        self.write("notes/X/n.md", '---\narticles:\n  - "[[A]]"\ntags:\n  - x\n---\n')
+        self.assertEqual(self.found(), [])
 
     def test_kb_inside_a_larger_vault(self):
         (self.kb.parent / ".obsidian").mkdir()

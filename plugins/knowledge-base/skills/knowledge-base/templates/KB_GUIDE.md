@@ -57,7 +57,7 @@ Nothing here assumes the folder is a git repository. Versions of a piece of work
 - Write every `.md` file without hard line breaks: one paragraph, list item or table row per line, however long. The viewer (Obsidian, GitHub) wraps lines; breaks belong only between blocks and inside code blocks.
 - Links follow Obsidian: `[[Article]]` between notes, `[[Article#Heading]]` to a section with the heading as written, `[[Article\|text]]` inside a table, and in quotes in the frontmatter (`"[[Article]]"`). An alias isn't a link target. A link to a PDF can open a page: `[slide 14](<../raw/slides.pdf#page=14>)`.
 - An article also known by another name (an acronym, a translation) lists it under `aliases:` in its frontmatter.
-- Callouts are for what must not be missed, always with the same meaning: `[!warning]` a common mistake or sources that disagree, `[!example]` a worked example, `[!question]` something open, `[!tip]` a hint, `[!note]` a side remark.
+- Callouts are for what must not be missed, always with the same meaning: `[!warning]` a common mistake, a trap or sources that contradict each other, `[!example]` a worked example, `[!question]` something still open, `[!tip]` a hint or what earns the marks in an exam, `[!note]` a side remark.
 - The wiki is written and maintained by the LLM. Humans view it, they don't hand-edit it.
 - Keep `wiki/index.md` accurate — it's the entry point for every future session.
 - Never write into `raw/`. Never rewrite the body of a note — `compile-wiki` only updates its frontmatter and moves it to its area.

@@ -77,7 +77,7 @@ Briefing só de leitura: lê `wiki/Estrutura.md` (ou `index.md`), notas pendente
 <details>
 <summary><b><code>wiki-lint</code></b> — Health check da <code>wiki/</code> (links partidos, órfãos, etc.)</summary>
 
-Health check da `wiki/`. Um script só de leitura verifica todos os links de uma vez, sem precisar do Obsidian aberto: links partidos, secções que não existem, nomes repetidos, links que o Obsidian não mostra bem e artigos órfãos (não referenciados no `index.md`), referências desatualizadas a ficheiros/decisões que já não existem, entradas soltas em `wiki/sources.md`/`notes/`, notas fora do sítio (compiladas na inbox ou pendentes no arquivo), outputs fora da estrutura ou sem linha no índice, e conteúdo repetido entre `outputs/` e a wiki. Reporta primeiro, só corrige o que for aprovado.
+Health check da `wiki/`. Um script só de leitura verifica todos os links de uma vez, sem precisar do Obsidian aberto: links partidos, secções que não existem, nomes repetidos, links que o Obsidian não mostra bem e artigos órfãos (não referenciados no `index.md`). A skill procura também referências desatualizadas a ficheiros/decisões que já não existem, entradas soltas em `wiki/sources.md`/`notes/`, notas fora do sítio (compiladas na inbox ou pendentes no arquivo), outputs fora da estrutura ou sem linha no índice, e conteúdo repetido entre `outputs/` e a wiki. Reporta primeiro, só corrige o que for aprovado.
 
 → [`SKILL.md`](skills/wiki-lint/SKILL.md)
 

@@ -6,7 +6,7 @@
 Reads every .md under wiki/ and outputs/, and only the frontmatter `articles:`
 of the notes (a note's body is never rewritten, so its links are not findings).
 wiki/_geral/ belongs to another vault: links may point there, it isn't checked.
-Code blocks and inline code are ignored.
+Code blocks, inline code and formulas are ignored.
 
 Prints one finding per line, `path:line: [kind] detail`, then a summary:
 
@@ -29,29 +29,39 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote
 
-from dashboard import frontmatter, key, obsidian_vault, read, walk
+from dashboard import WIKI_SPECIAL, frontmatter, key, obsidian_vault, read, walk
 
-SPECIAL = {"readme.md", "index.md", "sources.md", "estrutura.md"}   # never orphans
+SPECIAL = WIKI_SPECIAL | {"estrutura.md"}   # never orphans
 NOT_A_MAP = {"readme.md", "sources.md"}    # a link from these doesn't rescue an orphan
 WIKILINK = re.compile(r"\[\[([^\[\]\n]+)\]\]")
-MD_LINK = re.compile(r"\]\((<[^<>\n]+>|(?:[^()\n]|\([^()\n]*\))+)\)")
+MD_LINK = re.compile(r"(?<!\])\]\((<[^<>\n]+>|(?:[^()\n]|\([^()\n]*\))+)\)")
 TITLE = re.compile(r"""\s+(?:"[^"]*"|'[^']*')\s*$""")
 SCHEME = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
 FENCE = re.compile(r"^[\s>]*(?:[-*+]\s+|\d+[.)]\s+)?(`{3,}|~{3,})(.*)$")
-INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
+# Inline code, $$display$$ and $inline$ formulas: what looks like a link in them isn't one.
+VERBATIM = re.compile(
+    r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)|(?<!\\)\$\$.+?\$\$|(?<![\\$])\$(?![\s$])(?:\\.|[^$\\\n])*?(?<!\s)\$(?!\d)", re.S
+)
+SOURCE_FILE = re.compile(r"\.(?:pdf|docx?|pptx?|xlsx?|png|jpe?g|svg)$", re.I)
+
+
+def load(p: Path) -> str:
+    return read(p).lstrip("\ufeff")       # a BOM would hide the first heading or the frontmatter
 
 
 def visible_lines(text: str) -> list[str]:
     """The lines of `text`, with those of fenced code blocks emptied (numbering kept)."""
-    out, fence = [], ""
+    out, fence, quoted = [], "", False
     for line in text.splitlines():
         m = FENCE.match(line)
+        if fence and quoted and not line.lstrip().startswith(">"):
+            fence = ""          # the quote ended, and its code block with it
         if fence:
             if m and m[1][0] == fence[0] and len(m[1]) >= len(fence) and not m[2].strip():
                 fence = ""
             out.append("")
         elif m and not (m[1][0] == "`" and "`" in m[2]):
-            fence = m[1]
+            fence, quoted = m[1], line.lstrip().startswith(">")
             out.append("")
         else:
             out.append(line)
@@ -98,7 +108,7 @@ class Vault:
         if self.aliases is None:
             self.aliases = {}
             for p in walk(self.kb / "wiki"):
-                names = frontmatter(read(p)).get("aliases") if p.suffix.lower() == ".md" else None
+                names = frontmatter(load(p)).get("aliases") if p.suffix.lower() == ".md" else None
                 for a in [names] if isinstance(names, str) else names or []:
                     self.aliases.setdefault(key(str(a)), p.stem)
         return self.aliases.get(key(re.split(r"\\?\||#", link.strip("[]"))[0]), "")
@@ -133,7 +143,7 @@ class Vault:
         if p.suffix.lower() != ".md":
             return True          # document.pdf#page=3
         if p not in self.anchors:
-            lines = visible_lines(read(p))
+            lines = visible_lines(load(p))
             heads = {anchor(m[1]) for m in (re.match(r"^\s{0,3}#{1,6}\s+(.+)$", x) for x in lines) if m}
             blocks = {m[1].casefold() for m in (re.search(r"(?:^|\s)\^([\w-]+)\s*$", x) for x in lines) if m}
             self.anchors[p] = heads, blocks
@@ -170,7 +180,9 @@ def note_articles(text: str):
 def check(kb: Path) -> tuple[list, dict]:
     """(findings, info): findings are (path, line, kind, detail)."""
     vault = Vault(kb)
-    raw_ok = any(True for _ in walk(kb / "raw"))
+    # A code KB has no raw/ at all; a research one with nothing in it has an unmounted folder.
+    raw_expected = os.path.lexists(kb / "raw") or (kb / "wiki" / "sources.md").exists()
+    raw_ok = not raw_expected or any(True for _ in walk(kb / "raw"))
     findings, linked = [], set()
     info = {"links": 0, "files": 0, "raw_skipped": 0}
     wiki = kb / "wiki"
@@ -199,10 +211,15 @@ def check(kb: Path) -> tuple[list, dict]:
             if p.suffix.lower() == ".md" and not is_general(p)]
     for p in docs:
         info["files"] += 1
-        for n, line in enumerate(visible_lines(read(p)), 1):
-            line = INLINE_CODE.sub("", line)
+        # Display formulas span lines: blank them first, keeping the line numbers.
+        text = VERBATIM.sub(lambda m: m[0] if m[1] else re.sub(r"[^\n]", " ", m[0]), "\n".join(visible_lines(load(p))))
+        for n, line in enumerate(text.split("\n"), 1):
+            # Only a link that starts inside code is code: [[Note#Heading with `code`]] is a link.
+            code = [m.span() for m in VERBATIM.finditer(line)]
             table = line.lstrip(" >").startswith("|")
             for m in WIKILINK.finditer(line):
+                if any(a <= m.start() < b for a, b in code):
+                    continue
                 info["links"] += 1
                 body = m[1]
                 if table and re.search(r"(?<!\\)\|", body):
@@ -210,8 +227,13 @@ def check(kb: Path) -> tuple[list, dict]:
                 target = re.split(r"\\?\|", body)[0]
                 name, _, fragment = target.partition("#")
                 hits = vault.wikilink(name, p) if name.strip() else [p]
+                if not hits and not raw_ok and ("raw" in Path(name).parts or SOURCE_FILE.search(name.strip())):
+                    info["raw_skipped"] += 1
+                    continue
                 follow(p, n, m[0], hits, fragment, "/" not in name)
-            for m in MD_LINK.finditer(WIKILINK.sub("", line)):
+            for m in MD_LINK.finditer(line):
+                if any(a <= m.start() < b for a, b in code):
+                    continue
                 target = TITLE.sub("", m[1].strip())
                 bracketed = target.startswith("<")
                 target = target.strip("<>")
@@ -233,7 +255,7 @@ def check(kb: Path) -> tuple[list, dict]:
     for p in walk(kb / "notes"):
         if p.suffix.lower() != ".md" or p.name.lower() == "readme.md":
             continue
-        for n, value in note_articles(read(p)):
+        for n, value in note_articles(load(p)):
             info["links"] += 1
             quoted = value[:1] in "\"'" and value[-1:] == value[:1]
             inner = value.strip("\"'")
