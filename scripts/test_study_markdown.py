@@ -3,6 +3,7 @@
 Run: python scripts/test_study_markdown.py. No pandoc or Word needed; python-docx is replaced by a stub when missing.
 """
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -28,6 +29,10 @@ class Render(unittest.TestCase):
         self.assertEqual(blocks("> [!example]- Resolução\n> **Resposta**\n>\n> | a |\n> | --- |\n\nFim"),
                          ["**Resolução**", "**Resposta**", "| a |", "| --- |", "Fim"])
 
+    def test_blank_lines_pandoc_needs(self):
+        self.assertEqual(render.strip_obsidian("antes\n> [!example]- R\n> | a |\ndepois"),
+                         "antes\n\n**R**\n\n| a |\n\ndepois\n")
+
     def test_nested_callout_becomes_a_box(self):
         self.assertEqual(blocks("> [!example]- R\n> x\n>\n> > [!tip] Cotação\n> > - a\n> depois"),
                          ["**R**", "x", '::: {custom-style="Exam box"}', "**Cotação**", "- a", ":::", "depois"])
@@ -36,15 +41,27 @@ class Render(unittest.TestCase):
         for kind, box in (("warning", "Warning"), ("EXAMPLE", "Example"), ("tip", "Exam"), ("question", "Note")):
             with self.subTest(kind=kind):
                 self.assertEqual(blocks(f"> [!{kind}]\n> x"), [f'::: {{custom-style="{box} box"}}', "x", ":::"])
+        self.assertEqual(blocks("> [!tip]+ T\n> x"), ['::: {custom-style="Exam box"}', "**T**", "x", ":::"])
 
     def test_code_in_a_callout_keeps_its_content(self):
         self.assertEqual(blocks("> [!example]- R\n> ```prolog\n> p([[a,b]]).\n> > [!tip] x\n> ```"),
                          ["**R**", "```prolog", "p([[a,b]]).", "> [!tip] x", "```"])
 
     def test_quotes_boxes_and_code_blocks_stay(self):
-        for text in ("> citação\n> [x]", '::: {custom-style="Exam box"}\n- a\n:::', "```\n> [!tip]- x\n[[a]]\n```"):
+        for text in ("> citação\n> [x]", '::: {custom-style="Exam box"}\n- a\n:::', "```\n> [!tip]- x\n[[a]]\n```",
+                     "> ```prolog\n> x([[a,b]]).\n> ```", "- ```\n  [[a,b]]\n  ```", "````\n```\n[[a]]\n````"):
             with self.subTest(text=text):
                 self.assertEqual(blocks(text), text.splitlines())
+
+    def test_formulas_stay(self):
+        for text in ("$P[A](1-P[A])$", "$$\nE[X](1-p)/2\n$$", r"$\left[x/y\right](a/b)$", "    handlers[i](evt)"):
+            with self.subTest(text=text):
+                self.assertEqual(blocks(text), text.splitlines())
+
+    def test_links_after_code_and_prices(self):
+        self.assertEqual(blocks("```x``` [[A]]\n[[B]]"), ["```x``` A", "B"])
+        self.assertEqual(blocks("> ```\n> [[a]]\n\n[[B]]"), ["> ```", "> [[a]]", "B"])
+        self.assertEqual(blocks("custa $5 [[A]] ou $6"), ["custa $5 A ou $6"])
 
     def test_links(self):
         for text, expected in (
@@ -57,6 +74,17 @@ class Render(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(blocks(text), [expected])
+
+
+    def test_pandoc_gets_the_prepared_text(self):
+        seen = []
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(render, "render_mermaid", side_effect=lambda text, _: seen.append(text) or text), \
+                mock.patch.object(render.subprocess, "run", return_value=mock.Mock(returncode=0, stdout="pandoc 3.8", stderr="")):
+            source = Path(tmp) / "s.md"
+            source.write_text("[[A|a]]", encoding="utf-8")
+            render.run_pandoc("pandoc", source, Path(tmp) / "s.docx", "ref.docx", False)
+        self.assertEqual(seen, ["a\n"])
 
 
 class Anki(unittest.TestCase):

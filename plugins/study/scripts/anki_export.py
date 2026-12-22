@@ -19,7 +19,7 @@ Deck source format — frontmatter, then one block per card:
     Front, in markdown
     ---
     Back, in markdown
-    Source: [[Raciocínio com Incerteza]], [slides 12–14](<../../../raw/ENGCIA/slides.pdf#page=12>)
+    Source: [[Raciocínio com Incerteza]], [slides 12–14](<../../../../raw/ENGCIA/slides.pdf#page=12>)
     <!-- /card -->
 
     <!-- card id=engcia-0002 type=cloze tags="engcia drools" -->

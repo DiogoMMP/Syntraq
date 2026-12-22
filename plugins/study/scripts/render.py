@@ -20,7 +20,7 @@ Layout: every top-level section starts on a new page; tables (centred, full grid
 cut across pages; a table that fits on a page is kept whole (a longer one breaks only between rows and
 repeats its header row). "Fits" means at most 12 rows and about 1200 characters.
 
-Obsidian syntax, outside code: wiki links ([[Article]] / [[Article|text]]) and links to the KB's own
+Obsidian syntax, outside code and formulas: wiki links ([[Article]] / [[Article|text]]) and links to the KB's own
 files ([slide 14](<../raw/x.pdf#page=14>)) are turned into plain text, since they mean nothing outside
 the KB. A folded callout (> [!example]- Solution) is printed open, as its title in bold and its content;
 any other callout becomes a box: warning, example, tip (Exam box), and Note box for the rest. The band and state emoji (🔥 ⚠️ 📎 🔴 🟡 🟢 ⚪) are swapped for plain symbols
@@ -36,6 +36,7 @@ Exit codes: 0 ok (the PDF may still be skipped — see the last line printed), 2
 """
 
 import argparse
+import itertools
 import json
 import os
 import platform
@@ -127,24 +128,30 @@ def read_frontmatter(text):
     return meta
 
 
-FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
-INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`)(?:.+?)(?<!`)\1(?!`)")
-LOCAL_LINK = re.compile(r"(?<!!)\[([^\[\]\n]+)\]\((?![a-z][a-z0-9+.-]*:|#|//)(?:<[^<>\n]+>|(?:[^()\n]|\([^()\n]*\))+)\)", re.I)
+FENCE = re.compile(r"^[\s>]*(?:[-*+]\s+|\d+[.)]\s+)?(`{3,}|~{3,})(.*)$")
+# What strip_links must leave alone: inline code, $$display$$ and $inline$ formulas.
+VERBATIM = re.compile(
+    r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)|(?<!\\)\$\$.+?\$\$|(?<![\\$])\$(?![\s$])(?:\\.|[^$\\\n])*?(?<!\s)\$(?!\d)", re.S
+)
+LOCAL_LINK = re.compile(r"(?<!!)\[([^\[\]\n]+)\]\((?![a-z][a-z0-9+.-]*:|#|//)(<[^<>\n]+>|(?:[^()\n]|\([^()\n]*\))+)\)", re.I)
+LOOKS_LIKE_A_PATH = re.compile(r"/|\.\w{1,5}(?:[#>\s]|$)")   # f[i](x) in indented code is not a link
 CALLOUT = re.compile(r"^>\s*\[!([\w-]+)\]([+-]?)[ \t]*(.*)$")
 CALLOUT_BOX = {"warning": "Warning box", "example": "Example box", "tip": "Exam box"}
 
 
 def fenced(lines):
     """Pair each line with whether it belongs to a fenced code block (the fences included)."""
-    fence = ""
+    fence, quoted = "", False
     for line in lines:
         match = FENCE.match(line)
+        if fence and quoted and not line.lstrip().startswith(">"):
+            fence = ""          # the quote ended, and its code block with it
         if fence:
             yield line, True
             if match and match[1][0] == fence[0] and len(match[1]) >= len(fence) and not match[2].strip():
                 fence = ""
         elif match and not (match[1][0] == "`" and "`" in match[2]):
-            fence = match[1]
+            fence, quoted = match[1], line.lstrip().startswith(">")
             yield line, True
         else:
             yield line, False
@@ -173,24 +180,30 @@ def unfold_callouts(lines):
     return result
 
 
-def strip_links(line):
-    """Turn wiki links and links to local files into plain text, except inside inline code."""
+def strip_links(text):
+    """Turn wiki links and links to local files into plain text, except inside inline code and formulas."""
+
+    def plain(part):
+        part = WIKILINK.sub(lambda m: m.group(2) or m.group(1).split("/")[-1], part)
+        return LOCAL_LINK.sub(lambda m: m.group(1) if LOOKS_LIKE_A_PATH.search(m.group(2)) else m.group(0), part)
+
     keep = []
 
     def protect(match):
         keep.append(match.group(0))
         return f"\x00{len(keep) - 1}\x00"
 
-    line = INLINE_CODE.sub(protect, line)
-    line = WIKILINK.sub(lambda m: m.group(2) or m.group(1).split("/")[-1], line)
-    line = LOCAL_LINK.sub(r"\1", line)
-    return re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], line)
+    text = plain(VERBATIM.sub(protect, text))
+    return re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], text)
 
 
 def strip_obsidian(text):
     """Turn the Obsidian syntax of a source (callouts, links into the KB) into what pandoc understands."""
-    lines = unfold_callouts(text.splitlines())
-    return "\n".join(line if code else strip_links(line) for line, code in fenced(lines)) + "\n"
+    result = []
+    for code, group in itertools.groupby(fenced(unfold_callouts(text.splitlines())), key=lambda pair: pair[1]):
+        block = "\n".join(line for line, _ in group)
+        result.append(block if code else strip_links(block))
+    return "\n".join(result) + "\n"
 
 
 def highlight_flag(pandoc):
