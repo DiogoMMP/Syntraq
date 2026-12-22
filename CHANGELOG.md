@@ -2,6 +2,40 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 2.1.0 (2026-12-22)
+
+As tuas notas aproveitam melhor o Obsidian: as fontes abrem o PDF no slide certo, as resoluções ficam fechadas até quereres vê-las e a knowledge base verifica todos os links de uma vez.
+
+### knowledge-base 2.6.0
+
+#### compile-wiki
+
+- **As fontes abrem o PDF na página certa.** Quando uma afirmação, fórmula ou exemplo vem de um slide, o link leva-te a esse slide, e não ao início do ficheiro.
+- **Encontras um artigo pela sigla.** Os artigos novos ou editados guardam os outros nomes por que são conhecidos (por exemplo, AHP), e a pesquisa rápida do Obsidian encontra-os.
+- **As notas compiladas ficam ligadas aos artigos no Obsidian.** Antes, a nota guardava só o nome do artigo em texto; agora guarda um link, que podes abrir.
+- **Os links e os destaques seguem regras fixas.** Cada tipo de destaque tem sempre o mesmo significado: aviso, exemplo, pergunta em aberto ou nota à parte. Os artigos que já tens não são reescritos por causa disto.
+- **Confirma os links do que acabou de escrever.** Corrige os que falham e diz-te quantos problemas mais antigos existem, sem lhes mexer.
+
+#### wiki-lint
+
+- **Verifica todos os links de uma vez, sem o Obsidian aberto.** Encontra links partidos, secções que não existem, nomes repetidos, artigos a que nada liga e links que o Obsidian não mostra bem. Precisa do Python; sem ele, a verificação continua a ser feita pelo agente.
+- **Propõe converter as notas antigas.** Se tens notas com o nome do artigo em texto simples, oferece-se para as passar a links, sem tocar no que escreveste.
+
+### study 1.5.0
+
+#### solve-exam
+
+- **Podes tentar antes de ver a resposta.** No Obsidian, cada resolução e cada pista fica fechada até clicares. No Word e no PDF aparece tudo, como antes.
+- **As fontes abrem o PDF no slide certo.** O mesmo acontece nos flashcards, nas correções das tuas tentativas e no catálogo de perguntas dos exames.
+
+#### mock-exam
+
+- **A correção de cada pergunta fica fechada no Obsidian.** Podes ver uma sem veres as outras.
+
+### Manutenção
+
+- **O código com `[[ ]]` sai certo no Word e no PDF.** Antes, uma lista de listas em Prolog, como `[[a,b]]`, perdia os parênteses de fora.
+
 ## 2.0.0 (2026-12-21)
 
 A skill que respondia aos bots passa a responder também aos teus colegas e tem um nome novo, `address-review`. Há ainda uma skill nova, a `plan-issues`, que planeia o trabalho contigo e cria as issues no GitHub ou as tasks no Jira.
