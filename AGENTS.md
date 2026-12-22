@@ -20,6 +20,7 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 - `python scripts/test_run_evals.py` — its tests
 - `python scripts/test_session_timeline.py` — tests of the session reader used by `diagnose-session`
 - `python scripts/test_check_links.py` — tests of the link checker used by `wiki-lint` and `compile-wiki`
+- `python scripts/test_study_markdown.py` — tests of how the `study` scripts read Obsidian markdown
 - `python scripts/sync_manifests.py` — regenerate the other harnesses' manifests from the Claude ones (`--check` only compares; the pre-commit hook and CI run it)
 - `python scripts/test_sync_manifests.py` — its tests
 

@@ -23,34 +23,34 @@ status: final
 
 > Statement, quoted only when the paper isn't in `raw/` (pasted or photographed); otherwise a one-line reminder of what is asked.
 
-**Answer**
+> [!example]- Solution
+> **Answer**
+>
+> What to write in the exam — sized to the marks and the time available.
+>
+> **Why**
+>
+> The reasoning, step by step.
+>
+> > [!tip] What earns the marks
+> > - … (interpretation of the teacher's style and of the official solutions)
 
-What to write in the exam — sized to the marks and the time available.
-
-**Why**
-
-The reasoning, step by step.
-
-**What earns the marks**
-
-::: {custom-style="Exam box"}
-- … (interpretation of the teacher's style and of the official solutions)
-:::
-
-*Sources: [[Topic article]]; raw/path/to/slides.pdf, slides 12–15 · verified by running it in {{TOOL}}.*
+*Sources: [[Topic article]]; [slides 12–15](<../../../../raw/path/to/slides.pdf#page=12>) · verified by running it in {{TOOL}}.*
 
 ## Question 2 ({{MARKS}}%) — R21-P2
 
-**Hint 1** — …
+> [!tip]- Hint 1
+> …
 
-**Hint 2** — …
+> [!tip]- Hint 2
+> …
 
-**What the answer should look like** — …
+> [!tip]- What the answer should look like
+> …
 
 *Hints mode · sources: [[Topic article]].*
 
 ## Question 3 ({{MARKS}}%)
 
-::: {custom-style="Warning box"}
-Outside the KB: this part needs {{CONCEPT}}, which the course material doesn't cover. Answered from general knowledge at the user's request — not based on the KB's sources.
-:::
+> [!warning] Outside the KB
+> This part needs {{CONCEPT}}, which the course material doesn't cover. Answered from general knowledge at the user's request — not based on the KB's sources.

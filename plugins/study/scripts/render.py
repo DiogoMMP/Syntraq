@@ -20,8 +20,10 @@ Layout: every top-level section starts on a new page; tables (centred, full grid
 cut across pages; a table that fits on a page is kept whole (a longer one breaks only between rows and
 repeats its header row). "Fits" means at most 12 rows and about 1200 characters.
 
-Wiki links ([[Article]] / [[Article|text]]) are turned into plain text, since they mean
-nothing outside Obsidian. The band and state emoji (🔥 ⚠️ 📎 🔴 🟡 🟢 ⚪) are swapped for plain symbols
+Obsidian syntax, outside code: wiki links ([[Article]] / [[Article|text]]) and links to the KB's own
+files ([slide 14](<../raw/x.pdf#page=14>)) are turned into plain text, since they mean nothing outside
+the KB. A folded callout (> [!example]- Solution) is printed open, as its title in bold and its content;
+any other callout becomes a box: warning, example, tip (Exam box), and Note box for the rest. The band and state emoji (🔥 ⚠️ 📎 🔴 🟡 🟢 ⚪) are swapped for plain symbols
 in the Word/PDF only: a single emoji makes Word embed the whole emoji font (~4 MB per PDF).
 
 Diagrams: a fenced block ```mermaid (optionally followed by a caption on the same line, e.g.
@@ -55,7 +57,7 @@ from docx.oxml.ns import qn
 
 import make_reference
 
-WIKILINK = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
+WIKILINK = re.compile(r"\[\[([^\]|\\]+)(?:\\?\|([^\]]+))?\]\]")
 
 # Plain symbols for the band and state emoji, in the Word/PDF only — the .md keeps the emoji.
 EMOJI = {"🔥": "●●●", "⚠️": "●●○", "⚠": "●●○", "📎": "●○○", "🔴": "▼", "🟡": "◆", "🟢": "▲", "⚪": "○"}
@@ -125,9 +127,70 @@ def read_frontmatter(text):
     return meta
 
 
-def strip_wikilinks(text):
-    """Turn [[Article]] and [[Article|text]] into plain text."""
-    return WIKILINK.sub(lambda m: m.group(2) or m.group(1).split("/")[-1], text)
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
+INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`)(?:.+?)(?<!`)\1(?!`)")
+LOCAL_LINK = re.compile(r"(?<!!)\[([^\[\]\n]+)\]\((?![a-z][a-z0-9+.-]*:|#|//)(?:<[^<>\n]+>|(?:[^()\n]|\([^()\n]*\))+)\)", re.I)
+CALLOUT = re.compile(r"^>\s*\[!([\w-]+)\]([+-]?)[ \t]*(.*)$")
+CALLOUT_BOX = {"warning": "Warning box", "example": "Example box", "tip": "Exam box"}
+
+
+def fenced(lines):
+    """Pair each line with whether it belongs to a fenced code block (the fences included)."""
+    fence = ""
+    for line in lines:
+        match = FENCE.match(line)
+        if fence:
+            yield line, True
+            if match and match[1][0] == fence[0] and len(match[1]) >= len(fence) and not match[2].strip():
+                fence = ""
+        elif match and not (match[1][0] == "`" and "`" in match[2]):
+            fence = match[1]
+            yield line, True
+        else:
+            yield line, False
+
+
+def unfold_callouts(lines):
+    """Turn Obsidian callouts, nested ones included, into boxes; a folded one is printed open, with no box."""
+    pairs, result, i = list(fenced(lines)), [], 0
+    while i < len(pairs):
+        line, code = pairs[i]
+        match = None if code else CALLOUT.match(line)
+        i += 1
+        if not match:
+            result.append(line)
+            continue
+        body = []
+        while i < len(pairs) and pairs[i][0].startswith(">"):
+            body.append(re.sub(r"^> ?", "", pairs[i][0]))
+            i += 1
+        kind, fold, title = match.groups()
+        content = ([f"**{title.strip()}**", ""] if title.strip() else []) + unfold_callouts(body)
+        if fold != "-":
+            box = CALLOUT_BOX.get(kind.lower(), "Note box")
+            content = [f'::: {{custom-style="{box}"}}', *content, ":::"]
+        result += ["", *content, ""]
+    return result
+
+
+def strip_links(line):
+    """Turn wiki links and links to local files into plain text, except inside inline code."""
+    keep = []
+
+    def protect(match):
+        keep.append(match.group(0))
+        return f"\x00{len(keep) - 1}\x00"
+
+    line = INLINE_CODE.sub(protect, line)
+    line = WIKILINK.sub(lambda m: m.group(2) or m.group(1).split("/")[-1], line)
+    line = LOCAL_LINK.sub(r"\1", line)
+    return re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], line)
+
+
+def strip_obsidian(text):
+    """Turn the Obsidian syntax of a source (callouts, links into the KB) into what pandoc understands."""
+    lines = unfold_callouts(text.splitlines())
+    return "\n".join(line if code else strip_links(line) for line, code in fenced(lines)) + "\n"
 
 
 def highlight_flag(pandoc):
@@ -200,7 +263,7 @@ def render_mermaid(text, tmp):
 
 def run_pandoc(pandoc, source, docx_path, reference, toc):
     """Render the markdown source (Mermaid diagrams first) to a .docx with pandoc; exit 4 if pandoc fails."""
-    text = swap_emoji(strip_wikilinks(source.read_text(encoding="utf-8")))
+    text = swap_emoji(strip_obsidian(source.read_text(encoding="utf-8")))
     with tempfile.TemporaryDirectory() as tmp:
         text = render_mermaid(text, tmp)
         prepared = Path(tmp) / source.name

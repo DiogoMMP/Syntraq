@@ -94,7 +94,7 @@ Responde a "com só este documento, dava para fazer estes exames?". Quem escreve
 <details>
 <summary><b><code>mock-exam</code></b> — Cria simulados de exame com enunciado e correção separados</summary>
 
-Imita a época escolhida (normal, recurso, especial, modelo) com a mesma duração, consulta, cotações e estilo do professor, a partir do mapa de exames; escolhe os temas pelo peso e pelas tendências e escreve perguntas novas ou variantes de perguntas reais que se respondem só com a matéria da KB — ou, em modo compilação, junta perguntas reais de anos diferentes. Mostra o plano do simulado para aprovação, gera o enunciado (sem pistas) e a correção (resposta-modelo, critérios de cotação, erros que descontam) em Word/PDF numa pasta numerada (`estudo/simulado-<âmbito>-<n>/`), e verifica a correr as respostas de cálculo e código (Python, SWI-Prolog…), marcando o que não pôde verificar.
+Imita a época escolhida (normal, recurso, especial, modelo) com a mesma duração, consulta, cotações e estilo do professor, a partir do mapa de exames; escolhe os temas pelo peso e pelas tendências e escreve perguntas novas ou variantes de perguntas reais que se respondem só com a matéria da KB — ou, em modo compilação, junta perguntas reais de anos diferentes. Mostra o plano do simulado para aprovação, gera o enunciado (sem pistas) e a correção (resposta-modelo, critérios de cotação, erros que descontam) em Word/PDF (no Obsidian, a correção de cada pergunta fica fechada até clicares) numa pasta numerada (`estudo/simulado-<âmbito>-<n>/`), e verifica a correr as respostas de cálculo e código (Python, SWI-Prolog…), marcando o que não pôde verificar.
 
 → [`SKILL.md`](skills/mock-exam/SKILL.md)
 
@@ -103,7 +103,7 @@ Imita a época escolhida (normal, recurso, especial, modelo) com a mesma duraç�
 <details>
 <summary><b><code>solve-exam</code></b> — Resolve exames e fichas só com a matéria da cadeira</summary>
 
-Resolve um exame antigo, uma ficha, perguntas do catálogo ou um enunciado colado/fotografado com os métodos, a notação e a linguagem da cadeira, citando a fonte de cada resposta. Para cada pergunta dá a resposta a escrever na prova (do tamanho da cotação e do tempo), o porquê passo a passo e o que vale pontos; segue a resolução oficial quando existe e assinala onde discorda, avisa e pergunta antes de responder ao que está fora da matéria da KB, e verifica a correr cálculos e código. Tem modo só pistas, responde no chat a uma pergunta solta e guarda em Word/PDF versionado (`estudo/resolucao-<enunciado>/`).
+Resolve um exame antigo, uma ficha, perguntas do catálogo ou um enunciado colado/fotografado com os métodos, a notação e a linguagem da cadeira, citando a fonte de cada resposta. Para cada pergunta dá a resposta a escrever na prova (do tamanho da cotação e do tempo), o porquê passo a passo e o que vale pontos; segue a resolução oficial quando existe e assinala onde discorda, avisa e pergunta antes de responder ao que está fora da matéria da KB, e verifica a correr cálculos e código. No Obsidian, cada resolução e cada pista fica fechada até clicares, para tentares primeiro, e as fontes abrem o PDF no slide certo; no Word/PDF aparece tudo. Tem modo só pistas, responde no chat a uma pergunta solta e guarda em Word/PDF versionado (`estudo/resolucao-<enunciado>/`).
 
 → [`SKILL.md`](skills/solve-exam/SKILL.md)
 

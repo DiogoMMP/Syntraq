@@ -40,7 +40,7 @@ Turns the course into cards worth reviewing every day: one fact each, grounded i
 
 5. **Show before writing them all**: the number of cards per topic (and basic/cloze split) and five sample cards. Write the rest after a yes.
 
-6. **Write the deck source** following `templates/deck.md`: frontmatter (deck name `<KB topic>::<course>`, note type names, version), then one section per topic with its cards as `<!-- card id=… type=basic|cloze tags="…" -->` … `---` … `<!-- /card -->` blocks — front above the `---`, back (or the cloze's back extra) below, the source on the back's last line. Ids are `<course>-NNNN`, never reused.
+6. **Write the deck source** following `templates/deck.md`: frontmatter (deck name `<KB topic>::<course>`, note type names, version), then one section per topic with its cards as `<!-- card id=… type=basic|cloze tags="…" -->` … `---` … `<!-- /card -->` blocks — front above the `---`, back (or the cloze's back extra) below, the source on the back's last line, with the slide or page as a link that opens the PDF there (`#page=N`, counting the pages of the file; the path relative to the deck; Anki gets only its text). Ids are `<course>-NNNN`, never reused.
 
 7. **Save it where the KB says** — the study purpose folder, found as `../../references/study-folder.md` describes:
    ```

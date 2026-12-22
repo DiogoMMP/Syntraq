@@ -19,7 +19,7 @@ Deck source format — frontmatter, then one block per card:
     Front, in markdown
     ---
     Back, in markdown
-    Source: [[Raciocínio com Incerteza]], slides 12–14
+    Source: [[Raciocínio com Incerteza]], [slides 12–14](<../../../raw/ENGCIA/slides.pdf#page=12>)
     <!-- /card -->
 
     <!-- card id=engcia-0002 type=cloze tags="engcia drools" -->
@@ -29,7 +29,7 @@ Deck source format — frontmatter, then one block per card:
     <!-- /card -->
 
 Markdown supported in cards: **bold**, *italic*, `code`, $inline$ and $$display$$ math (turned
-into Anki's MathJax), ![](image) (only in .apkg), [[wiki links]] (plain text), line breaks.
+into Anki's MathJax), ![](image) (only in .apkg), [[wiki links]] and links to local files (plain text), line breaks.
 
 Exit codes: 0 ok, 2 bad input (including two different images with the same file name, which Anki
 can't tell apart), 5 genanki missing for --apkg.
@@ -46,6 +46,7 @@ CARD = re.compile(r"<!--\s*card\s+(.*?)-->\s*\n(.*?)\n<!--\s*/card\s*-->", re.S)
 ATTR = re.compile(r'(\w+)=(?:"([^"]*)"|(\S+))')
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
 WIKILINK = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
+LOCAL_LINK = re.compile(r"(?<!!)\[([^\[\]\n]+)\]\((?![a-z][a-z0-9+.-]*:|//)(?:<[^<>\n]+>|(?:[^()\n]|\([^()\n]*\))+)\)", re.I)
 
 
 def read_frontmatter(text):
@@ -79,6 +80,7 @@ def to_html(text, media):
 
     text = IMAGE.sub(image, text)
     text = WIKILINK.sub(lambda m: m.group(2) or m.group(1).split("/")[-1], text)
+    text = LOCAL_LINK.sub(r"\1", text)
     text = html.escape(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
     text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<i>\1</i>", text)

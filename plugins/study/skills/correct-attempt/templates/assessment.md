@@ -53,7 +53,7 @@ questions:
 
 **How to get it right**
 
-… See [[Topic article]] and the summary's section on it.
+… See [[Topic article]], [slide 14](<../../../../../raw/path/to/slides.pdf#page=14>) and the summary's section on it.
 
 | Criterion | Marks | Scored |
 | --- | --- | --- |
