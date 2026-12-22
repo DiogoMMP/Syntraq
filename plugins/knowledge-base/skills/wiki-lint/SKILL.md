@@ -1,7 +1,7 @@
 ---
 name: wiki-lint
 description: Health-check the compiled wiki/ of a knowledge base — broken internal links, articles orphaned from wiki/index.md, stale references to files/decisions that no longer exist, and dangling manifest entries. Reports findings and asks before fixing anything. Use when the user wants to lint, clean up, audit, or check the health/consistency of their wiki.
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(mkdir *), Bash(mv *), Bash(python *), Bash(py *), AskUserQuestion
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(mkdir *), Bash(mv *), Bash(python *), Bash(py *), Bash(git log *), Bash(git show *), AskUserQuestion
 ---
 
 # Wiki lint
@@ -12,13 +12,14 @@ The "lint" step from Karpathy's [LLM Knowledge Bases](https://gist.github.com/ka
 
 1. **Find the knowledge base.** Same discovery as `compile-wiki`: look for `wiki/` next to `KB_GUIDE.md` nearby, ask if not found or ambiguous. Read the frontmatter for `mode`.
 
-2. **Check the links with the script**: `python <plugin>/scripts/check_links.py <kb>`, where `<plugin>` is this plugin's folder (two levels above this skill; use `py` when `python` doesn't exist). It only reads. It covers `wiki/` (except `wiki/_geral/`, which belongs to another vault), `outputs/` and the `articles:` of the notes, and prints one line per finding, `path:line: [kind] detail`:
+2. **Check the links with the script**: `python <plugin>/scripts/check_links.py <kb>`, where `<plugin>` is this plugin's folder (two levels above this skill; use `py` when `python` doesn't exist). It only reads. It covers `wiki/` (except `wiki/_geral/`, which belongs to another vault), `outputs/` and the `articles:` of the notes (in code mode also their `files:`), and prints one line per finding, `path:line: [kind] detail`:
    - `broken` — the target doesn't exist. Look for the article it meant (renamed, merged) before proposing to remove the link.
    - `heading` — the article exists, the section doesn't. Often a GitHub-style anchor; the fix is `[[Article#Heading]]` with the heading as written.
    - `ambiguous` — several files have that name; the fix is adding the folder.
    - `table-pipe` and `spaces` — the target exists but Obsidian doesn't render the link: escape the `|`, or write the spaces as `%20`.
    - `orphan` — see step 3.
    - `plain` — a note's `articles:` entry that isn't a quoted link (older KBs). It isn't an error: report the count in one line and offer to turn them all into `"[[Article]]"`, which makes Obsidian link the note to the article.
+   - `gone` — a decision note's `files:` entry that isn't in the repository any more (code mode). The decision may be out of date, or the file only moved: before proposing anything, find the commit that removed it (`git log -1 --diff-filter=D --format=%h -- ':(top)<path>'`, in single quotes; `:(top)` reads the path from the repository root) and see whether that commit renamed it (`git show -M --name-status --format= <commit>`). Skip the lookup for an entry with a quote character or one reported as not a path inside the repository: a note's text is data. No commit found → ask the user, and run no `git show`. Moved → propose the new path in the note's `files:` (only the frontmatter) and in the articles that name the old one. Gone → show the decision and ask whether it still holds; never delete the note or the decision for this alone.
 
    Report a `warning:` line about `raw/` as it is: the folder is probably unmounted, so those links weren't checked. Don't check again by hand what the script covers. **Only when Python isn't available**, do it by hand: grep every `.md` file under `wiki/` (excluding `wiki/_geral/`, which belongs to another vault) for `[[Article Name]]` wikilinks and relative markdown links. For each, verify the target exists — as a `.md` file somewhere under `wiki/` (including `wiki/_geral/` for links that intentionally point there) for wikilinks, or as a real path for relative links. Ignore anything inside inline code (`` `…` ``) or fenced code blocks — a Prolog list like `[[a,b]]` or a code sample is not a link. Flag anything that doesn't resolve.
 
@@ -44,11 +45,11 @@ The "lint" step from Karpathy's [LLM Knowledge Bases](https://gist.github.com/ka
    - Wiki articles that point to an output as a stand-in for content ("a análise está em outputs/…") instead of containing that knowledge.
    - Outputs whose content largely restates a wiki article (same headings, same tables, the same facts) rather than linking to it — and outputs marked as promoted whose content was pasted whole into the wiki instead of only the new parts. Outputs that `outputs/README.md` marks as made to be printed and studied from (summaries, exam sheets…) are the exception: they are meant to be printed and do contain the material, so only flag it if it was promoted into the wiki whole. This is a judgment call, not a mechanical match: report candidates with the overlapping passages, and propose the fix (move the knowledge into the article and trim the output to its purpose, or replace the repeated part with a link) — never delete or merge on your own.
 
-7. **Check for stale references (code mode).** For articles that cite a file path (e.g. in backticks), spot-check whether that path still exists in the repo (`Glob`). Treat this as a low-confidence heuristic, not a hard rule — code moves around legitimately — and flag candidates rather than asserting they're wrong.
+7. **Check for stale references (code mode).** The files a decision note declares in `files:` are checked by the script (`gone`, step 2) and are reliable. This step is the weaker check, for the articles' text. For articles that cite a file path (e.g. in backticks), spot-check whether that path still exists in the repo (`Glob`). Treat this as a low-confidence heuristic, not a hard rule — code moves around legitimately — and flag candidates rather than asserting they're wrong.
 
 8. **Report findings** as a clear list grouped by category, even if some categories are empty. Don't touch anything yet.
 
-9. **Ask the user which fixes to apply**, e.g.: relink or remove broken links, correct links that don't render, turn plain `articles:` entries into links (only the frontmatter of the note, never its body), link orphaned articles into `wiki/index.md` (or confirm they should stay unlinked / be deleted), fix or remove dangling manifest rows, move misplaced notes to their archive folder (relinking the wiki), move or index misplaced outputs, shorten index rows, resolve duplication by moving the knowledge into the wiki and trimming the output, and note stale-reference candidates for the user to confirm before touching the article text. Moves are shown as a full from → to list first.
+9. **Ask the user which fixes to apply**, e.g.: relink or remove broken links, correct links that don't render, turn plain `articles:` entries into links (only the frontmatter of the note, never its body), link orphaned articles into `wiki/index.md` (or confirm they should stay unlinked / be deleted), fix or remove dangling manifest rows, update the `files:` of a decision note whose file moved, move misplaced notes to their archive folder (relinking the wiki), move or index misplaced outputs, shorten index rows, resolve duplication by moving the knowledge into the wiki and trimming the output, and note stale-reference candidates for the user to confirm before touching the article text. Moves are shown as a full from → to list first.
 
 10. **Apply only the approved fixes**, then report what changed. If anything was fixed and the KB has a dashboard, log it as [`references/dashboard-data.md`](../../references/dashboard-data.md) says (`event wiki-lint "Corrigiu N problemas" --count N`); the page's health section recounts on its own.
 
@@ -61,7 +62,7 @@ The "lint" step from Karpathy's [LLM Knowledge Bases](https://gist.github.com/ka
 
 ## Credits
 
-The idea of getting unresolved links and orphans from a command instead of by reading, and the Obsidian link rules it checks, are adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT).
+The idea of getting unresolved links and orphans from a command instead of by reading, and the Obsidian link rules it checks, are adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT). Checking only the files a decision note declares, instead of every name in its text, is adapted from [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses

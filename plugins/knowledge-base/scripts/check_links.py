@@ -4,7 +4,8 @@
   python <plugin>/scripts/check_links.py [<kb>]     <kb> defaults to the current folder
 
 Reads every .md under wiki/ and outputs/, and only the frontmatter `articles:`
-of the notes (a note's body is never rewritten, so its links are not findings).
+and, in a code-mode KB inside a git repository, `files:` of the notes (a note's
+body is never rewritten, so its links are not findings).
 wiki/_geral/ belongs to another vault: links may point there, it isn't checked.
 Code blocks, inline code and formulas are ignored.
 
@@ -17,6 +18,7 @@ Prints one finding per line, `path:line: [kind] detail`, then a summary:
   spaces      [text](a path.md): a path with spaces needs %20 or <...>
   orphan      an article linked from neither wiki/index.md nor another article
   plain       a note's `articles:` entry that isn't a quoted "[[Article]]"
+  gone        a note's `files:` entry that isn't in the repository any more
 
 Exit code: 0 when the check ran (with or without findings), 2 when it couldn't.
 """
@@ -37,6 +39,8 @@ WIKILINK = re.compile(r"\[\[([^\[\]\n]+)\]\]")
 MD_LINK = re.compile(r"(?<!\])\]\((<[^<>\n]+>|(?:[^()\n]|\([^()\n]*\))+)\)")
 TITLE = re.compile(r"""\s+(?:"[^"]*"|'[^']*')\s*$""")
 SCHEME = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
+# A note or a file name must not drive the terminal or reorder the line it is printed on.
+UNPRINTABLE = re.compile("[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 SOURCE_FILE = re.compile(r"\.(?:pdf|docx?|pptx?|xlsx?|png|jpe?g|svg)$", re.I)
 
 
@@ -128,8 +132,15 @@ class Vault:
         return last[1:].casefold() in blocks if last.startswith("^") else anchor(last) in heads
 
 
-def note_articles(text: str):
-    """(line, raw value) of each `articles:` entry in a note's frontmatter."""
+def uncommented(value: str) -> str:
+    """`value` without a trailing YAML comment; a # inside quotes or a name is not one.
+    A quote opens a string only where a value starts, so the one in `it's.py` doesn't."""
+    return re.sub(r"""((?<![^\[,\s])(?:"[^"]*"|'[^']*'))|(?:^|\s+)#.*$""", lambda m: m[1] or "", value)
+
+
+def note_entries(text: str, field: str):
+    """(line, raw value) of each entry of `field` in a note's frontmatter; `files` entries lose their comments."""
+    clean = uncommented if field == "files" else str
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
         return
@@ -137,10 +148,10 @@ def note_articles(text: str):
     for n, line in enumerate(lines[1:], 2):
         if line.strip() == "---":
             return
-        m = re.match(r"^articles:\s*(.*)$", line)
+        m = re.match(rf"^{re.escape(field)}:\s*(.*)$", line)
         if m:
             inside = True
-            value = m[1].strip()
+            value = clean(m[1].strip())
             if value.startswith("[") and value.endswith("]") and not value.startswith("[["):
                 for v in re.findall(r"""\"[^\"]*\"|'[^']*'|\[\[[^\]]*\]\]|[^,]+""", value[1:-1]):
                     if v.strip():
@@ -148,9 +159,23 @@ def note_articles(text: str):
             elif value:
                 yield n, value
         elif inside and re.match(r"^\s*-\s+\S", line):
-            yield n, line.strip()[1:].strip()
+            yield n, clean(line.strip()[1:].strip())
         elif re.match(r"^\S", line):
             inside = False
+
+
+def repo_root(kb: Path) -> Path | None:
+    """The git repository (or worktree, where .git is a file) that holds the KB."""
+    return next((p for p in (kb, *kb.parents) if (p / ".git").exists()), None)
+
+
+def outside(value: str) -> bool:
+    """Whether a `files:` entry is not a path inside the repository."""
+    path = value.replace("\\", "/")
+    if path.startswith(("/", "~")) or re.match(r"^[A-Za-z]:", path):
+        return True
+    path = os.path.normpath(path).replace("\\", "/")
+    return path == ".." or path.startswith("../")
 
 
 def check(kb: Path) -> tuple[list, dict]:
@@ -228,10 +253,13 @@ def check(kb: Path) -> tuple[list, dict]:
                     findings.append((show(p), n, "spaces", f"({target})"))
                 follow(p, n, f"({target})", [found] if found else [], fragment, False)
 
+    guide = kb / "KB_GUIDE.md"
+    root = repo_root(kb) if guide.is_file() and frontmatter(load(guide)).get("mode") == "code" else None
     for p in walk(kb / "notes"):
         if p.suffix.lower() != ".md" or p.name.lower() == "readme.md":
             continue
-        for n, value in note_articles(load(p)):
+        note = load(p)
+        for n, value in note_entries(note, "articles"):
             info["links"] += 1
             quoted = value[:1] in "\"'" and value[-1:] == value[:1]
             inner = value.strip("\"'")
@@ -241,6 +269,14 @@ def check(kb: Path) -> tuple[list, dict]:
             name = re.split(r"\\?\||#", link[1] if link else inner)[0]
             if not vault.wikilink(name, p) and not vault.path(name, p):
                 findings.append((show(p), n, "broken", value))
+        for n, value in note_entries(note, "files") if root else ():
+            value = value.strip("\"'")
+            if not value:
+                continue
+            if outside(value):          # never looked up on disk
+                findings.append((show(p), n, "gone", f"{value} (not a path inside the repository)"))
+            elif not (root / value).exists() and not vault.same_name(root / value):
+                findings.append((show(p), n, "gone", value))
 
     for p in docs:
         if p.is_relative_to(wiki) and p.name.lower() not in SPECIAL and p not in linked:
@@ -262,7 +298,7 @@ def main(argv=None) -> int:
             stream.reconfigure(encoding="utf-8")
     findings, info = check(kb)
     for path, line, kind, detail in findings:
-        print(f"{path}:{line}: [{kind}] {detail}")
+        print(UNPRINTABLE.sub("?", f"{path}:{line}: [{kind}] {detail}"))
     if info["raw_skipped"]:
         print(f"warning: raw/ is missing or empty (an unmounted folder?); {info['raw_skipped']} links into it were not checked")
     kinds = ", ".join(f"{k} {n}" for k, n in sorted(Counter(f[2] for f in findings).items())) or "no problems"
