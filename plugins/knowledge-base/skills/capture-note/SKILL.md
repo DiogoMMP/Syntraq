@@ -33,6 +33,8 @@ Frictionless note-taking: write down a thought now, let `compile-wiki` organize 
 
    Add an optional `kind:` when it's evident from what the user said — don't ask for it: `thought` (the default, left out), `decision` when they're recording something decided ("decidimos X por causa de Y"), `question` for something still open.
 
+   **A decision keeps what was ruled out.** When the user said what they decided against, put it after the decision on a line of its own, `Descartado: <what> — <why>` (in the language of the note), one per alternative. In a code-mode KB, add `files:` to the frontmatter with the files the decision is about, when they are evident, one per line, relative to the repository root (`- src/api/client.ts`): only files or folders you checked exist, never a line number. Don't ask for either, and never invent a reason.
+
    **Research-mode KBs** (`mode: research` in `KB_GUIDE.md`) also have two more kinds and two more fields, again only when evident:
    - `kind: ai-response` when the text is pasted from an AI, with `from:` naming which AI.
    - `kind: message` when it's something another person sent or said — a teacher, an expert, a colleague ("o perito respondeu…", "o professor disse…"), with `from:` naming who (a role is enough, e.g. `from: perito`).
@@ -45,6 +47,10 @@ Frictionless note-taking: write down a thought now, let `compile-wiki` organize 
 - Write the note without hard line breaks — one paragraph or list item per line, however long; pasted text (an AI answer, a message) keeps its own line breaks.
 - Don't organize, categorize, or cross-link here — that's `compile-wiki`'s job when it runs later. This skill only captures.
 - Don't touch any other file in `notes/` or anything in `wiki/`.
+
+## Credits
+
+Keeping with a decision what was ruled out and the files it is about is adapted from [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses

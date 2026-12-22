@@ -13,6 +13,8 @@ Scratch notes — one file per note, not one growing file. Drop a thought here w
 ---
 status: pending
 kind: decision
+files:
+  - src/api/client.ts
 ---
 
 Whatever you want to write, unstructured.
@@ -20,6 +22,7 @@ Whatever you want to write, unstructured.
 
 - `status` — `pending` until `compile-wiki` processes it.
 - `kind` (optional) — `thought` (default), `decision` (something decided, and why) or `question` (something still open).
+- `files` (optional) — for a decision, the files it is about, relative to the repository root. `wiki-lint` tells you when one of them is gone.
 
 After `compile-wiki` processes a note, it rewrites the frontmatter and moves the file to its archive folder:
 
