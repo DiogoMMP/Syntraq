@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Syntraq — Power up your agents. Diogo Pereira's agent plugins for git, development, documentation, knowledge bases and study.",
-    "version": "1.3.0"
+    "version": "2.0.0"
   },
   "plugins": [
     {
       "name": "git-workflow",
       "source": "./plugins/git-workflow",
-      "description": "Conventional Commits with GitFlow (commit-push), pull requests from the repo template (create-pr), a parallel code-analyst with a refuter, address-bot-review, review-pr to review and comment on a pull request, and release-notes to write changelogs anyone can read.",
+      "description": "Conventional Commits with GitFlow (commit-push), pull requests from the repo template (create-pr), a parallel code-analyst with a refuter, address-review to answer the reviews of bots and colleagues, review-pr to review and comment on a pull request, plan-issues to plan and create GitHub issues or Jira tasks, and release-notes to write changelogs anyone can read.",
       "category": "development"
     },
     {

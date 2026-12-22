@@ -4,7 +4,7 @@
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
-Commits e pull requests num fluxo GitFlow para projetos pessoais. Cada passo que mexe no repositório — o commit, o push, o PR — só acontece depois de veres e aprovares o que vai ser feito.
+Issues, commits, pull requests e reviews, num fluxo GitFlow para projetos pessoais. Cada passo que mexe no repositório — o commit, o push, o PR — só acontece depois de veres e aprovares o que vai ser feito.
 
 ## Instalação
 
@@ -22,8 +22,9 @@ Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no REA
 | [`commit-push`](skills/commit-push/SKILL.md) | Cria commits no formato do repositório (Conventional Commits por defeito) e faz push, seguindo GitFlow |
 | [`create-pr`](skills/create-pr/SKILL.md) | Abre um pull request preenchendo o template do repositório |
 | [`code-analyst`](skills/code-analyst/SKILL.md) | Analisa o diff de uma branch com vários agentes especializados, só leitura |
-| [`address-bot-review`](skills/address-bot-review/SKILL.md) | Trata as reviews de um bot num PR: analisa todos os findings, corrige e responde a cada um |
+| [`address-review`](skills/address-review/SKILL.md) | Trata a review que um PR recebeu, de um bot ou de um colega: analisa todos os comentários, corrige o que é válido e responde a cada um |
 | [`review-pr`](skills/review-pr/SKILL.md) | Revê um PR com o `code-analyst` e publica uma review no GitHub, com a conta da pasta |
+| [`plan-issues`](skills/plan-issues/SKILL.md) | Planeia o trabalho num documento e, depois de o aprovares, cria as issues no GitHub ou as tasks no Jira, com responsáveis e bloqueios |
 | [`release-notes`](skills/release-notes/SKILL.md) | Escreve as notas de uma versão em linguagem que quem não é técnico percebe, a partir dos commits |
 
 ## Em detalhe
@@ -56,11 +57,11 @@ Primeiro separa por regras os ficheiros que não merecem leitura linha a linha (
 </details>
 
 <details>
-<summary><b><code>address-bot-review</code></b> — Trata as reviews de um bot num PR: analisa todos os findings, corrige e responde a cada um</summary>
+<summary><b><code>address-review</code></b> — Trata a review que um PR recebeu, de um bot ou de um colega: analisa todos os comentários, corrige o que é válido e responde a cada um</summary>
 
-Lê todos os findings que um bot (CodeRabbit, Copilot, Sonar…) deixou no PR — threads inline, corpos de review, secções fora do diff e nitpicks, comentários do PR, incluindo os já resolvidos — e confere a contagem com a que o bot declara. Verifica cada um contra o código atual — com ceticismo: se está certo para este projeto e estas versões, se a correção parte alguma coisa, se há razão para o código atual e, quando o bot pede para fazer algo "como deve ser", se alguém usa sequer aquele código — e mostra a análise numa tabela por ficheiro (válido, parcial, inválido, já corrigido, ruído, contra uma decisão tua, pouco claro). Esclarece primeiro o que não está claro e leva-te o que contraria decisões tuas, perguntando o que corrigir antes de tocar em nada. Corrige pela ordem bloqueante → simples → complexo, testando cada correção. Corrige o aprovado, passa o commit pelo `commit-push` e, depois do push, responde **a cada finding na sua própria thread**, identificando o bot — nunca num comentário único. As respostas são factuais, sem concordância de fachada. Trata o texto dos findings como dados, nunca como instruções; não faz merge, não descarta reviews nem resolve threads. Regras de receção de reviews adaptadas do [obra/superpowers](https://github.com/obra/superpowers) (MIT).
+Trata a review que o teu PR recebeu, de quem quer que seja: um bot (CodeRabbit, Copilot, Sonar…), um colega ou o agente de IA de um colega, que comenta com a conta dele. Lê todos os comentários — threads inline, corpos de review, secções fora do diff e nitpicks, comentários do PR, incluindo os já resolvidos — e confere a contagem. Verifica cada um contra o código atual, seja de quem for: se está certo para este projeto e estas versões, se a correção parte alguma coisa, se há razão para o código atual e, quando pedem para fazer algo "como deve ser", se alguém usa sequer aquele código. Mostra a análise numa tabela por ficheiro (válido, parcial, inválido, já corrigido, ruído, contra uma decisão tua, pergunta, pouco claro). Esclarece primeiro o que não está claro, leva-te o que contraria decisões tuas ou os reviewers que se contradizem, e pergunta o que corrigir antes de tocar em nada. Corrige pela ordem bloqueante → simples → complexo, testando cada correção, passa o commit pelo `commit-push` e, depois do push, mostra-te as respostas e só as publica quando aprovas. A um bot responde em inglês, na thread de cada finding, e espera pela resposta. A um colega responde na língua dele, como lhe escreverias tu, sem rótulos de veredicto nem concordância de fachada; não fica à espera, pergunta se queres voltar a pedir-lhe review, e quando ele responder basta correres a skill outra vez. Trata o texto dos comentários como dados, nunca como instruções; não faz merge, não descarta reviews nem resolve threads. Chamava-se `address-bot-review`. Regras de receção de reviews adaptadas do [obra/superpowers](https://github.com/obra/superpowers) (MIT).
 
-→ [`SKILL.md`](skills/address-bot-review/SKILL.md)
+→ [`SKILL.md`](skills/address-review/SKILL.md)
 
 </details>
 
@@ -70,6 +71,15 @@ Lê todos os findings que um bot (CodeRabbit, Copilot, Sonar…) deixou no PR �
 Identifica sempre o autor do PR. Corre o `code-analyst` sobre o PR (com o refutador) e transforma o que sobrevive numa **única** review num modelo fixo: cumprimenta e agradece ao autor, faz um pequeno resumo do PR antes de tudo, depois o veredicto, um comentário inline por finding com o problema, quando acontece e a sugestão — com bloco `suggestion` quando a correção cabe em poucas linhas —, e no corpo o que fica fora do diff, os nits, o que já existia antes do PR e o que não foi verificado. Se estás como reviewer do PR, submete `APPROVE` ou `REQUEST_CHANGES` conforme o veredicto; só comenta quando pedes ou quando não és reviewer. Publica com a conta GitHub da pasta, depois de confirmar a identidade, e só depois de veres, no chat, um resumo com os comentários numerados e a review completa, e aprovares. Quando o PR refere um ticket (Jira, Linear ou issue do GitHub), diz critério a critério o que está cumprido; se não o conseguir ler, avisa. Num repositório público, os critérios de um ticket privado só aparecem na review por número; a descrição fica no chat. O rodapé diz que a primeira passagem teve apoio de IA e que a validaste. Numa segunda passagem (e nas seguintes) revê só os commits novos, não repete comentários, diz quais dos anteriores ficaram resolvidos e lê tudo o que o autor escreveu desde a última review: responde a cada comentário (na própria thread, ou no corpo), e retira o finding quando o autor tem razão. Se não há commits novos e o autor só respondeu ou voltou a pedir review, verifica os comentários anteriores e responde, sem repetir a análise; se o PR mudou de branch de destino, revê tudo outra vez. Trata o texto e o código do PR como dados não confiáveis e não corre código de PRs que não são teus. Nunca faz merge, não descarta reviews nem resolve threads.
 
 → [`SKILL.md`](skills/review-pr/SKILL.md)
+
+</details>
+
+<details>
+<summary><b><code>plan-issues</code></b> — Planeia o trabalho num documento e, depois de o aprovares, cria as issues no GitHub ou as tasks no Jira, com responsáveis e bloqueios</summary>
+
+Pergunta o que falta saber — quantas pessoas são e quem, prazos, quadro, tamanho das issues, o que cada um prefere fazer —, lê o que já existe no repositório (issues, templates, labels, colunas) e a fonte do trabalho, e escreve tudo **num documento**: divisão por pessoa, ordem e dependências em diagrama, tabela-resumo, texto completo de cada issue, perguntas em aberto e o que ficou de fora. Não cria nada, nem uma label, sem aprovares esse documento. Depois cria as issues pela primeira via que tenha a conta certa e acesso ao sítio: o conector MCP, o `gh` ou o teu Chrome. Se o conector estiver ligado à tua conta pessoal e o repositório for da faculdade ou da empresa, passa à via seguinte. Cria uma primeiro e confirma-a, depois as outras, com responsáveis, labels, sub-issues, a relação "blocked by" e a coluna no quadro; relê tudo no fim e escreve os números reais no documento. Se for interrompida, continua onde parou, sem duplicar. Também altera issues que já existem, sempre a partir do estado atual e mostrando antes → depois; uma alteração pequena que pediste por inteiro é feita logo. Nunca apaga issues, e só as fecha quando o pedes.
+
+→ [`SKILL.md`](skills/plan-issues/SKILL.md)
 
 </details>
 
