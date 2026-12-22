@@ -1,7 +1,7 @@
 ---
 name: compile-wiki
 description: Compile/update the markdown wiki/ of a knowledge base created by the knowledge-base skill — research mode (summarize raw/ sources into concept articles) or code mode (fold notes/, git commits, GitHub issues, and pull requests into decision/subsystem articles, plus regenerate an always-current wiki/Estrutura.md project structure and domain-model overview). Cross-links articles and keeps wiki/index.md current. Use when the user wants to compile, refresh, sync, or update their wiki, process newly added sources/notes, or asks to "run the ingest".
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(find *), Bash(mkdir *), Bash(mv *), Bash(git log *), Bash(git show *), Bash(git rev-parse *), Bash(gh repo view *), Bash(gh issue list *), Bash(gh pr list *), AskUserQuestion
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(find *), Bash(mkdir *), Bash(mv *), Bash(git log *), Bash(git show *), Bash(git rev-parse *), Bash(gh repo view *), Bash(gh issue list *), Bash(gh pr list *), Bash(python *), Bash(py *), AskUserQuestion
 ---
 
 # Compile wiki
@@ -43,7 +43,7 @@ d. **Process pending notes** (skip if there's no `notes/` folder). Notes are the
      - `ai-response` is **unverified**: attribute it to `from:` (e.g. "segundo o ChatGPT") and never state it as fact unless a `raw/` source backs it up, in which case cite that source.
      - `question` goes under the open questions of that concept.
    - Write in the KB's `language` (or the note's own, if `language` isn't set); technical terms stay as-is.
-   - Rewrite the note's frontmatter to `status: compiled`, `compiled: <today's date>`, and `articles:` listing what it fed (keep `kind`, `from` and `source`). Leave the body untouched.
+   - Rewrite the note's frontmatter to `status: compiled`, `compiled: <today's date>`, and `articles:` listing what it fed, one quoted link per line (`- "[[Article Name]]"`), so Obsidian links the note to them (keep `kind`, `from` and `source`). Leave the body untouched.
    - **Archive it**: move the file to `notes/<area>/`, where `<area>` is the wiki area folder of the main article it fed (`general/` — in the KB's language — if it fits no area; `notes/compiled/` if the wiki has no area folders at all). Create the folder if needed. Cite the note from the wiki by its archived path, e.g. `[nota](../../notes/<area>/<file>.md)` (relative to the article).
    - **Older KBs**: notes at the top of `notes/` that already say `status: compiled` were compiled before archiving existed. Don't reprocess them; list them in the report and offer to move each to its area (from its `articles:`), fixing the wiki links that cite it — only on a yes.
 
@@ -60,7 +60,7 @@ b. **Process pending notes.** Same inbox rule as research mode: glob `notes/*.md
    - Read it. Decide which existing wiki article (by decision/subsystem) it belongs to, or whether it warrants a new one.
    - Write or update that article: synthesize the note's content into it, don't paste it verbatim. Cross-link related articles with `[[Article Name]]` (link into `wiki/_geral/` when the concept already lives there). Write in the language the note itself is written in (same rule as research mode) — technical terms stay as-is.
    - A `kind: decision` note (e.g. from `adr-new`) feeds the article for that decision or subsystem as a recorded decision, with its context and consequences.
-   - Rewrite the note's frontmatter to `status: compiled`, `compiled: <today's date>`, and `articles:` listing what it fed. Leave the note's body untouched.
+   - Rewrite the note's frontmatter to `status: compiled`, `compiled: <today's date>`, and `articles:` listing what it fed, one quoted link per line (`- "[[Article Name]]"`), so Obsidian links the note to them. Leave the note's body untouched.
    - Archive it exactly as in research mode (`notes/<area>/`, or `notes/compiled/` when the wiki has no area folders), citing it by its archived path; same handling for older notes already compiled at the top level.
 
 c. **Walk repo activity since the last compile.** Read `last_compiled_at` from `KB_GUIDE.md`'s frontmatter.
@@ -119,7 +119,7 @@ c. **Apply it** (after the yes), keeping each area the same in all three trees:
 
 d. Never touch `raw/` itself, and never delete an area that still has content: an area left empty by the move is removed only after listing it in the plan.
 
-5. **Refresh `wiki/index.md`** once everything pending is processed: make sure every concept/article is listed and grouped sensibly, and remove stale entries for articles that no longer exist.
+5. **Refresh `wiki/index.md`** once everything pending is processed: make sure every concept/article is listed and grouped sensibly, and remove stale entries for articles that no longer exist. Then check the links: `python <plugin>/scripts/check_links.py <kb>`, where `<plugin>` is this plugin's folder (two levels above this skill; use `py` when `python` doesn't exist). Fix the findings in what this run wrote or edited; count the others in the report and suggest `wiki-lint`, without touching them. With no Python, check the links you wrote yourself.
 
 6. **Report back**: what was processed (sources/notes/commits/issues/PRs), which articles were created vs. updated vs. trimmed or removed because a source/note was deleted, and flag anything skipped (unreadable formats, datasets too large to read directly — research mode may need a dedicated tool in `tools/` instead; or issues/PRs skipped because `gh` wasn't usable). In code mode, confirm `wiki/Estrutura.md` was refreshed.
 
@@ -127,6 +127,7 @@ d. Never touch `raw/` itself, and never delete an area that still has content: a
 
 ## Notes
 
+- Links, frontmatter links and callouts follow [`references/obsidian-markdown.md`](../../references/obsidian-markdown.md): read it before writing the first article of a run.
 - Write every article without hard line breaks: one paragraph, list item or table row per line, however long — Obsidian wraps lines. Breaks only between blocks and inside code blocks.
 - Safe to re-run any time — only what's pending (or deleted) gets touched. Deletions are never applied without showing the affected articles and getting a yes first.
 - No RAG/vector DB needed at small-to-medium scale: the index files plus direct reads of relevant articles are enough context to work from.
@@ -137,6 +138,10 @@ d. Never touch `raw/` itself, and never delete an area that still has content: a
 - Never write into `wiki/_geral/` — it's a directory link into a general vault maintained by its own `compile-wiki` run. Read and link to it, don't edit through it.
 - `gh` is optional for code mode: if it's not installed/authenticated or there's no GitHub remote, still process notes and git log — don't block the whole run on it.
 - Language is not fixed by this skill or by the English `SKILL.md`/README files of this plugin — those document the tool, not the wiki it produces. The wiki follows the source material (see step 4's language rule); once a KB has settled on one, stay consistent across articles rather than drifting per session.
+
+## Credits
+
+The Obsidian link and callout rules in `references/obsidian-markdown.md` are adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses

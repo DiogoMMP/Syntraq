@@ -24,6 +24,8 @@ Conventions for any LLM session working in this directory. Lighter variant of An
 
 ## Ground rules
 
+- Links follow Obsidian: `[[Article]]` between notes, `[[Article#Heading]]` to a section with the heading as written, `[[Article\|text]]` inside a table, and in quotes in the frontmatter (`"[[Article]]"`). An alias isn't a link target.
+- Callouts are for what must not be missed, always with the same meaning: `[!warning]` a common mistake or sources that disagree, `[!example]` a worked example, `[!question]` something open, `[!note]` a side remark.
 - The wiki is written and maintained by the LLM. You view it, you don't hand-edit it.
 - Keep `wiki/index.md` accurate — it's the entry point for every future session.
 - A note is done once `compile-wiki` marks it `status: compiled` and moves it to its archive folder — keep it there as a record, don't delete it.

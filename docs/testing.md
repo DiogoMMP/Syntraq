@@ -1,6 +1,6 @@
 # Testes
 
-O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releases, do `run_evals.py`, do leitor de sessões e do gerador de manifestos, confirma os manifestos gerados e corre o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
+O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releases, do `run_evals.py`, do leitor de sessões, do verificador de links e do gerador de manifestos, confirma os manifestos gerados e corre o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
 
 ## Verificações
 
@@ -10,6 +10,7 @@ O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releas
 - **Salto de versão** — `python scripts/lint_skills.py --base origin/main` exige que cada plugin alterado desde a base (exceto o `README.md` e a pasta `evals/` do plugin) tenha uma versão maior, que o Syntraq suba quando algum plugin sobe, e que a secção de topo do `CHANGELOG.md` liste cada plugin subido com a versão nova. O CI corre-o nos PRs; o hook não.
 - **Testes do lint** — `python scripts/test_lint_skills.py`.
 - **Leitor de sessões** — `python scripts/test_session_timeline.py` testa `plugins/dev-tools/scripts/session_timeline.py`, que a `diagnose-session` usa para ler as sessões do Claude Code.
+- **Verificador de links** — `python scripts/test_check_links.py` testa `plugins/knowledge-base/scripts/check_links.py`, que a `wiki-lint` e a `compile-wiki` usam para verificar os links de uma KB.
 - **Tags e releases** — `python scripts/release.py` mostra a tag e a GitHub Release de cada versão do Syntraq que a Action `release` criaria (`--publish` cria-as); os testes do script são `python scripts/test_release.py`.
 - **Script dos evals** — `python scripts/test_run_evals.py` testa o `scripts/run_evals.py` com um `claude` simulado: não corre evals nem gasta créditos.
 - **Hook de pre-commit** — confirma os manifestos gerados e corre o lint antes de cada commit. Ativa-o uma vez por clone com `git config core.hooksPath .githooks`.

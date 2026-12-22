@@ -29,7 +29,7 @@ status: compiled
 kind: decision
 compiled: 2026-08-02
 articles:
-  - Some Article Name
+  - "[[Some Article Name]]"
 ---
 ```
 
