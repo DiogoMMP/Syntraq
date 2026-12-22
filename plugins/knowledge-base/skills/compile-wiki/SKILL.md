@@ -29,7 +29,7 @@ c. For each pending source:
    - Read it in full. For very large files, read enough to summarize accurately and note in `wiki/sources.md` that it was only partially read.
    - Decide which existing concept article it belongs to, or whether it warrants a new one. Prefer extending an existing article over fragmenting the wiki.
    - A new article goes in the wiki area that matches the source's place in `raw/` — usually its top-level folder (`raw/ENGCIA/…` → `wiki/ENGCIA/`), or the area the existing articles about it already use. `raw/` has no rules, so when the path doesn't make the area clear, ask instead of guessing; create the area folder only when it's genuinely new.
-   - Write or update that concept article under `wiki/`: synthesize, don't copy-paste. Cite the source back with a relative link into `raw/` (e.g. `[source](../raw/paper.pdf)`).
+   - Write or update that concept article under `wiki/`: synthesize, don't copy-paste. Cite the source back with a relative link into `raw/` (e.g. `[source](../raw/paper.pdf)`). When a statement, formula or example comes from one place in a PDF, link that page (`[slide 14](<../raw/slides.pdf#page=14>)`), counting the pages of the file.
    - **Write in the language of the source material**, not the language of this instruction file or of the chat. If sources are mixed, match whichever language dominates this KB's sources so far (check `wiki/sources.md` / existing articles) rather than switching per-source; ask the user once, on the first source, if it's genuinely ambiguous. Keep technical/domain terms, proper nouns, API and library names, and established jargon in their original language even when the surrounding prose is translated — don't force a translation nobody in the field uses.
    - Cross-link related articles with Obsidian-style `[[Article Name]]` links. If a concept already has an article in `wiki/_geral/`, link there (`[[_geral/Article Name]]`) instead of duplicating it.
    - Embed any associated images from `raw/` with a relative markdown image link — don't copy the bytes.
@@ -127,7 +127,7 @@ d. Never touch `raw/` itself, and never delete an area that still has content: a
 
 ## Notes
 
-- Links, frontmatter links and callouts follow [`references/obsidian-markdown.md`](../../references/obsidian-markdown.md): read it before writing the first article of a run.
+- Links (PDF pages included), callouts and `aliases:` follow [`references/obsidian-markdown.md`](../../references/obsidian-markdown.md): read it before writing the first article of a run. It applies to the articles this run creates or edits for another reason; never go through the rest of the wiki to add page links or aliases.
 - Write every article without hard line breaks: one paragraph, list item or table row per line, however long — Obsidian wraps lines. Breaks only between blocks and inside code blocks.
 - Safe to re-run any time — only what's pending (or deleted) gets touched. Deletions are never applied without showing the affected articles and getting a yes first.
 - No RAG/vector DB needed at small-to-medium scale: the index files plus direct reads of relevant articles are enough context to work from.
@@ -141,7 +141,7 @@ d. Never touch `raw/` itself, and never delete an area that still has content: a
 
 ## Credits
 
-The Obsidian link and callout rules in `references/obsidian-markdown.md` are adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT).
+The Obsidian link, callout and alias rules in `references/obsidian-markdown.md` are adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses

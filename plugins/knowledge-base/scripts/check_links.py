@@ -29,7 +29,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote
 
-from dashboard import key, obsidian_vault, read, walk
+from dashboard import frontmatter, key, obsidian_vault, read, walk
 
 SPECIAL = {"readme.md", "index.md", "sources.md", "estrutura.md"}   # never orphans
 NOT_A_MAP = {"readme.md", "sources.md"}    # a link from these doesn't rescue an orphan
@@ -73,6 +73,7 @@ class Vault:
         self.by_name = defaultdict(list)
         self.anchors = {}
         self.listing = {}
+        self.aliases = None
         for p in walk(self.root):
             self.by_name[key(p.name)].append(p)
 
@@ -91,6 +92,16 @@ class Vault:
         if "/" in wanted:
             hits = [p for p in hits if ("/" + key(p.as_posix())).endswith("/" + wanted)]
         return hits
+
+    def alias(self, link: str) -> str:
+        """The article that lists a broken link's name in `aliases:`, if any."""
+        if self.aliases is None:
+            self.aliases = {}
+            for p in walk(self.kb / "wiki"):
+                names = frontmatter(read(p)).get("aliases") if p.suffix.lower() == ".md" else None
+                for a in [names] if isinstance(names, str) else names or []:
+                    self.aliases.setdefault(key(str(a)), p.stem)
+        return self.aliases.get(key(re.split(r"\\?\||#", link.strip("[]"))[0]), "")
 
     def path(self, target: str, source: Path) -> Path | None:
         """A relative link: from the file itself, the KB or the vault root."""
@@ -172,7 +183,9 @@ def check(kb: Path) -> tuple[list, dict]:
 
     def follow(source: Path, line: int, text: str, hits: list, fragment: str, by_name: bool):
         if not hits:
-            findings.append((show(source), line, "broken", text))
+            owner = vault.alias(text) if by_name else None
+            hint = f" ({owner} has it as an alias: write [[{owner}|...]])" if owner else ""
+            findings.append((show(source), line, "broken", text + hint))
             return
         if len(hits) > 1 and by_name:
             places = ", ".join(sorted(os.path.relpath(p, kb).replace("\\", "/") for p in hits)[:4])

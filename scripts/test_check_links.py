@@ -80,6 +80,11 @@ class CheckLinks(unittest.TestCase):
         self.write("wiki/Y/B.md", "")
         self.assertEqual(self.in_a("[[B]] [[Y/B]]"), [(1, "ambiguous")])
 
+    def test_a_broken_link_to_an_alias_says_whose_it_is(self):
+        self.write("wiki/X/B.md", "---\naliases:\n  - AHP\n---\n")
+        self.write("wiki/X/A.md", "[[ahp]]")
+        self.assertEqual(cl.check(self.kb)[0], [("wiki/X/A.md", 1, "broken", "[[ahp]] (B has it as an alias: write [[B|...]])")])
+
     def test_orphan(self):
         self.write("wiki/X/C.md", "[[C]]")
         self.write("wiki/sources.md", "[[C]]")
