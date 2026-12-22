@@ -10,47 +10,47 @@ As tuas notas aproveitam melhor o Obsidian: as fontes abrem o PDF no slide certo
 
 #### knowledge-base
 
-- **Uma knowledge base nova já nasce com as regras de links e destaques.** Ficam no guia que qualquer agente lê antes de escrever nela.
+- **Uma knowledge base nova já nasce com as regras de links e destaques.** Ficam no guia que qualquer agente lê antes de escrever nela. (#47)
 
 #### compile-wiki
 
-- **As fontes abrem o PDF na página certa.** Quando uma afirmação, fórmula ou exemplo vem de um slide, o link leva-te a esse slide, e não ao início do ficheiro.
-- **Encontras um artigo pela sigla.** Os artigos novos ou editados guardam os outros nomes por que são conhecidos (por exemplo, AHP), e a pesquisa rápida do Obsidian encontra-os.
-- **As notas compiladas ficam ligadas aos artigos no Obsidian.** Antes, a nota guardava só o nome do artigo em texto; agora guarda um link, que podes abrir.
-- **Os links e os destaques seguem regras fixas.** Cada tipo de destaque tem sempre o mesmo significado: aviso, exemplo, pergunta em aberto ou nota à parte. Os artigos que já tens não são reescritos por causa disto.
-- **Confirma os links do que acabou de escrever.** Corrige os que falham e diz-te quantos problemas mais antigos existem, sem lhes mexer.
+- **As fontes abrem o PDF na página certa.** Quando uma afirmação, fórmula ou exemplo vem de um slide, o link leva-te a esse slide, e não ao início do ficheiro. (#47)
+- **Encontras um artigo pela sigla.** Os artigos novos ou editados guardam os outros nomes por que são conhecidos (por exemplo, AHP), e a pesquisa rápida do Obsidian encontra-os. (#47)
+- **As notas compiladas ficam ligadas aos artigos no Obsidian.** Antes, a nota guardava só o nome do artigo em texto; agora guarda um link, que podes abrir. (#47)
+- **Os links e os destaques seguem regras fixas.** Cada tipo de destaque tem sempre o mesmo significado: aviso, exemplo, pergunta em aberto ou nota à parte. Os artigos que já tens não são reescritos por causa disto. (#47)
+- **Confirma os links do que acabou de escrever.** Corrige os que falham e diz-te quantos problemas mais antigos existem, sem lhes mexer. (#47)
 
 #### wiki-lint
 
-- **Verifica todos os links de uma vez, sem o Obsidian aberto.** Encontra links partidos, secções que não existem, nomes repetidos, artigos a que nada liga e links que o Obsidian não mostra bem. Precisa do Python; sem ele, a verificação continua a ser feita pelo agente.
-- **Propõe converter as notas antigas.** Se tens notas com o nome do artigo em texto simples, oferece-se para as passar a links, sem tocar no que escreveste.
+- **Verifica todos os links de uma vez, sem o Obsidian aberto.** Encontra links partidos, secções que não existem, nomes repetidos, artigos a que nada liga e links que o Obsidian não mostra bem. Precisa do Python; sem ele, a verificação continua a ser feita pelo agente. (#47)
+- **Propõe converter as notas antigas.** Se tens notas com o nome do artigo em texto simples, oferece-se para as passar a links, sem tocar no que escreveste. (#47)
 
 ### study 1.5.0
 
 #### solve-exam
 
-- **Podes tentar antes de ver a resposta.** No Obsidian, cada resolução e cada pista fica fechada até clicares. No Word e no PDF aparece tudo, como antes.
-- **As fontes abrem o PDF no slide certo.** Um clique no Obsidian leva-te ao slide de onde vem a resposta.
+- **Podes tentar antes de ver a resposta.** No Obsidian, cada resolução e cada pista fica fechada até clicares. No Word e no PDF aparece tudo, como antes. (#47)
+- **As fontes abrem o PDF no slide certo.** Um clique no Obsidian leva-te ao slide de onde vem a resposta. (#47)
 
 #### mock-exam
 
-- **A correção de cada pergunta fica fechada no Obsidian.** Podes ver uma sem veres as outras.
+- **A correção de cada pergunta fica fechada no Obsidian.** Podes ver uma sem veres as outras. (#47)
 
 #### correct-attempt
 
-- **A correção liga ao slide a rever.** Quando a matéria está num PDF, o link abre-o na página certa.
+- **A correção liga ao slide a rever.** Quando a matéria está num PDF, o link abre-o na página certa. (#47)
 
 #### exam-map
 
-- **O catálogo abre o exame na página da pergunta.** Já não tens de a procurar no enunciado.
+- **O catálogo abre o exame na página da pergunta.** Já não tens de a procurar no enunciado. (#47)
 
 #### flashcards
 
-- **A fonte de cada cartão abre o slide certo.** Funciona no ficheiro que lês no Obsidian; no Anki aparece só o texto.
+- **A fonte de cada cartão abre o slide certo.** Funciona no ficheiro que lês no Obsidian; no Anki aparece só o texto. (#47)
 
 ### Manutenção
 
-- **O código com `[[ ]]` sai certo no Word e no PDF.** Antes, uma lista de listas em Prolog, como `[[a,b]]`, perdia os parênteses de fora.
+- **O código com `[[ ]]` sai certo no Word e no PDF.** Antes, uma lista de listas em Prolog, como `[[a,b]]`, perdia os parênteses de fora. (#47)
 
 ## 2.0.0 (2026-12-21)
 
