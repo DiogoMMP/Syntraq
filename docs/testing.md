@@ -9,8 +9,8 @@ O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releas
 - **Evals** — o mesmo lint exige um caso de arranque por skill (`plugins/<plugin>/evals/<skill>--trigger/`, com o avaliador `skill-fired.md` dessa skill) e que cada caso se chame `<skill>--<cenário>`.
 - **Salto de versão** — `python scripts/lint_skills.py --base origin/main` exige que cada plugin alterado desde a base (exceto o `README.md` e a pasta `evals/` do plugin) tenha uma versão maior, que o Syntraq suba quando algum plugin sobe, e que a secção de topo do `CHANGELOG.md` liste cada plugin subido com a versão nova. O CI corre-o nos PRs; o hook não.
 - **Testes do lint** — `python scripts/test_lint_skills.py`.
-- **Leitor de sessões** — `python scripts/test_session_timeline.py` testa `plugins/dev-tools/scripts/session_timeline.py`, que a `diagnose-session` usa para ler as sessões do Claude Code.
-- **Verificador de links** — `python scripts/test_check_links.py` testa `plugins/knowledge-base/scripts/check_links.py`, que a `wiki-lint` e a `compile-wiki` usam para verificar os links de uma KB.
+- **Leitor de sessões** — `python scripts/test_session_timeline.py` testa `plugins/dev-tools/scripts/session_timeline.py`, que a `diagnose-session` e a `create-agents-md` usam para ler as sessões do Claude Code.
+- **Verificador de links** — `python scripts/test_check_links.py` testa `plugins/knowledge-base/scripts/check_links.py`, que a `wiki-lint` e a `compile-wiki` usam para verificar os links de uma KB e os ficheiros declarados nas notas de decisão.
 - **Markdown do `study`** — `python scripts/test_study_markdown.py` testa como o `render.py` e o `anki_export.py` tratam os callouts e os links do Obsidian. Não precisa do pandoc nem do Word.
 - **Tags e releases** — `python scripts/release.py` mostra a tag e a GitHub Release de cada versão do Syntraq que a Action `release` criaria (`--publish` cria-as); os testes do script são `python scripts/test_release.py`.
 - **Script dos evals** — `python scripts/test_run_evals.py` testa o `scripts/run_evals.py` com um `claude` simulado: não corre evals nem gasta créditos.

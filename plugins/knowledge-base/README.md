@@ -50,7 +50,7 @@ Faz a compilação, seguindo o modo definido no `KB_GUIDE.md`: em modo research 
 <details>
 <summary><b><code>capture-note</code></b> — Grava rapidamente uma nota solta em <code>notes/</code></summary>
 
-Grava rapidamente um pensamento na inbox de `notes/` com o frontmatter certo (`status: pending` e, quando é evidente, o tipo: decisão, pergunta, resposta de IA ou mensagem de outra pessoa como o perito ou o professor), sem organizar nada — isso fica para o `compile-wiki`.
+Grava rapidamente um pensamento na inbox de `notes/` com o frontmatter certo (`status: pending` e, quando é evidente, o tipo: decisão, pergunta, resposta de IA ou mensagem de outra pessoa como o perito ou o professor), sem organizar nada — isso fica para o `compile-wiki`. Numa decisão guarda também o que foi descartado e, num projeto de código, os ficheiros a que diz respeito.
 
 → [`SKILL.md`](skills/capture-note/SKILL.md)
 
@@ -59,7 +59,7 @@ Grava rapidamente um pensamento na inbox de `notes/` com o frontmatter certo (`s
 <details>
 <summary><b><code>adr-new</code></b> — Cria uma nota ADR de decisão arquitetural</summary>
 
-Cria uma nota estilo ADR (Contexto/Decisão/Consequências) em `notes/`, útil para documentar uma decisão arquitetural no momento em que é tomada.
+Cria uma nota estilo ADR (Contexto/Decisão/Consequências/Alternativas) em `notes/`, útil para documentar uma decisão arquitetural no momento em que é tomada.
 
 → [`SKILL.md`](skills/adr-new/SKILL.md)
 
@@ -77,7 +77,7 @@ Briefing só de leitura: lê `wiki/Estrutura.md` (ou `index.md`), notas pendente
 <details>
 <summary><b><code>wiki-lint</code></b> — Health check da <code>wiki/</code> (links partidos, órfãos, etc.)</summary>
 
-Health check da `wiki/`. Um script só de leitura verifica todos os links de uma vez, sem precisar do Obsidian aberto: links partidos, secções que não existem, nomes repetidos, links que o Obsidian não mostra bem e artigos órfãos (não referenciados no `index.md`). A skill procura também referências desatualizadas a ficheiros/decisões que já não existem, entradas soltas em `wiki/sources.md`/`notes/`, notas fora do sítio (compiladas na inbox ou pendentes no arquivo), outputs fora da estrutura ou sem linha no índice, e conteúdo repetido entre `outputs/` e a wiki. Reporta primeiro, só corrige o que for aprovado.
+Health check da `wiki/`. Um script só de leitura verifica todos os links de uma vez, sem precisar do Obsidian aberto: links partidos, secções que não existem, nomes repetidos, links que o Obsidian não mostra bem e artigos órfãos (não referenciados no `index.md`), e, em projetos de código, notas de decisão que apontam para ficheiros que já não existem. A skill procura também referências desatualizadas a ficheiros/decisões que já não existem, entradas soltas em `wiki/sources.md`/`notes/`, notas fora do sítio (compiladas na inbox ou pendentes no arquivo), outputs fora da estrutura ou sem linha no índice, e conteúdo repetido entre `outputs/` e a wiki. Reporta primeiro, só corrige o que for aprovado.
 
 → [`SKILL.md`](skills/wiki-lint/SKILL.md)
 

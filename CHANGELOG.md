@@ -2,6 +2,51 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 2.2.0 (2026-12-22)
+
+O Syntraq passa a aprender com o que já ficou decidido: transforma em regras as correções que repetes ao agente, avisa quando uma mudança contraria uma decisão registada e guarda, com cada decisão, o que foi posto de lado e porquê.
+
+### dev-tools 1.10.0
+
+#### create-agents-md
+
+- **Propõe regras a partir do que já tiveste de repetir.** Se disseres que sim, lê o que escreveste nas sessões passadas do projeto e procura correções feitas em dias diferentes. Mostra-te cada uma com as tuas palavras e as datas, e só entram no `AGENTS.md` as que escolheres. Só no Claude Code. (#48)
+- **Limpa segredos e emails antes de os ler.** Apaga as formas conhecidas de passwords, chaves e tokens. Não apanha todas, por isso pergunta-te sempre antes de ler as sessões. (#48)
+
+#### diagnose-session
+
+- **A lista de sessões já não mostra segredos conhecidos.** O início de cada sessão aparece sem passwords, chaves nem emails nas formas mais comuns. (#48)
+
+### git-workflow 2.1.0
+
+#### code-analyst
+
+- **Avisa quando uma mudança contraria uma decisão registada.** Procura nos registos de decisões, nas specs e nas notas do projeto o que já foi decidido sobre os ficheiros alterados. Se a decisão já está na branch de destino, conta como problema; se ainda só existe na tua branch, é apenas um aviso. (#48)
+- **Analisar um PR de outra pessoa ficou mais seguro.** O nome de um ficheiro ou de uma branch já não pode ser executado como comando no teu computador. (#48)
+- **Ficheiros com acentos no nome são analisados como os outros.** O mesmo vale para as decisões guardadas em pastas com acentos. (#48)
+
+#### review-pr
+
+- **As decisões ainda por acordar ficam só para ti.** Aparecem no relatório da conversa e nunca são publicadas no PR, a não ser que peças. (#48)
+
+### knowledge-base 2.7.0
+
+#### capture-note
+
+- **Uma decisão guarda também o que foi posto de lado.** A nota fica com as alternativas e o motivo e, num projeto de código, com os ficheiros a que diz respeito. (#48)
+
+#### adr-new
+
+- **O modelo tem uma secção de alternativas.** Assim, daqui a uns meses, sabes porque não seguiste outro caminho. (#48)
+
+#### compile-wiki
+
+- **Os artigos mantêm as alternativas e os ficheiros de cada decisão.** Antes, só passava para a wiki a decisão tomada. (#48)
+
+#### wiki-lint
+
+- **Avisa quando uma decisão fala de um ficheiro que já não existe.** Diz-te se o ficheiro mudou de sítio, propõe o caminho novo ou pergunta se a decisão ainda vale. Só em projetos de código que usam git. (#48)
+
 ## 2.1.0 (2026-12-22)
 
 As tuas notas aproveitam melhor o Obsidian: as fontes abrem o PDF no slide certo, as resoluções ficam fechadas até quereres vê-las e a knowledge base verifica todos os links de uma vez.

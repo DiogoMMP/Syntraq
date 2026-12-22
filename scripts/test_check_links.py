@@ -6,6 +6,7 @@ import tempfile
 import unicodedata
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "plugins" / "knowledge-base" / "scripts"))
 import check_links as cl  # noqa: E402
@@ -183,6 +184,118 @@ class CheckLinks(unittest.TestCase):
         self.assertEqual(out.splitlines(), ["wiki/X/A.md:1: [broken] [[Nada]]", "3 links in 3 files: broken 1"])
         self.assertEqual(run(str(self.kb / "raw"))[0], 2)
         self.assertEqual(run("--fix")[0], 2)
+
+
+class NoteFiles(unittest.TestCase):
+    """The `files:` of a decision note, in a code-mode KB inside a git repository."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name).resolve() / "repo"
+        self.kb = self.repo / "docs"
+        (self.repo / ".git").mkdir(parents=True)
+        self.write("src/app.py", "")
+        self.write("docs/KB_GUIDE.md", "---\nmode: code\n---\n")
+        self.write("docs/wiki/index.md", "[[A]]")
+        self.write("docs/wiki/A.md", "# A\n")
+
+    def write(self, path, text):
+        p = self.repo / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+
+    def note(self, frontmatter):
+        self.write("docs/notes/general/n.md", f"---\n{frontmatter}\n---\n")
+        return cl.check(self.kb)[0]
+
+    def gone(self, frontmatter):
+        """(line, detail) of each `gone` finding of a note with this frontmatter."""
+        return [(n, detail) for _, n, kind, detail in self.note(frontmatter) if kind == "gone"]
+
+    def test_existing_files_are_fine(self):
+        self.assertEqual(self.gone('files:\n  - src/app.py\n  - src/\n  - "src/app.py"'), [])
+
+    def test_missing_file_is_gone_with_its_line(self):
+        self.assertEqual(self.gone("files:\n  - src/app.py\n  - src/velho.py"), [(4, "src/velho.py")])
+
+    def test_one_line_list_and_single_value(self):
+        self.assertEqual(self.gone("files: [src/app.py, src/velho.py]"), [(2, "src/velho.py")])
+        self.assertEqual(self.gone("files: src/velho.py"), [(2, "src/velho.py")])
+
+    def test_paths_outside_the_repository(self):
+        (self.repo.parent / "fora.txt").write_text("", encoding="utf-8")
+        for value in ("../fora.txt", "/etc/passwd", "C:\\x.txt"):
+            with self.subTest(value=value):
+                self.assertEqual(self.gone(f"files:\n  - {value}"), [(3, f"{value} (not a path inside the repository)")])
+
+    def test_research_kb_is_skipped(self):
+        self.write("docs/KB_GUIDE.md", "---\nmode: research\n---\n")
+        self.assertEqual(self.gone("files: src/velho.py"), [])
+
+    def test_outside_a_git_repository_is_skipped(self):
+        with mock.patch.object(cl, "repo_root", return_value=None):
+            self.assertEqual(self.gone("files: src/velho.py"), [])
+
+    def test_git_worktree(self):
+        (self.repo / ".git").rmdir()
+        self.write(".git", "gitdir: elsewhere\n")
+        self.assertEqual(self.gone("files:\n  - src/app.py\n  - src/velho.py"), [(4, "src/velho.py")])
+
+    def test_more_paths_outside_the_repository(self):
+        for value in ("src/../../fora.txt", "..\\fora.txt", "~/x", ".."):
+            with self.subTest(value=value):
+                self.assertEqual(self.gone(f"files:\n  - {value}"), [(3, f"{value} (not a path inside the repository)")])
+
+    def test_trailing_comment_is_not_part_of_the_path(self):
+        for frontmatter in ("files:\n  - src/old.py  # client", 'files:\n  - "src/old.py" # client',
+                            "files: [src/app.py, src/old.py]  # client", "files:  # client\n  - src/old.py"):
+            with self.subTest(frontmatter=frontmatter):
+                self.assertEqual([d for _, d in self.gone(frontmatter)], ["src/old.py"])
+        self.assertEqual(self.gone('files:\n  - "src/app.py" # client'), [])
+
+    def test_hashes_and_apostrophes_that_are_part_of_a_path(self):
+        for path in ("C#/a.py", "a #b.py", "it's.py"):
+            self.write(path, "")
+        for frontmatter in ("files:\n  - C#/a.py", 'files:\n  - "a #b.py"  # client', "files: [C#/a.py, 'a #b.py']  # client",
+                            "files:\n  - it's.py # don't touch", "files: [it's.py]  # don't touch"):
+            with self.subTest(frontmatter=frontmatter):
+                self.assertEqual(self.gone(frontmatter), [])
+
+    def test_articles_entries_keep_their_comment(self):
+        note = '---\narticles:\n  - "[[A]]" # c\n---\n'
+        self.assertEqual(list(cl.note_entries(note, "articles")), [(3, '"[[A]]" # c')])
+
+    def test_printed_findings_have_no_bidirectional_characters(self):
+        self.note("files: src/\u202eyp.der")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cl.main([str(self.kb)]), 0)
+        self.assertIn("src/?yp.der", out.getvalue())
+
+    def test_no_guide_or_no_mode_is_skipped(self):
+        for text in ("---\nlanguage: pt-PT\n---\n", None):
+            with self.subTest(guide=text):
+                if text is None:
+                    (self.kb / "KB_GUIDE.md").unlink()
+                else:
+                    self.write("docs/KB_GUIDE.md", text)
+                self.assertEqual(self.gone("files: src/velho.py"), [])
+
+    def test_no_repository_up_to_the_root(self):
+        self.assertIsNone(cl.repo_root(Path(self.repo.anchor)))
+
+    def test_printed_findings_have_no_control_characters(self):
+        self.note("files: src/\x1b[31mred.py")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cl.main([str(self.kb)]), 0)
+        self.assertIn("src/?[31mred.py", out.getvalue())
+        self.assertNotIn("\x1b", out.getvalue())
+
+    def test_articles_still_checked(self):
+        findings = self.note('files:\n  - src/app.py\narticles:\n  - "[[Nada]]"')
+        self.assertEqual([(n, kind, detail) for _, n, kind, detail in findings], [(5, "broken", '"[[Nada]]"')])
 
 
 if __name__ == "__main__":

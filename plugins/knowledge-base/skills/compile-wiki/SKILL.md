@@ -59,8 +59,8 @@ a. **Regenerate the structure overview.** Rewrite `wiki/Estrutura.md` from scrat
 b. **Process pending notes.** Same inbox rule as research mode: glob `notes/*.md` at the top level only (skip `README.md`); a note there is *pending* if its frontmatter is missing or doesn't say `status: compiled`. Subfolders are the archive. For each pending note:
    - Read it. Decide which existing wiki article (by decision/subsystem) it belongs to, or whether it warrants a new one.
    - Write or update that article: synthesize the note's content into it, don't paste it verbatim. Cross-link related articles with `[[Article Name]]` (link into `wiki/_geral/` when the concept already lives there). Write in the language the note itself is written in (same rule as research mode) — technical terms stay as-is.
-   - A `kind: decision` note (e.g. from `adr-new`) feeds the article for that decision or subsystem as a recorded decision, with its context and consequences.
-   - Rewrite the note's frontmatter to `status: compiled`, `compiled: <today's date>`, and `articles:` listing what it fed, one quoted link per line (`- "[[Article Name]]"`), so Obsidian links the note to them. Leave the note's body untouched.
+   - A `kind: decision` note (e.g. from `adr-new`) feeds the article for that decision or subsystem as a recorded decision, with its context and consequences, **and what was ruled out and why**: that is what saves the next person from trying it again. When the note has `files:`, name those files in the article, in backticks, and leave the field in the note's frontmatter: `wiki-lint` checks it. When a newer note reverses an older decision, the article states the new one and says what it replaced.
+   - Rewrite the note's frontmatter to `status: compiled`, `compiled: <today's date>`, and `articles:` listing what it fed, one quoted link per line (`- "[[Article Name]]"`), so Obsidian links the note to them. Keep its `kind:` and its `files:`. Leave the note's body untouched.
    - Archive it exactly as in research mode (`notes/<area>/`, or `notes/compiled/` when the wiki has no area folders), citing it by its archived path; same handling for older notes already compiled at the top level.
 
 c. **Walk repo activity since the last compile.** Read `last_compiled_at` from `KB_GUIDE.md`'s frontmatter.
@@ -119,7 +119,7 @@ c. **Apply it** (after the yes), keeping each area the same in all three trees:
 
 d. Never touch `raw/` itself, and never delete an area that still has content: an area left empty by the move is removed only after listing it in the plan.
 
-5. **Refresh `wiki/index.md`** once everything pending is processed: make sure every concept/article is listed and grouped sensibly, and remove stale entries for articles that no longer exist. Then check the links: `python <plugin>/scripts/check_links.py <kb>`, where `<plugin>` is this plugin's folder (two levels above this skill; use `py` when `python` doesn't exist). Fix the findings in what this run wrote or edited; count the others in the report and suggest `wiki-lint`, without touching them. With no Python, check the links you wrote yourself.
+5. **Refresh `wiki/index.md`** once everything pending is processed: make sure every concept/article is listed and grouped sensibly, and remove stale entries for articles that no longer exist. Then check the links: `python <plugin>/scripts/check_links.py <kb>`, where `<plugin>` is this plugin's folder (two levels above this skill; use `py` when `python` doesn't exist). Fix the findings in what this run wrote or edited; count the others in the report and suggest `wiki-lint`, without touching them. A `gone` finding is never fixed by this run: report it and leave it to `wiki-lint`. With no Python, check the links you wrote yourself.
 
 6. **Report back**: what was processed (sources/notes/commits/issues/PRs), which articles were created vs. updated vs. trimmed or removed because a source/note was deleted, and flag anything skipped (unreadable formats, datasets too large to read directly — research mode may need a dedicated tool in `tools/` instead; or issues/PRs skipped because `gh` wasn't usable). In code mode, confirm `wiki/Estrutura.md` was refreshed.
 
@@ -141,7 +141,7 @@ d. Never touch `raw/` itself, and never delete an area that still has content: a
 
 ## Credits
 
-The Obsidian link, callout and alias rules in `references/obsidian-markdown.md` are adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT).
+The Obsidian link, callout and alias rules in `references/obsidian-markdown.md` are adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT). Carrying what a decision ruled out and the files it is about into its article is adapted from [trailhq/Trail-Code](https://github.com/trailhq/Trail-Code) (MIT).
 
 <!-- other-harnesses:start -->
 ## Other harnesses
