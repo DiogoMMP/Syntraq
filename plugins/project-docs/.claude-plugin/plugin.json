@@ -1,7 +1,7 @@
 {
   "name": "project-docs",
   "description": "From the idea to the documentation: shape an idea into a living product document (shape-idea), write one technical or functional document in markdown, Notion or Confluence (write-doc), generate a repository's documentation tree from the code (docs-tree), update only what a change touched (update-docs) and record architecture decisions (create-adr).",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": {
     "name": "Diogo Pereira",
     "email": "diogopereira812@gmail.com"

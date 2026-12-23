@@ -2,6 +2,18 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 2.2.1 (2026-12-23)
+
+Os registos de mudanças e os ADRs deixam de ficar com números repetidos quando há várias branches abertas ao mesmo tempo.
+
+### dev-tools 1.10.1
+
+- **A `implement-change` escolhe o número do registo a olhar para todas as branches.** Antes via só a branch atual, e duas mudanças em paralelo podiam ficar com o mesmo número e dar conflito no merge. Agora conta também as outras branches, locais e remotas, e os registos ainda por commitar noutras worktrees.
+
+### project-docs 1.2.1
+
+- **A `create-adr` escolhe o número do ADR a olhar para todas as branches.** Tinha a mesma falha: dois ADRs escritos em branches diferentes podiam ficar com o mesmo número.
+
 ## 2.2.0 (2026-12-22)
 
 O Syntraq passa a aprender com o que já ficou decidido: transforma em regras as correções que repetes ao agente, avisa quando uma mudança contraria uma decisão registada e guarda, com cada decisão, o que foi posto de lado e porquê.
