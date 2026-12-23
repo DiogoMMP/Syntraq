@@ -68,7 +68,7 @@ A partir de um módulo que indicas ou do diff da branch contra a base, descobre 
 <details>
 <summary><b><code>create-adr</code></b> — Regista uma decisão de arquitetura (ADR) no repositório</summary>
 
-Descobre onde o projeto guarda os ADRs (ou propõe `docs/adr/`), numera a partir dos existentes, segue o template do próprio projeto (ou cria um) e acrescenta uma linha ao índice sem mexer nas que já lá estão. Redige a partir da conversa e mostra-te para confirmares, em vez de te interrogar campo a campo; cada afirmação vem de algo que disseste ou de algo verificável no repositório, uma justificação em falta vira `TODO` e as consequências têm de incluir o custo, não só o benefício. Para uma nota de decisão numa knowledge base usa a `adr-new` do plugin `knowledge-base`.
+Descobre onde o projeto guarda os ADRs (ou propõe `docs/adr/`), numera a partir dos existentes em todas as branches, locais e remotas, e noutras worktrees, segue o template do próprio projeto (ou cria um) e acrescenta uma linha ao índice sem mexer nas que já lá estão. Redige a partir da conversa e mostra-te para confirmares, em vez de te interrogar campo a campo; cada afirmação vem de algo que disseste ou de algo verificável no repositório, uma justificação em falta vira `TODO` e as consequências têm de incluir o custo, não só o benefício. Para uma nota de decisão numa knowledge base usa a `adr-new` do plugin `knowledge-base`.
 
 → [`SKILL.md`](skills/create-adr/SKILL.md)
 
