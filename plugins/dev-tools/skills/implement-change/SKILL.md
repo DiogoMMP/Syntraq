@@ -117,7 +117,15 @@ How to investigate, and how to find the root cause of a bug before planning its 
 
 ### Resolve the record identity
 
-- **`<PREFIX><NNNN>`** — the next free number **for this change type**. If the project keeps an index (`docs/changes/<type>/README.md`), read it and take the next one; otherwise take the next after the highest existing folder under `docs/changes/<type>/`. Four digits, sequential, **never reused**, not even for an abandoned change. Feature, bugfix and hotfix numbering never share a counter.
+- **`<PREFIX><NNNN>`** — the next free number **for this change type**. Take it across **every branch**, not just the one you are on: another branch may already hold the next number, and the clash only shows when both merge. Look it up right before creating the record folder:
+
+  ```bash
+  git fetch --all
+  git log --all --full-history --format= --name-only -- docs/changes/<type>   # every record ever committed, on any local or remote branch
+  git worktree list                                                           # then list the same folder in each worktree: records not committed yet
+  ```
+
+  The number is one more than the highest found in those paths, in this checkout's folder and in the project's index (`docs/changes/<type>/README.md`), if it keeps one. If the records moved, run the `git log` with the old folder too. If the fetch fails, use what is local and say in the gate summary that remote branches may be out of date. Four digits, sequential, **never reused**, not even for an abandoned change. Feature, bugfix and hotfix numbering never share a counter.
 - **`<slug>`** — 3–6 kebab-case words naming the change, matching the branch slug.
 - Only when the repo keeps no records of this type anywhere (not under `docs/changes/`, not under `docs/features/` and the like): if `docs/changes/<type>/` does not exist yet, create it and say so — this is record number one for that type. If `docs/changes/` itself doesn't exist yet either, create that too.
 
