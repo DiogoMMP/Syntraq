@@ -12,7 +12,7 @@ Os registos de mudanças e os ADRs deixam de ficar com números repetidos quando
 
 ### project-docs 1.2.1
 
-- **A `create-adr` escolhe o número do ADR a olhar para todas as branches.** Tinha a mesma falha: dois ADRs escritos em branches diferentes podiam ficar com o mesmo número.
+- **A `create-adr` escolhe o número do ADR a olhar para todas as branches.** Tinha a mesma falha: dois ADRs escritos em branches diferentes podiam ficar com o mesmo número. Conta agora as branches locais e remotas e os ADRs ainda por commitar noutras worktrees.
 
 ## 2.2.0 (2026-12-22)
 
