@@ -38,7 +38,15 @@ Do not fabricate a rationale, and do not pad "Consequences" with only the positi
 1. `Glob` for `**/adr/*.md`, `**/adrs/*.md`, `**/decisions/*.md`, `**/architecture/decisions/*.md` and `docs/**/0*.md`, leaving out knowledge-base folders (`wiki/`, `notes/`), and keep only files whose content looks like an ADR (Status, Context, Decision headings).
 2. If a folder is found, use it. If several, ask which.
 3. If none exists, propose `docs/adr/` (or the path the project's documentation index implies) and say so before creating it.
-4. Find the numbering the existing files use (usually a four-digit `NNNN` prefix) and take the highest one, ignoring any `0000-template.md`. The next number is that plus one, in the same width. If the folder is empty, start at `0001`.
+4. Find the numbering the existing files use (usually a four-digit `NNNN` prefix) and take the highest one **across every branch**, not just the one you are on, ignoring any `0000-template.md`: another branch may already hold the next number, and the clash only shows when both merge. In a git repository, look it up right before writing the file:
+
+   ```bash
+   git fetch --all
+   git log --all --full-history --format= --name-only -- <adr folder>   # every ADR ever committed, on any local or remote branch
+   git worktree list                                                    # then list the same folder in each worktree: ADRs not committed yet
+   ```
+
+   Count this checkout's folder too. If the fetch fails, use what is local and say that remote branches may be out of date. The next number is that plus one, in the same width. If no ADR turns up anywhere, start at `0001`.
 5. Derive the slug from the title: lowercase, kebab-case, no filler words.
 
 ## Phase 3 — Write it
