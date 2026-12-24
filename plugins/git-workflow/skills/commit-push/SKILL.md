@@ -28,7 +28,7 @@ git remote -v
 
 Also read the repo's `CLAUDE.md` / `AGENTS.md` if present. **Repo-level conventions win over the defaults in this skill** (commit style visible in `git log`, branch policy, etc.).
 
-If there is nothing to commit, do not invent work. When the branch has commits that are not on the remote (`git log --oneline @{u}..`, or every commit since the base when it has no upstream), list them and ask with `AskUserQuestion` whether to push them (**"Sim, faz push"** / **"Não, fica local"**), then go to Step 8. With nothing to push either, say so and stop.
+If there is nothing to commit, do not invent work. When the branch has commits that are on no remote branch (`git log --oneline HEAD --not --remotes`) and there is a remote, do the branch check of Step 2, list them and ask with `AskUserQuestion`, naming the branch, whether to push them (**"Sim, faz push"** / **"Não, fica local"**), then go to Step 8. When `git status` says the upstream is gone, the branch was probably merged and deleted: say so instead of offering a push that would bring it back. With nothing to push, say so and stop.
 
 ---
 
@@ -82,6 +82,8 @@ If the user picks (a): `git switch -c feature/dark-mode` (features branch from `
 ---
 
 ## Step 3 — Decide the commit split
+
+**A merge in progress is always one commit** (`git rev-parse -q --verify MERGE_HEAD` succeeds). Git puts the whole index in it, so it cannot be split, whatever the rules below say. Files still in conflict (`git diff --name-only --diff-filter=U`) → stop: they are settled first, with `sync-branch`. Otherwise skip Step 4, since the versions that came in are the other branch's; keep the merge message (the one you were handed, or `.git/MERGE_MSG`) with the trailer, unless the repo has its own format for merges; and in Step 6 show the files settled by hand and how many more come from the other branch. Never unstage what the merge brought.
 
 Read the actual diff and group it by intent, not by file:
 
@@ -204,7 +206,7 @@ When the branch already has commits that are not on the remote, list them under 
 Then ask, in the user's language, with one `AskUserQuestion` for the whole proposal, however many commits it has:
 
 - Question: e.g. "Avanço com estes 2 commits em `feature/dark-mode`?" — the number of commits and the branch in it, since the user may see only the question.
-- Options: **"Commit e push"** (says where it pushes: `origin/feature/dark-mode`) / **"Só commit"** (stays local) / **"Alterar"** (message, split or files). Recommend the first, except on `main`/`develop` or when the user asked only for a commit: then recommend "Só commit".
+- Options: **"Commit e push"** (says where it pushes: `origin/feature/dark-mode`) / **"Só commit"** (stays local) / **"Alterar"** (message, split or files). Recommend the first, except on `main`/`develop` or when the user asked only for a commit: then recommend "Só commit" and put it first.
 - With no remote, leave out "Commit e push".
 
 Do not run `git commit` before the answer; without a question tool, ask in chat and end the turn.
