@@ -257,12 +257,12 @@ def check_hard_wraps(root: Path) -> List[Problem]:
 
 
 def check_word_sync(root: Path) -> List[Problem]:
-    script = root / "plugins/reports/scripts/sync_word_skill.py"
+    script = root / "plugins/academic-writing/scripts/sync_word_skill.py"
     if not script.exists():
         return []
     result = subprocess.run([sys.executable, str(script), "--check"], cwd=root, capture_output=True)
     if result.returncode != 0:
-        return [Problem("plugins/reports/references", 0, "word-sync", "the -word skills' copies are out of date: run python plugins/reports/scripts/sync_word_skill.py")]
+        return [Problem("plugins/academic-writing/references", 0, "word-sync", "the -word skills' copies are out of date: run python plugins/academic-writing/scripts/sync_word_skill.py")]
     return []
 
 

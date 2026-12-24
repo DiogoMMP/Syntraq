@@ -270,7 +270,7 @@ class HardWrapTests(unittest.TestCase):
 
 
 class WordSyncTests(unittest.TestCase):
-    SCRIPT = "plugins/reports/scripts/sync_word_skill.py"
+    SCRIPT = "plugins/academic-writing/scripts/sync_word_skill.py"
 
     def test_word_sync_no_script(self):
         self.assertEqual(lint_skills.check_word_sync(make_repo({"README.md": "Text.\n"})), [])

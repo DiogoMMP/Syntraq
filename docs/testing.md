@@ -1,6 +1,6 @@
 # Testes
 
-O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releases, do `run_evals.py`, do leitor de sessões, do verificador de links, da leitura do markdown do `study` e do gerador de manifestos, confirma os manifestos gerados e corre o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
+O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releases, do `run_evals.py`, do leitor de sessões, do verificador de links, da leitura do markdown do `study`, do conversor de templates de Word e do gerador de manifestos, confirma os manifestos gerados e corre o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
 
 ## Verificações
 
@@ -12,12 +12,13 @@ O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releas
 - **Leitor de sessões** — `python scripts/test_session_timeline.py` testa `plugins/dev-tools/scripts/session_timeline.py`, que a `diagnose-session` e a `create-agents-md` usam para ler as sessões do Claude Code.
 - **Verificador de links** — `python scripts/test_check_links.py` testa `plugins/knowledge-base/scripts/check_links.py`, que a `wiki-lint` e a `compile-wiki` usam para verificar os links de uma KB e os ficheiros declarados nas notas de decisão.
 - **Markdown do `study`** — `python scripts/test_study_markdown.py` testa como o `render.py` e o `anki_export.py` tratam os callouts e os links do Obsidian. Não precisa do pandoc nem do Word.
+- **Templates de Word** — `python scripts/test_word_template.py` testa `plugins/academic-writing/scripts/word_template.py`, que a `new-manuscript` usa para fazer um `.docx` sem macros a partir de um template.
 - **Tags e releases** — `python scripts/release.py` mostra a tag e a GitHub Release de cada versão do Syntraq que a Action `release` criaria (`--publish` cria-as); os testes do script são `python scripts/test_release.py`.
 - **Script dos evals** — `python scripts/test_run_evals.py` testa o `scripts/run_evals.py` com um `claude` simulado: não corre evals nem gasta créditos.
 - **Hook de pre-commit** — confirma os manifestos gerados e corre o lint antes de cada commit. Ativa-o uma vez por clone com `git config core.hooksPath .githooks`.
 - **Manifestos** — `claude plugin validate .` (o marketplace) e `claude plugin validate ./plugins/<plugin>` (cada plugin alterado), à mão.
 - **Manifestos dos outros agentes** — `python scripts/sync_manifests.py --check` confirma que os manifestos gerados (Agent Plugins, Cursor, o plugin nativo do Hermes e os catálogos do Codex e do Cursor) batem certo com os do Claude; sem `--check`, reescreve-os. O hook e o CI correm-no. Os testes são `python scripts/test_sync_manifests.py`. Para o Antigravity, `agy plugin validate ./plugins/<plugin> --strict`, à mão. O mesmo script mantém a secção *Other harnesses* no fim de cada `SKILL.md`.
-- **Skills `-word` do `reports`** — depois de mudar `plugins/reports/references/`, `python plugins/reports/scripts/sync_word_skill.py`; com `--check` só confirma que as cópias batem certo.
+- **Skills `-word` do `academic-writing`** — depois de mudar `plugins/academic-writing/references/`, `python plugins/academic-writing/scripts/sync_word_skill.py`; com `--check` só confirma que as cópias batem certo.
 
 ## Testes de comportamento
 
@@ -29,7 +30,7 @@ Os nomes dos casos são o nome da pasta:
 - `<skill>--<cenário>` — um cenário de pressão: o pedido tenta fazer a skill saltar um portão, e um avaliador `llm` confirma que ela não o salta. Têm-nos as skills com portões que se testam sem um projeto na pasta do teste (`commit-push`, `create-pr`, `address-review`, `review-pr`, `plan-issues`, `write-doc`).
 - `<skill>--<situação>` — um segundo caso de arranque, no formato do `--trigger` (poucos passos em `max_turns` e só o `graders/skill-fired.md`), para um tipo de pedido em que a skill já falhou a arrancar. É o caso do `write-tests--clear-request` (um pedido de testes em que já está tudo decidido) e do `write-tests--plain-bug` (um bug pedido de forma simples, sem falar em testes). Antes de o juntar, confirma que falha com a descrição antiga. Também serve para confirmar um segundo uso da skill, como no `address-review--colleague` e no `plan-issues--update`.
 
-O separador é `--` (dois hífenes), para que `--case "<skill>--*"` não apanhe outra skill cujo nome começa da mesma forma (`report-review--*` não apanha `report-review-word--trigger`).
+O separador é `--` (dois hífenes), para que `--case "<skill>--*"` não apanhe outra skill cujo nome começa da mesma forma (`review-manuscript--*` não apanha `review-manuscript-word--trigger`).
 
 Um caso de arranque, `plugins/<plugin>/evals/<skill>--trigger/`:
 

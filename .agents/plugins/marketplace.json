@@ -65,10 +65,10 @@
       "category": "Productivity"
     },
     {
-      "name": "reports",
+      "name": "academic-writing",
       "source": {
         "source": "local",
-        "path": "./plugins/reports"
+        "path": "./plugins/academic-writing"
       },
       "policy": {
         "installation": "AVAILABLE",

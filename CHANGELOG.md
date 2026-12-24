@@ -2,6 +2,29 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 3.0.0 (2026-12-24)
+
+O plugin `reports` passa a chamar-se `academic-writing` e aprende a escrever e a rever artigos científicos, com regras tiradas das correções que os professores costumam fazer. As skills `report-*` também mudam de nome.
+
+### academic-writing 2.0.0
+
+- **O plugin `reports` chama-se agora `academic-writing`.** O nome antigo só falava de relatórios, e o plugin serve também para teses e artigos. No Claude Code, quem o tinha instalado passa para o novo ao atualizar o marketplace e abrir uma sessão. No Codex, no Cursor, no Antigravity e no Hermes é preciso instalar o `academic-writing` e remover o `reports`. As chaves `reports.<campo>` do teu perfil continuam a valer. (#50)
+- **As skills `report-new`, `report-improve` e `report-review` são agora `new-manuscript`, `improve-manuscript` e `review-manuscript`.** O mesmo para as duas do Word, com `-word` no fim. Se escreves o comando à mão, usa o nome novo; pedir por palavras funciona como antes. (#50)
+- **Há regras próprias para artigos científicos.** O artigo tem no máximo 12 páginas, salvo outro limite do enunciado ou da conferência, e leva sempre a declaração de utilização de IA. Os objetivos ficam no texto da introdução, a conclusão é obrigatória, os títulos percebem-se sozinhos e não levam nomes de cadeiras. O estado da arte organiza-se por técnica, com uma tabela de métodos por área, e os resultados mostram as métricas de todos os modelos comparados. O que os teus docentes pedirem vale mais do que estas regras. (#50)
+
+#### new-manuscript
+
+- **Começa um artigo em LaTeX sem precisares de template.** O modelo LNCS da Springer vem incluído, já com o esqueleto das secções. (#50)
+- **Aceita templates de Word com macros.** Faz um `.docx` limpo a partir de um `.dotm` ou `.docm`, como o que a Springer distribui. (#50)
+
+#### review-manuscript
+
+- **Revê também texto colado no chat.** Podes colar só o índice ou uma secção, sem ficheiro, e a revisão sai no chat com as mesmas regras. (#50)
+
+#### literature-search
+
+- **Anota o que faz falta para as tabelas comparativas.** Para um estado da arte, regista de cada artigo o método, porque foi escolhido, os dados, o resultado e o que fica em aberto. (#50)
+
 ## 2.2.1 (2026-12-23)
 
 Os registos de mudanças e os ADRs deixam de ficar com números repetidos quando há várias branches abertas ao mesmo tempo.
