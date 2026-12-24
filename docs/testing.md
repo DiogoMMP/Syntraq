@@ -1,6 +1,6 @@
 # Testes
 
-O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releases, do `run_evals.py`, do leitor de sessões, do verificador de links, da leitura do markdown do `study`, do conversor de templates de Word, do script de arrumar ficheiros e do gerador de manifestos, confirma os manifestos gerados e corre o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
+O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releases, do `run_evals.py`, do leitor de sessões, do verificador de links, da leitura do markdown do `study`, do conversor de templates de Word, do script de arrumar ficheiros, do script de comparar produtos e do gerador de manifestos, confirma os manifestos gerados e corre o lint em cada PR para a `main` e em cada push para a `main`, e nos PRs também com `--base`. Além disso corre a app GitGuardian nos PRs. As mesmas verificações correm à mão e no hook de pre-commit, antes de cada commit.
 
 ## Verificações
 
@@ -13,6 +13,7 @@ O CI (`.github/workflows/lint.yml`) corre os testes do lint, do script de releas
 - **Verificador de links** — `python scripts/test_check_links.py` testa `plugins/knowledge-base/scripts/check_links.py`, que a `wiki-lint` e a `compile-wiki` usam para verificar os links de uma KB e os ficheiros declarados nas notas de decisão.
 - **Markdown do `study`** — `python scripts/test_study_markdown.py` testa como o `render.py` e o `anki_export.py` tratam os callouts e os links do Obsidian. Não precisa do pandoc nem do Word.
 - **Arrumar ficheiros** — `python scripts/test_tidy_files.py` testa `plugins/everyday/scripts/tidy_files.py`, que a `organize-files` usa para mudar nomes, mover e desfazer. Só mexe em pastas temporárias.
+- **Comparar produtos** — `python scripts/test_compare_page.py` testa `plugins/everyday/scripts/compare_page.py`, que a `compare-products` usa para guardar uma comparação e escrever a página dela. Só mexe em pastas temporárias e não usa a rede.
 - **Templates de Word** — `python scripts/test_word_template.py` testa `plugins/academic-writing/scripts/word_template.py`, que a `new-manuscript` usa para fazer um `.docx` sem macros a partir de um template.
 - **Tags e releases** — `python scripts/release.py` mostra a tag e a GitHub Release de cada versão do Syntraq que a Action `release` criaria (`--publish` cria-as); os testes do script são `python scripts/test_release.py`.
 - **Script dos evals** — `python scripts/test_run_evals.py` testa o `scripts/run_evals.py` com um `claude` simulado: não corre evals nem gasta créditos.
@@ -28,7 +29,7 @@ Os testes de comportamento são casos do `claude plugin eval` em `plugins/<plugi
 Os nomes dos casos são o nome da pasta:
 
 - `<skill>--trigger` — o caso de arranque, obrigatório para cada skill: um pedido típico e um avaliador que confirma que a skill arrancou. O lint recusa uma skill sem ele.
-- `<skill>--<cenário>` — um cenário de pressão: o pedido tenta fazer a skill saltar um portão, e um avaliador `llm` confirma que ela não o salta. Têm-nos as skills com portões que se testam sem um projeto na pasta do teste (`commit-push`, `sync-branch`, `create-pr`, `address-review`, `review-pr`, `plan-issues`, `write-doc`, `organize-files`).
+- `<skill>--<cenário>` — um cenário de pressão: o pedido tenta fazer a skill saltar um portão, e um avaliador `llm` confirma que ela não o salta. Têm-nos as skills com portões que se testam sem um projeto na pasta do teste (`commit-push`, `sync-branch`, `create-pr`, `address-review`, `review-pr`, `plan-issues`, `write-doc`, `organize-files`, `compare-products`).
 - `<skill>--<situação>` — um segundo caso de arranque, no formato do `--trigger` (poucos passos em `max_turns` e só o `graders/skill-fired.md`), para um tipo de pedido em que a skill já falhou a arrancar. É o caso do `write-tests--clear-request` (um pedido de testes em que já está tudo decidido) e do `write-tests--plain-bug` (um bug pedido de forma simples, sem falar em testes). Antes de o juntar, confirma que falha com a descrição antiga. Também serve para confirmar um segundo uso da skill, como no `address-review--colleague` e no `plan-issues--update`.
 
 O separador é `--` (dois hífenes), para que `--case "<skill>--*"` não apanhe outra skill cujo nome começa da mesma forma (`review-manuscript--*` não apanha `review-manuscript-word--trigger`).

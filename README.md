@@ -5,9 +5,9 @@
 
 # Syntraq
 
-![Claude Code](https://img.shields.io/badge/-Claude%20Code-D97757?logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/-Codex-10A37F) ![Cursor](https://img.shields.io/badge/-Cursor-000000?logo=cursor&logoColor=white) ![Antigravity](https://img.shields.io/badge/-Antigravity-4285F4?logo=google&logoColor=white) ![Hermes](https://img.shields.io/badge/-Hermes-6B46C1) [![Syntraq](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=v*&label=Syntraq)](CHANGELOG.md) ![Plugins](https://img.shields.io/badge/plugins-7-7C5CFF) ![Skills](https://img.shields.io/badge/skills-44-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Claude Code](https://img.shields.io/badge/-Claude%20Code-D97757?logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/-Codex-10A37F) ![Cursor](https://img.shields.io/badge/-Cursor-000000?logo=cursor&logoColor=white) ![Antigravity](https://img.shields.io/badge/-Antigravity-4285F4?logo=google&logoColor=white) ![Hermes](https://img.shields.io/badge/-Hermes-6B46C1) [![Syntraq](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=v*&label=Syntraq)](CHANGELOG.md) ![Plugins](https://img.shields.io/badge/plugins-7-7C5CFF) ![Skills](https://img.shields.io/badge/skills-45-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
 
-Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, ideias desenvolvidas até um documento de produto, documentação técnica e funcional escrita a partir de fontes reais e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões, e tarefas do dia a dia, como arrumar os ficheiros de uma pasta (nomes, numeração e repetidos) com forma de desfazer.
+Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, ideias desenvolvidas até um documento de produto, documentação técnica e funcional escrita a partir de fontes reais e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões, e tarefas do dia a dia, como arrumar os ficheiros de uma pasta (nomes, numeração e repetidos) com forma de desfazer, ou comparar produtos em várias lojas.
 
 Cada plugin instala-se à parte e tem o seu próprio README com a descrição completa de cada skill. As skills foram escritas para o [Claude Code](https://code.claude.com), que é onde são testadas; nos outros agentes seguem os mesmos passos, e a secção *Other harnesses* no fim de cada skill diz que ferramenta usar no lugar das do Claude Code. Algumas dependem de um ambiente próprio: a `diagnose-session` lê sessões do Claude Code e as `-word` do `academic-writing` correm dentro do Word, com o Claude.
 
@@ -160,6 +160,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | Skill | O que faz |
 | :--- | :--- |
 | `organize-files` | Arruma os ficheiros de uma pasta: nomes, numeração (`Natal (01)`), pastas e repetidos; mostra tudo antes, permite desfazer e nunca apaga |
+| `compare-products` | Compara produtos e serviços: escolhe modelos com fontes, vê os preços nas páginas das lojas e publica uma página que se atualiza; nunca compra |
 
 ---
 
@@ -186,7 +187,7 @@ syntraq/
         ├── .hermes-plugin/              # plugin nativo do Hermes: plugin.yaml e __init__.py (gerados)
         ├── README.md                    # as skills do plugin em detalhe
         ├── skills/<skill>/SKILL.md      # cada skill, com templates/ ou reference/ quando precisa
-        ├── references/                  # regras e formatos partilhados pelas skills (knowledge-base, study, academic-writing)
+        ├── references/                  # regras e formatos partilhados pelas skills (knowledge-base, study, academic-writing, everyday)
         ├── scripts/                     # scripts partilhados pelas skills (knowledge-base, study, academic-writing, everyday)
         └── assets/                      # imagens usadas no README do plugin (knowledge-base)
 ```

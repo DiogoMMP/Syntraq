@@ -4,7 +4,7 @@
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
-Tarefas do dia a dia que não são código: por agora, arrumar os ficheiros de uma pasta (fotos, vídeos, digitalizações, faturas, transferências, material de uma cadeira).
+Tarefas do dia a dia que não são código: arrumar os ficheiros de uma pasta (fotos, vídeos, digitalizações, faturas, transferências, material de uma cadeira) e comparar produtos e serviços antes de comprar.
 
 ## Instalação
 
@@ -15,13 +15,14 @@ Tarefas do dia a dia que não são código: por agora, arrumar os ficheiros de u
 
 Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no README da raiz](../../README.md#outros-agentes).
 
-Precisa de Python 3.9 ou mais recente; não instala mais nada.
+As duas skills precisam de Python 3.9 ou mais recente; não instalam mais nada. A `compare-products` precisa também de pesquisa web e de um browser que o agente possa usar.
 
 ## Skills
 
 | Skill | O que faz |
 | :--- | :--- |
 | [`organize-files`](skills/organize-files/SKILL.md) | Arruma os ficheiros de uma pasta: nomes, numeração (`Natal (01)`), pastas e repetidos; mostra tudo antes, permite desfazer e nunca apaga |
+| [`compare-products`](skills/compare-products/SKILL.md) | Compara produtos e serviços: escolhe modelos com fontes, vê os preços nas páginas das lojas e publica uma página que se atualiza; nunca compra |
 
 ## Em detalhe
 
@@ -35,6 +36,19 @@ As mudanças são feitas por [`scripts/tidy_files.py`](scripts/tidy_files.py). O
 **Limites:** no WSL não se conseguem arrumar pastas nos discos do Windows (`/mnt/c`), porque o sistema não garante que nada é escrito por cima: usa a skill a partir do Windows. O mesmo pode acontecer em alguns discos de rede. O suporte para macOS ainda não foi experimentado num Mac real.
 
 → [`SKILL.md`](skills/organize-files/SKILL.md)
+
+</details>
+
+<details>
+<summary><b><code>compare-products</code></b> — Compara produtos e serviços em várias lojas</summary>
+
+Pergunta só o que falta (uso, orçamento, indispensáveis), escolhe 3 a 5 modelos a partir de análises independentes quando não dizes qual, e lê cada preço na página da própria loja, com vendedor, portes, stock e hora. Recomenda um e publica uma página privada com a comparação; "atualiza a comparação" volta a ver os preços e mostra o que subiu, desceu ou desapareceu. Nos serviços compara planos pelo custo do primeiro ano. Nunca compra, põe no carrinho, inicia sessão nem escreve dados pessoais: dá o link.
+
+As contas, o histórico e a página são feitos por [`scripts/compare_page.py`](scripts/compare_page.py), que não usa a rede. Os dados ficam em `~/.syntraq/compare-products/`. A lista base de lojas está em [`references/shops.md`](references/shops.md); para juntar ou tirar lojas, pede "junta a loja X" ou "tira a loja X", e fica em `~/.syntraq/compare-products/lojas.md`.
+
+**Limites:** a Amazon.es só leva link, porque o seu `robots.txt` não deixa o agente abri-la; algumas lojas podem bloquear ou pedir um CAPTCHA, e ficam listadas como não vistas; os preços mudam, por isso vale a hora em que cada um foi visto.
+
+→ [`SKILL.md`](skills/compare-products/SKILL.md)
 
 </details>
 
