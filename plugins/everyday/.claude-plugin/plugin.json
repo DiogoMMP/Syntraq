@@ -1,0 +1,9 @@
+{
+  "name": "everyday",
+  "description": "Everyday tasks outside code: organize-files renames, numbers and sorts the files of a folder, showing every change first and able to undo it, without ever deleting anything.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Diogo Pereira",
+    "email": "diogopereira812@gmail.com"
+  }
+}

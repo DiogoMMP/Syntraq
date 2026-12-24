@@ -1,0 +1,12 @@
+{
+  "name": "everyday",
+  "version": "1.0.0",
+  "description": "Everyday tasks outside code: organize-files renames, numbers and sorts the files of a folder, showing every change first and able to undo it, without ever deleting anything.",
+  "author": {
+    "name": "Diogo Pereira",
+    "email": "diogopereira812@gmail.com"
+  },
+  "repository": "https://github.com/DiogoMMP/Syntraq",
+  "license": "MIT",
+  "skills": "./skills/"
+}
