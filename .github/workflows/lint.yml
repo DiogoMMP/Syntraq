@@ -30,6 +30,8 @@ jobs:
         run: python scripts/test_study_markdown.py
       - name: Test the Word template converter
         run: python scripts/test_word_template.py
+      - name: File organiser tests
+        run: python scripts/test_tidy_files.py
       - name: Manifest sync tests
         run: python scripts/test_sync_manifests.py
       - name: Manifests in sync
