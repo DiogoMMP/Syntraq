@@ -10,18 +10,13 @@ Depois de um merge, basta dizeres "já fiz merge, traz para aqui": há uma skill
 
 #### sync-branch
 
-- **Skill nova: traz para a tua branch o que entrou na principal.** Descobre qual é a branch principal do repositório, seja `main`, `develop` ou outra, atualiza-a e junta-a à tua. Se tiveres alterações por guardar, para e pergunta. Nos conflitos tenta manter os dois lados, e só pergunta quando um tem de ganhar. (#51)
-- **Resolve números de registo repetidos.** Se duas branches criaram, por exemplo, um `F0012`, o da tua passa para o número livre seguinte, e as referências também. (#51)
-- **Não deixa continuar numa branch já fechada.** Se o PR que entrou era o da branch onde estás, propõe criar uma nova. Nunca apaga branches nem força um push. (#51)
+- **Skill nova: traz para a tua branch o que entrou na principal.** Descobre qual é a branch principal do repositório, seja `main`, `develop` ou outra, atualiza-a e junta-a à tua. Se tiveres alterações por commitar, para e pergunta. Nos conflitos tenta manter os dois lados e só pergunta quando um tem de ganhar; se já tinhas um merge a meio, continua daí. Se duas branches criaram um registo com o mesmo número, por exemplo `F0012`, o da tua passa para o seguinte livre. Quando o PR que entrou era o da própria branch, avisa e propõe criar uma nova. Nunca apaga branches nem força um push. (#51)
 
 #### commit-push
 
 - **Uma só pergunta para o commit e o push.** Mostra as mensagens e escolhes: commit e push, só commit, ou alterar. Antes perguntava duas vezes. Continua a não fazer nada antes de responderes. (#51)
 - **Faz push do que já estava commitado.** Quando só falta enviar, mostra os commits e pergunta. Antes parava, a dizer que não havia nada para guardar. (#51)
-
-#### address-review
-
-- **Se escolheres só commit, as respostas esperam pelo push.** Assim ninguém recebe uma resposta sobre código que ainda não consegue ver. (#51)
+- **Um merge com conflitos resolvidos fica num só commit.** Antes podia propor dividi-lo em vários, o que o git não permite. (#51)
 
 ## 3.0.0 (2026-12-24)
 
