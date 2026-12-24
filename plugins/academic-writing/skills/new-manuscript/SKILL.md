@@ -27,7 +27,7 @@ If this skill has no file or command tools, stop and say so.
 
 ## Steps
 
-1. **Load the profile** as `../../references/perfil.md` says: institution, course, language, reference style and manager, template path, own rules. Then ask only what is missing for this report: title, authors (and student numbers if the cover has them), supervisor(s), date or term, where to create it, and the assignment brief or rubric if there is one. Offer to save new profile answers.
+1. **Load the profile** as `../../references/perfil.md` says: institution, course, language, reference style and manager, template path, own rules. Then ask only what is missing for this report: title, authors (and student numbers if the cover has them or it is course work), supervisor(s), date or term, where to create it, and the assignment brief or rubric if there is one. Offer to save new profile answers.
 
 2. **Find the template.** From the profile's `template` field, or ask. It may be a `.docx` / `.dotx` / `.dotm` / `.docm`, or a LaTeX project (folder with the main `.tex`, class, images). If the user has none, offer a plain one in the format they choose, saying it is generic; never download a template. For an article in LaTeX, offer the LNCS one in `templates/lncs/` (Springer's class and style, with an article skeleton; its `README.md` has the licenses): copy `llncs.cls`, `splncs04.bst` and `artigo.tex`. For an article in Word with no template on disk, tell the user where Springer publishes its own (the link is in that `README.md`) and wait for the path; a conference that asks for another template wins.
 
@@ -37,7 +37,7 @@ If this skill has no file or command tools, stop and say so.
 
 4. **Create the report**: copy the template to the new name and place (the whole folder for LaTeX). A Word template (`.dotx`, `.dotm` or `.docm`) must become a real document, not a renamed template: `python <plugin>/scripts/word_template.py <template> <new.docx>` writes the `.docx` without the macros and the custom ribbon, keeping styles, headers and text. Then:
    - fill the cover fields, keeping the template's styles;
-   - replace the template's sample body with the chapter skeleton: from the brief or rubric when there is one, otherwise from the usual structure in `../../references/regras-academicas.md` (section 8), or section 2 of `regras-artigo.md` for an article, adjusted to what the template already has. In an article the objectives have no subsection of their own (the note in the introduction asks for them in running text), the conclusion is always there, and every title says what its section is about, never the name of a course;
+   - replace the template's sample body with the chapter skeleton: from the brief or rubric when there is one, otherwise from the usual structure in `../../references/regras-academicas.md` (section 8), or section 2 of `regras-artigo.md` for an article, adjusted to what the template already has. In an article the objectives have no subsection of their own (the note in the introduction asks for them in running text), the AI-use statement closes the introduction, the conclusion is always there, and every title says what its section is about, never the name of a course;
    - under each heading, a guidance note: in a `.docx` a Word comment `[A preencher]` with what goes there, in LaTeX a `% [A preencher] ...` comment. No body text;
    - keep the table of contents, lists of figures and tables, and lists of acronyms the template has.
 

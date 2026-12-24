@@ -32,7 +32,7 @@ Este plugin chamava-se `reports`, e as skills `report-new`, `report-improve` e `
 
 **Fluxo típico:** `new-manuscript` para começar, `literature-search` para as fontes, `improve-manuscript` (ou `-word`) para escrever, `review-manuscript` (ou `-word`) antes de entregar.
 
-**Artigos científicos:** quando o trabalho é um artigo, as skills juntam as [regras de artigo](references/regras-artigo.md): objetivos dentro da introdução e não numa subsecção, conclusão obrigatória, títulos que se percebem sozinhos e sem nomes de cadeiras, estado da arte por técnica com uma tabela de métodos por área, dados separados por área e com figura, métricas de todos os modelos comparados e equilíbrio entre as áreas. O que os teus docentes pedirem vale mais do que estas regras.
+**Artigos científicos:** quando o trabalho é um artigo, as skills juntam as [regras de artigo](references/regras-artigo.md): no máximo 12 páginas, declaração de utilização de IA, objetivos dentro da introdução e não numa subsecção, conclusão obrigatória, títulos que se percebem sozinhos e sem nomes de cadeiras, estado da arte por técnica com uma tabela de métodos por área, dados separados por área e com figura, métricas de todos os modelos comparados e equilíbrio entre as áreas. O que os teus docentes pedirem vale mais do que estas regras.
 
 **Trabalhos científicos:** num artigo, estado da arte, tese ou relatório com referências científicas, tudo o que se diz sobre o tema vem só das referências, com citação. Nada do conhecimento geral do modelo; o que nenhuma referência cobre fica como `[Dúvida]` ([regra 7.1](references/regras-academicas.md)).
 

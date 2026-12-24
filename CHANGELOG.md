@@ -10,7 +10,7 @@ O plugin `reports` passa a chamar-se `academic-writing` e aprende a escrever e a
 
 - **O plugin `reports` chama-se agora `academic-writing`.** O nome antigo só falava de relatórios, e o plugin serve também para teses e artigos. No Claude Code, quem o tinha instalado passa para o novo ao atualizar o marketplace e abrir uma sessão. No Codex, no Cursor, no Antigravity e no Hermes é preciso instalar o `academic-writing` e remover o `reports`. As chaves `reports.<campo>` do teu perfil continuam a valer. (#50)
 - **As skills `report-new`, `report-improve` e `report-review` são agora `new-manuscript`, `improve-manuscript` e `review-manuscript`.** O mesmo para as duas do Word, com `-word` no fim. Se escreves o comando à mão, usa o nome novo; pedir por palavras funciona como antes. (#50)
-- **Há regras próprias para artigos científicos.** Os objetivos ficam no texto da introdução, a conclusão é obrigatória, os títulos percebem-se sozinhos e não levam nomes de cadeiras. O estado da arte organiza-se por técnica, com uma tabela de métodos por área, e os resultados mostram as métricas de todos os modelos comparados. O que os teus docentes pedirem vale mais do que estas regras. (#50)
+- **Há regras próprias para artigos científicos.** O artigo tem no máximo 12 páginas, salvo outro limite do enunciado ou da conferência, e leva sempre a declaração de utilização de IA. Os objetivos ficam no texto da introdução, a conclusão é obrigatória, os títulos percebem-se sozinhos e não levam nomes de cadeiras. O estado da arte organiza-se por técnica, com uma tabela de métodos por área, e os resultados mostram as métricas de todos os modelos comparados. O que os teus docentes pedirem vale mais do que estas regras. (#50)
 
 #### new-manuscript
 

@@ -8,15 +8,17 @@ Regras por omissão para escrever e rever um artigo científico: conferência, r
 
 - O modelo da conferência ou da revista manda: classe ou estilos, níveis de título, margens, tamanho de letra e estilo das referências não se mudam para ganhar espaço.
 - No LNCS da Springer: resumo de 150 a 250 palavras, palavras-chave a seguir, só dois níveis de título numerados, legenda da tabela por cima e da figura por baixo, gráficos vetoriais em vez de imagens rasterizadas, referências numeradas entre parênteses retos. Com o `splncs04` a lista sai por ordem alfabética e não por ordem de citação: não é um erro.
-- O limite de páginas é do artigo inteiro, com figuras, tabelas e referências, salvo indicação em contrário. Num artigo cheio, cada frase nova paga-se com um corte noutro sítio: medir o número de páginas antes e depois.
+- **No máximo 12 páginas, obrigatório.** Conta o artigo inteiro, com figuras, tabelas e referências. Só outro limite dado pelo enunciado, pela conferência ou pelo utilizador o substitui. Passar do limite é um `[Erro]`, e nenhuma entrega sai acima dele sem o dizer logo no início do resumo, com os cortes propostos. Num artigo cheio, cada frase nova paga-se com um corte noutro sítio: medir o número de páginas antes e depois.
 - Um artigo não tem anexos. O que serve só para repetir as experiências pode ir como material suplementar. O que é preciso para perceber o artigo fica no corpo.
 - Num artigo em inglês, "we" e o passado para descrever as experiências feitas são correntes e não se marcam como erro. O que se verifica é a coerência. Em português mantém-se a regra impessoal e no presente.
-- A declaração de utilização de IA fica onde o modelo, o enunciado ou o perfil a puserem. Se não existir, sugerir uma vez, sem a inventar: as ferramentas e os usos são ditos pelo utilizador.
+- **A declaração de utilização de IA está sempre no artigo**, como última subsecção da introdução, mesmo que seja a única, salvo se o modelo ou o enunciado a puserem noutro sítio. A falta dela é um `[Erro]`. As ferramentas e os usos são ditos pelo utilizador, nunca inventados: o que não se sabe fica como `[Dúvida]`.
+- **Autores**: num trabalho de cadeira, número de aluno, email institucional e a escola na afiliação. O ORCID só entra se for pedido.
+- **Tabelas e figuras ficam fixas junto do texto que as refere** (em LaTeX, `[H]` do pacote `float`), desde que caibam sem passar do limite de páginas. Quando não couberem, ficam flutuantes.
 
 ## 2. Estrutura
 
 1. **Título, autores, resumo e palavras-chave.** O resumo diz o problema, a abordagem e os resultados principais com números.
-2. **Introdução.** O problema e porque é atual, os objetivos, as contribuições e um parágrafo com a organização do artigo. **Os objetivos fazem parte do texto corrido, sem uma subsecção própria.** Tirar a subsecção não é tirar os objetivos: passam para a introdução. O cronograma de um relatório não entra num artigo.
+2. **Introdução.** O problema e porque é atual, os objetivos, as contribuições e um parágrafo com a organização do artigo. Fecha com a declaração de utilização de IA. **Os objetivos fazem parte do texto corrido, sem uma subsecção própria.** Tirar a subsecção não é tirar os objetivos: passam para a introdução. O cronograma de um relatório não entra num artigo.
 3. **Estado da arte** (secção 4).
 4. **Abordagem proposta.** Uma figura com a arquitetura ou o fluxo, e texto que explica as ligações: o que sai de cada passo e onde entra a seguir, não só a lista dos passos.
 5. **Uma secção por componente da solução**, com os métodos usados, as decisões e o motivo de cada uma.
@@ -44,7 +46,7 @@ Regras por omissão para escrever e rever um artigo científico: conferência, r
 
 - Quando o artigo junta duas áreas ou serve duas cadeiras, o espaço divide-se por igual entre elas, salvo se o enunciado ou os docentes disserem outra coisa. Conta-se o estado da arte, os métodos, os dados e os resultados de cada uma, em páginas ou palavras por secção, e diz-se o rácio.
 - Cada área tem os seus dados, as suas tabelas e os seus resultados identificados. O texto mostra também onde se ligam: o que uma produz e a outra usa.
-- A proporção entre estado da arte e solução depende do pedido. Se o enunciado ou os docentes derem uma, medir contra ela. Se não derem, não inventar nenhuma.
+- **O estado da arte é a prioridade e a maior secção.** Num trabalho de cadeira, a referência é cerca de dois terços para o estado da arte e um terço para a solução e os resultados. Medir e dizer o valor. É uma referência e não um limite, e outra proporção dada pelos docentes ou pela conferência substitui-a. Quando falta espaço, corta-se primeiro noutro sítio, mas nunca se tira uma secção obrigatória.
 
 ## 6. Dados
 
@@ -73,12 +75,12 @@ Regras por omissão para escrever e rever um artigo científico: conferência, r
 
 A seguir à `checklist.md`, por esta ordem, com a contagem por ponto:
 
-1. **Limite e formato**: páginas usadas e permitidas, tamanho do resumo, níveis de título, sem anexos.
-2. **Introdução**: objetivos presentes e em texto corrido, contribuições, organização do artigo certa.
+1. **Limite e formato**: páginas usadas contra o máximo (12 por omissão), tamanho do resumo, níveis de título, sem anexos, dados dos autores.
+2. **Introdução**: objetivos presentes e em texto corrido, contribuições, organização do artigo certa, declaração de utilização de IA no fim.
 3. **Títulos**: cada um percebe-se sozinho, é académico e não tem nomes de cadeiras. O mesmo em legendas e figuras.
 4. **Referências**: quantas dentro da janela de cinco anos, canónicas justificadas, preprints por trocar.
 5. **Estado da arte**: separado por técnica, uma tabela por método em cada área, cada decisão da solução sustentada, lacunas e trabalho futuro no fim.
-6. **Equilíbrio**: o rácio entre áreas, em páginas ou palavras.
+6. **Equilíbrio**: o rácio entre áreas e a parte do estado da arte, em páginas ou palavras.
 7. **Dados**: separados por área, com tabela, figura e protocolo.
 8. **Resultados**: métricas de todos os métodos comparados, linha de base, figura, e os números confirmados nos ficheiros.
 9. **Conclusão**: existe, com um ou dois parágrafos, e responde aos objetivos.
