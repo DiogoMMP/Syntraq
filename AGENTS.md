@@ -4,13 +4,13 @@ Guidance for AI coding agents (Claude Code, Codex, Cursor, Copilot, …) working
 
 ## Project
 
-Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `dev-tools`, `project-docs`, `knowledge-base`, `study`, `reports`). The product is the skills themselves: each is a `plugins/<plugin>/skills/<skill>/SKILL.md` written for an agent to follow, plus a few shared Python scripts. There is no application code to build.
+Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `dev-tools`, `project-docs`, `knowledge-base`, `study`, `academic-writing`). The product is the skills themselves: each is a `plugins/<plugin>/skills/<skill>/SKILL.md` written for an agent to follow, plus a few shared Python scripts. There is no application code to build.
 
 ## Commands
 
 - `claude plugin validate .` — validate the marketplace manifest
 - `claude plugin validate ./plugins/<plugin>` — validate one plugin
-- `python plugins/reports/scripts/sync_word_skill.py` — copy `plugins/reports/references/` into the `-word` skills (`--check` only compares)
+- `python plugins/academic-writing/scripts/sync_word_skill.py` — copy `plugins/academic-writing/references/` into the `-word` skills (`--check` only compares)
 - `python scripts/lint_skills.py` — lint the skills (also run by the pre-commit hook; enable it with `git config core.hooksPath .githooks`)
 - `python scripts/lint_skills.py --base origin/main` — also check that every changed plugin has a bumped version and that the Syntraq version and CHANGELOG.md follow (CI runs it on PRs; the hook does not)
 - `python scripts/test_lint_skills.py` — the lint's own tests
@@ -20,6 +20,7 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 - `python scripts/test_run_evals.py` — its tests
 - `python scripts/test_session_timeline.py` — tests of the session reader used by `diagnose-session` and `create-agents-md`
 - `python scripts/test_check_links.py` — tests of the link checker used by `wiki-lint` and `compile-wiki`
+- `python scripts/test_word_template.py` — tests of the Word template converter used by `new-manuscript`
 - `python scripts/test_study_markdown.py` — tests of how the `study` scripts read Obsidian markdown
 - `python scripts/sync_manifests.py` — regenerate the other harnesses' manifests from the Claude ones (`--check` only compares; the pre-commit hook and CI run it)
 - `python scripts/test_sync_manifests.py` — its tests
@@ -87,7 +88,7 @@ Answers to the user and PR descriptions in Portuguese (Portugal). Skills, code c
 
 ## Gotchas
 
-- The `reports` `-word` skills carry their own copies of `references/`. After changing anything there, run `sync_word_skill.py`; a skipped sync leaves the Word skills on the old rules.
+- The `academic-writing` `-word` skills carry their own copies of `references/`. After changing anything there, run `sync_word_skill.py`; a skipped sync leaves the Word skills on the old rules.
 
 ## Never
 

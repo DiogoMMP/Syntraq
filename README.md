@@ -9,7 +9,7 @@
 
 Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, ideias desenvolvidas até um documento de produto, documentação técnica e funcional escrita a partir de fontes reais e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões.
 
-Cada plugin instala-se à parte e tem o seu próprio README com a descrição completa de cada skill. As skills foram escritas para o [Claude Code](https://code.claude.com), que é onde são testadas; nos outros agentes seguem os mesmos passos, e a secção *Other harnesses* no fim de cada skill diz que ferramenta usar no lugar das do Claude Code. Algumas dependem de um ambiente próprio: a `diagnose-session` lê sessões do Claude Code e as `-word` do `reports` correm dentro do Word, com o Claude.
+Cada plugin instala-se à parte e tem o seu próprio README com a descrição completa de cada skill. As skills foram escritas para o [Claude Code](https://code.claude.com), que é onde são testadas; nos outros agentes seguem os mesmos passos, e a secção *Other harnesses* no fim de cada skill diz que ferramenta usar no lugar das do Claude Code. Algumas dependem de um ambiente próprio: a `diagnose-session` lê sessões do Claude Code e as `-word` do `academic-writing` correm dentro do Word, com o Claude.
 
 ---
 
@@ -37,7 +37,7 @@ Adiciona o marketplace uma vez e instala só os plugins que queres:
 /plugin install project-docs@syntraq
 /plugin install knowledge-base@syntraq
 /plugin install study@syntraq
-/plugin install reports@syntraq
+/plugin install academic-writing@syntraq
 ```
 
 Para experimentar um plugin a partir de um clone local, sem o instalar:
@@ -142,15 +142,15 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `flashcards` | Cria flashcards para o Anki |
 | `study-plan` | Faz o plano de estudo, dia a dia, até aos exames |
 
-### [`reports`](plugins/reports/README.md) — Relatórios académicos [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Freports%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
+### [`academic-writing`](plugins/academic-writing/README.md) — Relatórios, teses e artigos científicos [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Facademic-writing%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
 
 | Skill | O que faz |
 | :--- | :--- |
-| `report-new` | Começa um relatório a partir do teu template, com a capa, os logos certos e o esqueleto dos capítulos (a única que escreve diretamente, e só no documento novo) |
-| `report-improve` | Escreve ou desenvolve secções em Word ou LaTeX, só como sugestão |
-| `report-review` | Revê um relatório em Word ou LaTeX no disco só com sugestões e comentários, sem escrever no texto |
-| `report-improve-word` | Escreve secções dentro do Word, sobre o documento aberto |
-| `report-review-word` | A mesma revisão dentro do Word, sobre o documento aberto |
+| `new-manuscript` | Começa um relatório ou artigo a partir do teu template, com a capa, os logos certos e o esqueleto dos capítulos (a única que escreve diretamente, e só no documento novo) |
+| `improve-manuscript` | Escreve ou desenvolve secções em Word ou LaTeX, só como sugestão |
+| `review-manuscript` | Revê um relatório ou artigo em Word ou LaTeX no disco só com sugestões e comentários, sem escrever no texto |
+| `improve-manuscript-word` | Escreve secções dentro do Word, sobre o documento aberto |
+| `review-manuscript-word` | A mesma revisão dentro do Word, sobre o documento aberto |
 | `literature-search` | Pesquisa bibliográfica: artigos recentes e publicados (sem preprints), DOIs confirmados, lista de leitura com `.bib` e `.ris` |
 
 ---
@@ -178,8 +178,8 @@ syntraq/
         ├── .hermes-plugin/              # plugin nativo do Hermes: plugin.yaml e __init__.py (gerados)
         ├── README.md                    # as skills do plugin em detalhe
         ├── skills/<skill>/SKILL.md      # cada skill, com templates/ ou reference/ quando precisa
-        ├── references/                  # regras e formatos partilhados pelas skills (knowledge-base, study, reports)
-        ├── scripts/                     # scripts partilhados pelas skills (knowledge-base, study, reports)
+        ├── references/                  # regras e formatos partilhados pelas skills (knowledge-base, study, academic-writing)
+        ├── scripts/                     # scripts partilhados pelas skills (knowledge-base, study, academic-writing)
         └── assets/                      # imagens usadas no README do plugin (knowledge-base)
 ```
 
@@ -204,6 +204,7 @@ syntraq/
 | <a href="https://github.com/michelgomessilva"><img src="https://github.com/michelgomessilva.png?size=128" width="64" alt="Michel Silva"></a> | **Michel Silva**<br>[@michelgomessilva](https://github.com/michelgomessilva) | As skills [`implement-change`](plugins/dev-tools/README.md) e [`shape-idea`](plugins/project-docs/README.md) (o documento de produto) e, do [mgsx-workflow-ai](https://github.com/michelgomessilva/mgsx-workflow-ai) (licença MIT), os testes antes do código, os critérios de aceitação, a segurança e os casos de falha na spec, a regra de não adivinhar APIs externas, a verificação do isolamento de dados na review e parte das regras da `write-tests`. |
 | <a href="https://github.com/obsidianmd"><img src="https://github.com/obsidianmd.png?size=128" width="64" alt="Obsidian"></a> | **Obsidian**<br>[@obsidianmd](https://github.com/obsidianmd) | O [obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (licença MIT), de onde adaptámos as regras de links e callouts e a ideia da verificação de links do [`knowledge-base`](plugins/knowledge-base/README.md). |
 | <a href="https://github.com/trailhq"><img src="https://github.com/trailhq.png?size=128" width="64" alt="Trail"></a> | **Trail**<br>[@trailhq](https://github.com/trailhq) | O [Trail-Code](https://github.com/trailhq/Trail-Code) (licença MIT), de onde adaptámos as regras tiradas de correções repetidas ([`create-agents-md`](plugins/dev-tools/README.md)), a verificação de decisões anteriores ([`code-analyst`](plugins/git-workflow/README.md)) e os ficheiros das notas de decisão ([`knowledge-base`](plugins/knowledge-base/README.md)). |
+| | **Springer**<br>[LNCS](https://www.springer.com/gp/computer-science/lncs) | A classe e o estilo de bibliografia LNCS em LaTeX ([CTAN](https://ctan.org/pkg/llncs), licenças CC BY 4.0 e LPPL), incluídos sem alterações na [`new-manuscript`](plugins/academic-writing/README.md) |
 
 ---
 

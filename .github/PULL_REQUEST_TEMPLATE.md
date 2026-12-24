@@ -33,7 +33,7 @@
 - [ ] A `description` de cada skill alterada tem até 1024 caracteres
 - [ ] A versão de cada plugin alterado e a do Syntraq subiram no commit `chore(release): release Syntraq X.Y.Z`, com a secção nova no `CHANGELOG.md` da raiz (patch, minor ou major, conforme o `AGENTS.md`)
 - [ ] Skill nova ou renomeada: descrições no `marketplace.json` e no `plugin.json`, README do plugin e tabela do README da raiz atualizados
-- [ ] Mudanças em `plugins/reports/references/`: `python plugins/reports/scripts/sync_word_skill.py --check` passa
+- [ ] Mudanças em `plugins/academic-writing/references/`: `python plugins/academic-writing/scripts/sync_word_skill.py --check` passa
 - [ ] Ideias adaptadas de outro projeto têm créditos (secção *Credits* na skill e linha em *Créditos* no README)
 - [ ] Markdown sem quebras de linha a meio dos parágrafos
 
