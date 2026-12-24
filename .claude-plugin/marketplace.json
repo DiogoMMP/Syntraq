@@ -5,8 +5,8 @@
     "email": "diogopereira812@gmail.com"
   },
   "metadata": {
-    "description": "Syntraq — Power up your agents. Diogo Pereira's agent plugins for git, development, documentation, knowledge bases and study.",
-    "version": "3.1.0"
+    "description": "Syntraq — Power up your agents. Diogo Pereira's agent plugins for git, development, documentation, knowledge bases, study and everyday tasks.",
+    "version": "3.2.0"
   },
   "renames": {
     "reports": "academic-writing"
@@ -46,6 +46,12 @@
       "name": "academic-writing",
       "source": "./plugins/academic-writing",
       "description": "Academic reports, theses and scientific articles in Word or LaTeX: new-manuscript starts one from your template (or the included LNCS one), improve-manuscript drafts sections and review-manuscript reviews, both only as suggestions (also as -word skills inside Word), with specific rules for scientific articles; literature-search finds recent, published, checked sources.",
+      "category": "productivity"
+    },
+    {
+      "name": "everyday",
+      "source": "./plugins/everyday",
+      "description": "Everyday tasks outside code: organize-files renames, numbers and sorts the files of a folder, showing every change first and able to undo it.",
       "category": "productivity"
     }
   ]

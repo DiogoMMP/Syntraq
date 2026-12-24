@@ -2,6 +2,16 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 3.2.0 (2026-12-24)
+
+Já podes pedir ao agente para arrumar uma pasta: dar nomes, numerar e separar ficheiros, como `Natal (01)`, `Natal (02)`. Vês tudo antes de mudar e podes voltar atrás.
+
+### everyday 1.0.0
+
+- **Plugin novo para tarefas do dia a dia, com a skill `organize-files`.** Lê os nomes que já existem e propõe um padrão, numera pela ordem que escolheres e continua as séries onde pararam. Uma foto e o seu vídeo ou RAW ficam com o mesmo número. Também pode criar pastas e juntar as cópias exatas numa pasta à parte. (#52)
+- **Nada muda sem o teu sim, e podes desfazer.** Mostra a lista antes → depois e espera. "Desfaz a arrumação" repõe os ficheiros que não mudaram entretanto e lista os outros. Nunca apaga nem escreve por cima. (#52)
+- **Recusa pastas onde mudar nomes estraga coisas:** repositórios de código, knowledge bases, projetos e pastas do sistema. No WSL não arruma pastas dos discos do Windows; usa-a a partir do Windows. O macOS ainda não foi experimentado num Mac real. (#52)
+
 ## 3.1.0 (2026-12-24)
 
 Depois de um merge, basta dizeres "já fiz merge, traz para aqui": há uma skill nova que atualiza a tua branch. E guardar trabalho no git passa a ter uma só pergunta em vez de duas.

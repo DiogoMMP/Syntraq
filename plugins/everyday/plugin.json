@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "everyday",
+  "version": "1.0.0",
+  "description": "Everyday tasks outside code: organize-files renames, numbers and sorts the files of a folder, showing every change first and able to undo it, without ever deleting anything.",
+  "author": {
+    "name": "Diogo Pereira"
+  },
+  "repository": "https://github.com/DiogoMMP/Syntraq",
+  "license": "MIT"
+}
