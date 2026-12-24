@@ -32,6 +32,8 @@ jobs:
         run: python scripts/test_word_template.py
       - name: File organiser tests
         run: python scripts/test_tidy_files.py
+      - name: Comparison page tests
+        run: python scripts/test_compare_page.py
       - name: Manifest sync tests
         run: python scripts/test_sync_manifests.py
       - name: Manifests in sync

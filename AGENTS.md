@@ -23,6 +23,7 @@ Syntraq is a Claude Code plugin marketplace with seven plugins (`git-workflow`, 
 - `python scripts/test_word_template.py` — tests of the Word template converter used by `new-manuscript`
 - `python scripts/test_study_markdown.py` — tests of how the `study` scripts read Obsidian markdown
 - `python scripts/test_tidy_files.py` — tests of the script `organize-files` uses to rename, move and undo
+- `python scripts/test_compare_page.py` — tests of the script `compare-products` uses to save a comparison and write its page
 - `python scripts/sync_manifests.py` — regenerate the other harnesses' manifests from the Claude ones (`--check` only compares; the pre-commit hook and CI run it)
 - `python scripts/test_sync_manifests.py` — its tests
 
