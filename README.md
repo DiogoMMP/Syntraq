@@ -92,6 +92,7 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `plan-issues` | Planeia o trabalho num documento e, depois de o aprovares, cria as issues no GitHub ou as tasks no Jira, com responsáveis e bloqueios |
 | `review-pr` | Revê um PR e publica uma review no GitHub com a conta da pasta: aprova ou pede alterações quando és reviewer |
 | `release-notes` | Escreve as notas de uma versão (CHANGELOG ou release) em linguagem que quem não é técnico percebe, a partir dos commits; é chamada pela `commit-push` quando sobe uma versão |
+| `sync-branch` | Atualiza a branch por omissão do repositório depois de um merge e trá-la para a tua, com os conflitos e os números dos registos resolvidos |
 
 ### [`dev-tools`](plugins/dev-tools/README.md) — Desenvolvimento [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Fdev-tools%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
 

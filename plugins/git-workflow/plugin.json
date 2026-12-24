@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "git-workflow",
   "version": "2.1.0",
-  "description": "Git & GitHub workflow skills: Conventional Commits with GitFlow (commit-push), pull requests from the repo template (create-pr), a parallel code-analyst with a refuter, address-review to answer the reviews of bots and colleagues, review-pr to review and comment on a pull request, plan-issues to plan and create GitHub issues or Jira tasks, and release-notes to write changelogs anyone can read.",
+  "description": "Git & GitHub workflow skills: Conventional Commits with GitFlow (commit-push), pull requests from the repo template (create-pr), a parallel code-analyst with a refuter, address-review to answer the reviews of bots and colleagues, review-pr to review and comment on a pull request, plan-issues to plan and create GitHub issues or Jira tasks, release-notes to write changelogs anyone can read, and sync-branch to bring the default branch into yours after a merge.",
   "author": {
     "name": "Diogo Pereira"
   },
