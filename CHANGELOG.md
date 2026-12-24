@@ -2,6 +2,16 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 3.3.0 (2026-12-24)
+
+Já podes pedir ao agente para comparar produtos ou serviços: "quero um rato até 80 €" ou "onde está mais barato o X?". Vê os preços nas próprias lojas e entrega uma página com a recomendação.
+
+### everyday 1.1.0
+
+- **Skill nova: `compare-products`.** Pergunta só o que falta, escolhe 3 a 5 modelos a partir de análises independentes e lê cada preço na página da loja, com vendedor, portes, prazo e hora. Também compara serviços, pelo custo do primeiro ano. (#53)
+- **Uma página que se atualiza.** "Atualiza a comparação" volta a ver os preços e mostra o que subiu, desceu ou desapareceu. (#53)
+- **Não inventa preços nem compra por ti.** Um preço que não viu na loja não entra na comparação, e portes desconhecidos ficam "por confirmar". Nunca compra nem inicia sessão: dá o link. A Amazon.es leva só o link, e algumas lojas podem bloquear. (#53)
+
 ## 3.2.0 (2026-12-24)
 
 Já podes pedir ao agente para arrumar uma pasta: dar nomes, numerar e separar ficheiros, como `Natal (01)`, `Natal (02)`. Vês tudo antes de mudar e podes voltar atrás.
