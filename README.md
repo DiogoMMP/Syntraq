@@ -5,9 +5,9 @@
 
 # Syntraq
 
-![Claude Code](https://img.shields.io/badge/-Claude%20Code-D97757?logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/-Codex-10A37F) ![Cursor](https://img.shields.io/badge/-Cursor-000000?logo=cursor&logoColor=white) ![Antigravity](https://img.shields.io/badge/-Antigravity-4285F4?logo=google&logoColor=white) ![Hermes](https://img.shields.io/badge/-Hermes-6B46C1) [![Syntraq](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=v*&label=Syntraq)](CHANGELOG.md) ![Plugins](https://img.shields.io/badge/plugins-6-7C5CFF) ![Skills](https://img.shields.io/badge/skills-42-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Claude Code](https://img.shields.io/badge/-Claude%20Code-D97757?logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/-Codex-10A37F) ![Cursor](https://img.shields.io/badge/-Cursor-000000?logo=cursor&logoColor=white) ![Antigravity](https://img.shields.io/badge/-Antigravity-4285F4?logo=google&logoColor=white) ![Hermes](https://img.shields.io/badge/-Hermes-6B46C1) [![Syntraq](https://img.shields.io/github/v/release/DiogoMMP/Syntraq?filter=v*&label=Syntraq)](CHANGELOG.md) ![Plugins](https://img.shields.io/badge/plugins-7-7C5CFF) ![Skills](https://img.shields.io/badge/skills-44-22D3EE) ![Commits](https://img.shields.io/badge/commits-Conventional-FE5196?logo=conventionalcommits&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
 
-Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, ideias desenvolvidas até um documento de produto, documentação técnica e funcional escrita a partir de fontes reais e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões.
+Plugins para agentes de programação (Claude Code, Codex, Cursor, Antigravity e Hermes): skills que levam o agente do pedido à entrega — commits e pull requests com aprovação em cada passo, mudanças implementadas com registo escrito, ideias desenvolvidas até um documento de produto, documentação técnica e funcional escrita a partir de fontes reais e mantida em dia, knowledge bases mantidas por LLM, estudo para exames a partir dessa knowledge base e relatórios académicos começados a partir do teu template e depois escritos e revistos só com sugestões, e tarefas do dia a dia, como arrumar os ficheiros de uma pasta (nomes, numeração e repetidos) com forma de desfazer.
 
 Cada plugin instala-se à parte e tem o seu próprio README com a descrição completa de cada skill. As skills foram escritas para o [Claude Code](https://code.claude.com), que é onde são testadas; nos outros agentes seguem os mesmos passos, e a secção *Other harnesses* no fim de cada skill diz que ferramenta usar no lugar das do Claude Code. Algumas dependem de um ambiente próprio: a `diagnose-session` lê sessões do Claude Code e as `-word` do `academic-writing` correm dentro do Word, com o Claude.
 
@@ -38,6 +38,7 @@ Adiciona o marketplace uma vez e instala só os plugins que queres:
 /plugin install knowledge-base@syntraq
 /plugin install study@syntraq
 /plugin install academic-writing@syntraq
+/plugin install everyday@syntraq
 ```
 
 Para experimentar um plugin a partir de um clone local, sem o instalar:
@@ -154,6 +155,12 @@ hermes skills install DiogoMMP/Syntraq/plugins/dev-tools/skills/implement-change
 | `review-manuscript-word` | A mesma revisão dentro do Word, sobre o documento aberto |
 | `literature-search` | Pesquisa bibliográfica: artigos recentes e publicados (sem preprints), DOIs confirmados, lista de leitura com `.bib` e `.ris` |
 
+### [`everyday`](plugins/everyday/README.md) — Dia a dia [![versão](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDiogoMMP%2FSyntraq%2Fmain%2Fplugins%2Feveryday%2F.claude-plugin%2Fplugin.json&query=%24.version&label=vers%C3%A3o)](CHANGELOG.md)
+
+| Skill | O que faz |
+| :--- | :--- |
+| `organize-files` | Arruma os ficheiros de uma pasta: nomes, numeração (`Natal (01)`), pastas e repetidos; mostra tudo antes, permite desfazer e nunca apaga |
+
 ---
 
 ## Estrutura do repositório
@@ -180,7 +187,7 @@ syntraq/
         ├── README.md                    # as skills do plugin em detalhe
         ├── skills/<skill>/SKILL.md      # cada skill, com templates/ ou reference/ quando precisa
         ├── references/                  # regras e formatos partilhados pelas skills (knowledge-base, study, academic-writing)
-        ├── scripts/                     # scripts partilhados pelas skills (knowledge-base, study, academic-writing)
+        ├── scripts/                     # scripts partilhados pelas skills (knowledge-base, study, academic-writing, everyday)
         └── assets/                      # imagens usadas no README do plugin (knowledge-base)
 ```
 

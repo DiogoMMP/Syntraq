@@ -4,7 +4,7 @@ Guidance for AI coding agents (Claude Code, Codex, Cursor, Copilot, …) working
 
 ## Project
 
-Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `dev-tools`, `project-docs`, `knowledge-base`, `study`, `academic-writing`). The product is the skills themselves: each is a `plugins/<plugin>/skills/<skill>/SKILL.md` written for an agent to follow, plus a few shared Python scripts. There is no application code to build.
+Syntraq is a Claude Code plugin marketplace with seven plugins (`git-workflow`, `dev-tools`, `project-docs`, `knowledge-base`, `study`, `academic-writing`, `everyday`). The product is the skills themselves: each is a `plugins/<plugin>/skills/<skill>/SKILL.md` written for an agent to follow, plus a few shared Python scripts. There is no application code to build.
 
 ## Commands
 
@@ -22,6 +22,7 @@ Syntraq is a Claude Code plugin marketplace with six plugins (`git-workflow`, `d
 - `python scripts/test_check_links.py` — tests of the link checker used by `wiki-lint` and `compile-wiki`
 - `python scripts/test_word_template.py` — tests of the Word template converter used by `new-manuscript`
 - `python scripts/test_study_markdown.py` — tests of how the `study` scripts read Obsidian markdown
+- `python scripts/test_tidy_files.py` — tests of the script `organize-files` uses to rename, move and undo
 - `python scripts/sync_manifests.py` — regenerate the other harnesses' manifests from the Claude ones (`--check` only compares; the pre-commit hook and CI run it)
 - `python scripts/test_sync_manifests.py` — its tests
 
