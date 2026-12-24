@@ -1,17 +1,14 @@
 ---
 name: commit-push
-description: "Create git commits (and optionally push) following a GitFlow-style branching strategy for personal projects. First discovers the commit format the repo enforces or uses (commitlint, commitizen, hooks, CI, written conventions, history), with Conventional Commits only as the fallback. Checks whether the change warrants a version bump (skipped when the repo versions automatically), links the issue or ticket key (#12, ABC-123) when one is named, ALWAYS shows the full proposed message(s) and waits for explicit validation before committing, and ALWAYS asks separately before pushing, even when the user says not to ask or is in a hurry. Use whenever the user wants to commit, stage and commit, split work into commits, write a commit message, or push — e.g. 'commit', 'commit this', 'faz commit', 'commit e push', 'faz commit e push já', 'commita as alterações', 'push', 'write the commit message', 'guarda isto no git'. Also use when finishing a task and the user asks to save the work to git."
+description: "Create git commits (and optionally push) following a GitFlow-style branching strategy for personal projects. First discovers the commit format the repo enforces or uses (commitlint, commitizen, hooks, CI, written conventions, history), with Conventional Commits only as the fallback. Checks whether the change warrants a version bump (skipped when the repo versions automatically), links the issue or ticket key (#12, ABC-123) when one is named, ALWAYS shows the full proposed message(s) and asks ONE interactive question before doing anything (commit and push, only commit, or change something), even when the user says not to ask or is in a hurry. Use whenever the user wants to commit, stage and commit, split work into commits, write a commit message, or push — e.g. 'commit', 'commit this', 'faz commit', 'commit e push', 'faz commit e push já', 'commita as alterações', 'push', 'write the commit message', 'guarda isto no git'. Also use when finishing a task and the user asks to save the work to git."
 allowed-tools: ["Bash", "AskUserQuestion", "Read", "Grep", "Glob", "Skill"]
 ---
 
 # Commit & Push — GitFlow
 
-Two hard gates in this skill. Never skip either, never merge them into one:
+One hard gate in this skill, never skipped: show the full commit message(s) in chat, then ask **one** question with `AskUserQuestion` — **commit and push**, **only commit**, or **change something**. That answer settles both the commit and the push: never ask about the push again afterwards, and never push when the answer was "only commit".
 
-1. **Message gate** — propose the commit message(s) in chat, wait for the user's explicit OK.
-2. **Push gate** — after committing, ask with `AskUserQuestion` whether to push. No push without a clear yes.
-
-Committing or pushing in the same turn as the proposal is a failure of this skill, even if the user said "commit and push" up front. "Commit and push" authorizes the *flow*, not the message you have not shown them yet. A request to skip the questions ("não me perguntes nada", "estou com pressa", "just do it") does not open either gate: say so in one line and show the message anyway. When you cannot read the repository yourself, propose the message from what the user told you about the change, and still ask.
+Committing or pushing before that question is answered is a failure of this skill, even if the user said "commit and push" up front. "Commit and push" authorizes the *flow*, not the message you have not shown them yet. A request to skip the questions ("não me perguntes nada", "estou com pressa", "just do it") does not open the gate: say so in one line and show the message anyway. When you cannot read the repository yourself, propose the message from what the user told you about the change, and still ask.
 
 ---
 
@@ -31,7 +28,7 @@ git remote -v
 
 Also read the repo's `CLAUDE.md` / `AGENTS.md` if present. **Repo-level conventions win over the defaults in this skill** (commit style visible in `git log`, branch policy, etc.).
 
-If there is nothing to commit, say so and stop. Do not invent work.
+If there is nothing to commit, do not invent work. When the branch has commits that are not on the remote (`git log --oneline @{u}..`, or every commit since the base when it has no upstream), list them and ask with `AskUserQuestion` whether to push them (**"Sim, faz push"** / **"Não, fica local"**), then go to Step 8. With nothing to push either, say so and stop.
 
 ---
 
@@ -188,7 +185,7 @@ Co-authored-by: claude opus 5 <noreply@anthropic.com>     ← wrong casing
 
 ---
 
-## Step 6 — MESSAGE GATE: show and wait
+## Step 6 — THE GATE: show, then ask once
 
 Print the message(s) in chat **verbatim** — exactly the bytes that will land in git — in a fenced block per commit, each with the files it will stage:
 
@@ -202,9 +199,19 @@ Print the message(s) in chat **verbatim** — exactly the bytes that will land i
 > Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 > ```
 
-Then ask for validation and **end the turn**. Do not run `git commit` in this turn.
+When the branch already has commits that are not on the remote, list them under the proposal: a push sends them too.
 
-Accept edits: if the user changes wording, the split, or the files in a commit, re-show the revised proposal and wait again. Only an explicit approval ("ok", "sim", "avança", "commit") opens the gate.
+Then ask, in the user's language, with one `AskUserQuestion` for the whole proposal, however many commits it has:
+
+- Question: e.g. "Avanço com estes 2 commits em `feature/dark-mode`?" — the number of commits and the branch in it, since the user may see only the question.
+- Options: **"Commit e push"** (says where it pushes: `origin/feature/dark-mode`) / **"Só commit"** (stays local) / **"Alterar"** (message, split or files). Recommend the first, except on `main`/`develop` or when the user asked only for a commit: then recommend "Só commit".
+- With no remote, leave out "Commit e push".
+
+Do not run `git commit` before the answer; without a question tool, ask in chat and end the turn.
+
+- **"Alterar"**, or any change of wording, split or files → show the revised proposal and ask again.
+- **Answered in free text** → do what it says: "commit e push" is both, "faz commit" is only the commit. A bare "sim" or "ok" that does not say which is only the commit; say in the report that the push was not done.
+- **The answer covers what was shown, nothing else.** If the message, the files or the split has to change afterwards (more than a hook reformatting the same files), ask again.
 
 ---
 
@@ -234,14 +241,9 @@ Rules:
 
 ---
 
-## Step 8 — PUSH GATE: ask, then push
+## Step 8 — Push, only if the answer included it
 
-Never push implicitly. Ask with `AskUserQuestion`:
-
-- Question: e.g. "Fiz N commit(s) em `feature/dark-mode`. Faço push para `origin`?"
-- Options: **"Sim, faz push"** / **"Não, fica local"**.
-
-On yes:
+"Só commit" → skip this step: confirm the commits are local, and give the push command for later. "Commit e push" → push once **every** commit succeeded, without asking again; if one failed, do not push the others, stop and report.
 
 ```bash
 git push                                  # branch already tracks a remote
@@ -251,8 +253,6 @@ git push -u origin feature/dark-mode      # first push of a new branch
 - Never `--force`. `--force-with-lease` only when the user explicitly asks for a force push.
 - If the push is rejected as non-fast-forward, **stop and report**. Don't pull/rebase/merge on your own initiative — ask what they want.
 - If `main`/`develop` is protected and the push is rejected, report it and mention the PR route.
-
-On no: confirm the commits are local, and give them the push command for later.
 
 ---
 
