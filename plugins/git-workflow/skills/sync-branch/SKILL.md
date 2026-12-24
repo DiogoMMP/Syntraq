@@ -10,7 +10,9 @@ Something was merged and the user wants to go on working on top of it. This skil
 
 **What the request authorises.** Asking for the sync is the approval for a clean merge into the current branch. It is not approval to push, to choose a side in a conflict, or to throw anything away.
 
-**Never:** `push --force` (or `--force-with-lease`), `reset --hard`, `clean`, `checkout --` over the user's changes, `stash` unasked, `--no-verify`, a merge into the default branch, or deleting a branch.
+**Never:** `push --force` (or `--force-with-lease`), `reset --hard`, `clean`, `checkout --` over the user's changes, `stash` unasked, `--no-verify`, a merge of a work branch into the default branch, or deleting a branch.
+
+**Every question** below is asked with `AskUserQuestion`, the recommended option first.
 
 ---
 
@@ -25,25 +27,28 @@ git symbolic-ref --short refs/remotes/origin/HEAD                 # the same, wh
 git worktree list
 ```
 
-**The base** is the repository's default branch, read from the remote: `main`, `develop` or any other name. Never assume it, and never take it from habit or from the examples here. Two things win over it: a branch the user names, and the target of this branch's open PR (`gh pr view --json baseRefName,state,headRefOid`). When the user names one branch and the PR targets another, or the repo's `AGENTS.md`/`CLAUDE.md` says work branches start elsewhere, say so and ask with `AskUserQuestion`. If the user says "main" in a repo that has no `main`, use the default branch and say which it is. Below, `<base>` is that branch.
+**The base** is the repository's default branch, read from the remote: `main`, `develop` or any other name. Never assume it, and never take it from habit or from the examples here. Two things win over it: a branch the user names, and the target of this branch's PR, open or already merged (`gh pr view --json number,state,baseRefName,headRefOid`; for a merged one, say so when its target is not the default branch). On the default branch itself, its PRs do not count. When the user names one branch and the PR targets another, or the repo's `AGENTS.md`/`CLAUDE.md` says work branches start elsewhere, say so and ask with `AskUserQuestion`. If the user says "main" in a repo that has no `main`, use the default branch and say which it is. Below, `<base>` is that branch.
 
 If the fetch fails, stop and say so: syncing with an old copy is worse than not syncing.
 
 **Stop before touching anything when:**
 
-- **There are uncommitted changes.** List them and ask with `AskUserQuestion`: commit them first with `commit-push` (recommended), stash them and bring them back after the merge, or stop. Never decide this alone, even when the user is in a hurry. Untracked files that the merge does not touch are not a reason to stop.
-- **A merge, rebase or cherry-pick is already in progress** (`git status` says so). For a merge from `<base>`, go on from Step 4. For anything else, say what it is and ask.
+- **A merge, rebase or cherry-pick is already in progress** (`git status` says so). Look for this first: its files show up as uncommitted changes, and they are not. A merge from `<base>` (`git merge-base --is-ancestor MERGE_HEAD origin/<base>`) is this skill's work half done: do not start another merge, stash or commit it as it is; go straight to *Conflicts* in Step 4, then Steps 5 to 7. For anything else, say what it is and ask.
+- **There are uncommitted changes**, with nothing in progress. List them and ask with `AskUserQuestion`: commit them first with `commit-push` (recommended), stash them and bring them back after the merge, or stop. Never decide this alone, even when the user is in a hurry. Untracked files that the merge does not touch are not a reason to stop. When the answer is to stash: `git stash -u`, and `git stash pop` only once the merge is committed; if the pop conflicts, the stash is kept, so say so and settle it with the user.
 - **HEAD is detached.** Say so and stop.
 
 ## Step 2 — Which case is it
 
+The first row that fits is the one.
+
 | Situation | What to do |
 | :--- | :--- |
 | On `<base>` itself | `git merge --ff-only origin/<base>`. Then go to Step 6. |
-| The current branch's own PR was merged, with nothing new since (`gh pr list --head <branch> --state merged --json number,headRefOid`, and `headRefOid` is `HEAD`) | The branch is finished: do not merge into it. Update `<base>` (Step 3) and ask with `AskUserQuestion`: a new branch from `origin/<base>` for the next piece of work, with a name you propose from the conversation (recommended), or just switch to `<base>`. |
-| The branch's PR was merged, but it has commits made afterwards | Say which commits they are and ask: a new branch from `origin/<base>` with those commits cherry-picked (recommended), or go on with this branch. |
-| A work branch that is still open | Steps 3 to 6. |
+| A long-lived branch (`develop`, `release/*`, or one the repo's rules keep), even when its PR was just merged | It is never finished: Steps 3 to 6, or say it is up to date when `git merge-base --is-ancestor origin/<base> HEAD` succeeds. |
+| A work branch whose own PR was merged, with nothing new since (`gh pr list --head <branch> --state merged --json number,baseRefName,headRefOid`, and `HEAD` is `headRefOid` or an ancestor of it) | The branch is finished: do not merge into it. Update `<base>` (Step 3) and ask with `AskUserQuestion`: a new branch for the next piece of work, with a name you propose from the conversation (recommended; `git switch --no-track -c <name> origin/<base>`, so that a later push does not aim at `<base>`), or just switch to `<base>`. |
+| A work branch whose PR was merged, but with commits made afterwards (`git log --oneline --no-merges <headRefOid>..HEAD`) | Say which commits they are and ask: a new branch, created the same way, with those commits cherry-picked (recommended), or go on with this branch. |
 | `git merge-base --is-ancestor origin/<base> HEAD` succeeds | Already up to date: say so and stop. |
+| Any other work branch | Steps 3 to 6. |
 
 "Já fiz merge" is a claim to check, not to repeat: when the PR the user means is still open, or its merge is not in `origin/<base>`, say so before going on.
 
@@ -94,8 +99,8 @@ Two database migrations with the same number or the same parent are a clash too,
 ## Step 6 — Check, commit, push
 
 1. **Run the project's own checks** (build, tests, lint), found from its `AGENTS.md`, manifests or CI: a merge without conflicts can still be broken. Something fails → find out whether it also fails on `origin/<base>` alone. If it does, it is not from this merge: say so. If it does not, fix what the merge broke and show it; when the fix is more than adapting to the other side, ask first.
-2. **The commit.** A clean merge is already committed. With conflicts or renumbering, the user has not seen the result yet: show a table (file, what each side had, what stayed) and the old → new numbers, then hand it to `commit-push`, which shows the message and asks once. A fix made after a clean merge is a commit of its own, through `commit-push` too.
-3. **The push.** For a clean merge, ask with `AskUserQuestion` whether to push it (**"Sim, faz push"** / **"Não, fica local"**). A plain `git push`; if it is refused, stop and report. When `commit-push` handled the commit, its question already covered the push: do not ask again.
+2. **The commit.** A clean merge is already committed. With conflicts or renumbering, the user has not seen the result yet: show a table (file, what each side had, what stayed) and the old → new numbers, then hand it to `commit-push`, saying that it is a merge in progress: one commit with everything, the merge message of Step 4, no split and no version bump. It shows the message and asks once. A fix made after a clean merge is a commit of its own, through `commit-push` too.
+3. **The push.** For a clean merge, ask with `AskUserQuestion` whether to push it (**"Sim, faz push"** / **"Não, fica local"**), listing the branch's other unpushed commits too (`git log --oneline @{u}..`), since they go with it. A plain `git push`, or `git push -u origin <branch>` when the branch has no upstream; if it is refused, stop and report. When `commit-push` handled the commit, its question already covered the push: do not ask again.
 
 ## Step 7 — Report
 

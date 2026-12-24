@@ -4,7 +4,7 @@
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
-Issues, commits, pull requests e reviews, num fluxo GitFlow para projetos pessoais. Cada passo que mexe no repositório — o commit, o push, o PR — só acontece depois de veres e aprovares o que vai ser feito.
+Issues, commits, pull requests e reviews, num fluxo GitFlow para projetos pessoais. Cada passo que mexe no repositório — o commit, o push, o PR — só acontece depois de veres e aprovares o que vai ser feito. A exceção é um merge sem conflitos na `sync-branch`: pedir a atualização já o aprova, e fica só no teu computador até aceitares o push.
 
 ## Instalação
 
@@ -96,7 +96,7 @@ Descobre o pacote e o intervalo de commits da versão (a tag anterior ou o hist�
 <details>
 <summary><b><code>sync-branch</code></b> — Atualiza a branch por omissão do repositório depois de um merge e trá-la para a tua, com os conflitos e os números dos registos resolvidos</summary>
 
-Para quando um PR entrou e queres continuar: "já fiz merge, atualiza e traz para aqui". Descobre qual é a branch por omissão do repositório (`main`, `develop` ou outra, nunca assume), atualiza-a e faz merge dela na tua branch; só faz rebase se o repositório o pedir. Se o PR que entrou era o da branch onde estás, não mistura nada numa branch já fechada: propõe criar uma nova. Com alterações por commitar, para e pergunta. Nos conflitos, junta a intenção dos dois lados, gera de novo os ficheiros gerados e pergunta quando é preciso escolher. Se dois registos de `docs/changes/` ou ADRs ficarem com o mesmo número, muda o da tua branch para o seguinte livre em todas as branches, com as referências. No fim corre a verificação do projeto. Um merge limpo fica logo feito; um com conflitos ou números mudados passa pela `commit-push`. Só faz push depois de perguntar. Nunca faz force-push, `reset --hard`, nem apaga branches.
+Para quando um PR entrou e queres continuar: "já fiz merge, atualiza e traz para aqui". Descobre qual é a branch por omissão do repositório (`main`, `develop` ou outra, nunca assume), atualiza-a e faz merge dela na tua branch; só faz rebase se o repositório o pedir. Se o PR que entrou era o da branch onde estás, avisa que ela está fechada e propõe criar uma nova; se já tiver commits feitos depois do merge, podes escolher continuar nela. Com alterações por commitar, para e pergunta. Se já havia um merge a meio, continua a partir dos conflitos. Nos conflitos, junta a intenção dos dois lados, gera de novo os ficheiros gerados e pergunta quando é preciso escolher. Se dois registos de `docs/changes/` ou ADRs ficarem com o mesmo número, muda o da tua branch para o seguinte livre em todas as branches, com as referências. No fim corre a verificação do projeto. Um merge limpo fica logo feito; um com conflitos ou números mudados passa pela `commit-push`. Só faz push depois de perguntar. Nunca faz force-push, `reset --hard`, nem apaga branches.
 
 → [`SKILL.md`](skills/sync-branch/SKILL.md)
 
