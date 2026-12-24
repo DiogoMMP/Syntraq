@@ -4,7 +4,7 @@
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
-Issues, commits, pull requests e reviews, num fluxo GitFlow para projetos pessoais. Cada passo que mexe no repositório — o commit, o push, o PR — só acontece depois de veres e aprovares o que vai ser feito.
+Issues, commits, pull requests e reviews, num fluxo GitFlow para projetos pessoais. Cada passo que mexe no repositório — o commit, o push, o PR — só acontece depois de veres e aprovares o que vai ser feito. A exceção é um merge sem conflitos na `sync-branch`: pedir a atualização já o aprova, e fica só no teu computador até aceitares o push.
 
 ## Instalação
 
@@ -26,13 +26,14 @@ Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no REA
 | [`review-pr`](skills/review-pr/SKILL.md) | Revê um PR com o `code-analyst` e publica uma review no GitHub, com a conta da pasta |
 | [`plan-issues`](skills/plan-issues/SKILL.md) | Planeia o trabalho num documento e, depois de o aprovares, cria as issues no GitHub ou as tasks no Jira, com responsáveis e bloqueios |
 | [`release-notes`](skills/release-notes/SKILL.md) | Escreve as notas de uma versão em linguagem que quem não é técnico percebe, a partir dos commits |
+| [`sync-branch`](skills/sync-branch/SKILL.md) | Atualiza a branch por omissão do repositório depois de um merge e trá-la para a tua, com os conflitos e os números dos registos resolvidos |
 
 ## Em detalhe
 
 <details>
 <summary><b><code>commit-push</code></b> — Cria commits no formato do repositório (Conventional Commits por defeito) e faz push, seguindo GitFlow</summary>
 
-Lê o estado do repositório, descobre que formato de commit o repositório impõe ou usa (commitlint, commitizen, hooks de `commit-msg`, CI, convenções escritas, histórico) e segue esse — Conventional Commits só quando não encontra nada —, valida a branch contra o modelo GitFlow (`main`/`develop`/`feature`/`bugfix`/`release`/`hotfix`, e também os prefixos do Conventional Commits como `fix/`, `chore/`, `docs/` ou `refactor/`) — ou contra o modelo que o `AGENTS.md`/`CLAUDE.md` do repositório descreve — agrupa o diff em commits coerentes e mostra a(s) mensagem(ns) propostas no chat, aguardando validação explícita antes de commitar — e pergunta separadamente, só depois, se deve fazer push. Quando há uma issue ou ticket associado (no nome da branch ou na conversa — GitHub `#12`, JIRA `ABC-123`, qualquer tracker), é referenciado (`Refs: #12`, `Refs: ABC-123`); quando não há, não se pede nem se inventa um. Quando sobe uma versão num pacote com CHANGELOG, chama a `release-notes` para escrever as notas dessa versão no mesmo commit.
+Lê o estado do repositório, descobre que formato de commit o repositório impõe ou usa (commitlint, commitizen, hooks de `commit-msg`, CI, convenções escritas, histórico) e segue esse — Conventional Commits só quando não encontra nada —, valida a branch contra o modelo GitFlow (`main`/`develop`/`feature`/`bugfix`/`release`/`hotfix`, e também os prefixos do Conventional Commits como `fix/`, `chore/`, `docs/` ou `refactor/`) — ou contra o modelo que o `AGENTS.md`/`CLAUDE.md` do repositório descreve — agrupa o diff em commits coerentes e mostra a(s) mensagem(ns) propostas no chat, e faz uma só pergunta: commit e push, só commit, ou alterar. Nada acontece antes da resposta. Se só faltar o push de commits já feitos, mostra-os e pergunta. Quando há uma issue ou ticket associado (no nome da branch ou na conversa — GitHub `#12`, JIRA `ABC-123`, qualquer tracker), é referenciado (`Refs: #12`, `Refs: ABC-123`); quando não há, não se pede nem se inventa um. Quando sobe uma versão num pacote com CHANGELOG, chama a `release-notes` para escrever as notas dessa versão no mesmo commit.
 
 → [`SKILL.md`](skills/commit-push/SKILL.md)
 
@@ -89,6 +90,15 @@ Pergunta o que falta saber — quantas pessoas são e quem, prazos, quadro, tama
 Descobre o pacote e o intervalo de commits da versão (a tag anterior ou o histórico do ficheiro de versão), procura o ficheiro de notas do repositório (`CHANGELOG.md` e equivalentes), o seu formato, a língua e as regras escritas de lançamento, e segue-os; sem ficheiro, propõe um formato por defeito. Lê todos os commits do intervalo, os PRs e, quando a mensagem não chega, o diff, e escreve um parágrafo de abertura e um ponto por mudança — uma frase a negrito sobre o que funciona agora, depois o porquê —, agrupados pelas funcionalidades que quem usa conhece, com as mudanças que obrigam a agir primeiro e o número do PR. Relê o texto como alguém não técnico, sem jargão e sem inventar: cada ponto tem os seus commits. Mostra as secções exatamente como vão ficar, com o mapa ponto → commits, e só escreve depois de aprovares. Também escreve o histórico de várias versões de uma vez. Nunca faz commit, tag nem release: é a `commit-push` que a chama quando sobe uma versão, com as notas no mesmo commit. Estrutura e voz adaptadas do [obra/superpowers](https://github.com/obra/superpowers) (MIT).
 
 → [`SKILL.md`](skills/release-notes/SKILL.md)
+
+</details>
+
+<details>
+<summary><b><code>sync-branch</code></b> — Atualiza a branch por omissão do repositório depois de um merge e trá-la para a tua, com os conflitos e os números dos registos resolvidos</summary>
+
+Para quando um PR entrou e queres continuar: "já fiz merge, atualiza e traz para aqui". Descobre qual é a branch por omissão do repositório (`main`, `develop` ou outra, nunca assume), atualiza-a e faz merge dela na tua branch; só faz rebase se o repositório o pedir. Se o PR que entrou era o da branch onde estás, avisa que ela está fechada e propõe criar uma nova; se já tiver commits feitos depois do merge, podes escolher continuar nela. Com alterações por commitar, para e pergunta. Se já havia um merge a meio, continua a partir dos conflitos. Nos conflitos, junta a intenção dos dois lados, gera de novo os ficheiros gerados e pergunta quando é preciso escolher. Se dois registos de `docs/changes/` ou ADRs ficarem com o mesmo número, muda o da tua branch para o seguinte livre em todas as branches, com as referências. No fim corre a verificação do projeto. Um merge limpo fica logo feito; um com conflitos ou números mudados passa pela `commit-push`. Só faz push depois de perguntar. Nunca faz force-push, `reset --hard`, nem apaga branches.
+
+→ [`SKILL.md`](skills/sync-branch/SKILL.md)
 
 </details>
 

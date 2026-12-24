@@ -2,6 +2,22 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 3.1.0 (2026-12-24)
+
+Depois de um merge, basta dizeres "já fiz merge, traz para aqui": há uma skill nova que atualiza a tua branch. E guardar trabalho no git passa a ter uma só pergunta em vez de duas.
+
+### git-workflow 2.2.0
+
+#### sync-branch
+
+- **Skill nova: traz para a tua branch o que entrou na principal.** Descobre qual é a branch principal do repositório, seja `main`, `develop` ou outra, atualiza-a e junta-a à tua. Se tiveres alterações por commitar, para e pergunta. Nos conflitos tenta manter os dois lados e só pergunta quando um tem de ganhar; se já tinhas um merge a meio, continua daí. Se duas branches criaram um registo com o mesmo número, por exemplo `F0012`, o da tua passa para o seguinte livre. Quando o PR que entrou era o da própria branch, avisa e propõe criar uma nova. Nunca apaga branches nem força um push. (#51)
+
+#### commit-push
+
+- **Uma só pergunta para o commit e o push.** Mostra as mensagens e escolhes: commit e push, só commit, ou alterar. Antes perguntava duas vezes. Continua a não fazer nada antes de responderes. (#51)
+- **Faz push do que já estava commitado.** Quando só falta enviar, mostra os commits e pergunta. Antes parava, a dizer que não havia nada para guardar. (#51)
+- **Um merge com conflitos resolvidos fica num só commit.** Antes podia propor dividi-lo em vários, o que o git não permite. (#51)
+
 ## 3.0.0 (2026-12-24)
 
 O plugin `reports` passa a chamar-se `academic-writing` e aprende a escrever e a rever artigos científicos, com regras tiradas das correções que os professores costumam fazer. As skills `report-*` também mudam de nome.

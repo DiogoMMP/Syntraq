@@ -8,7 +8,7 @@ allowed-tools: ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "AskUserQuestio
 
 **Scope.** This skill takes a pull request that somebody has reviewed and does the whole loop: read all findings → analyse → show → fix what is valid → commit/push (through `commit-push`) → reply to every finding in its place → handle what the reviewer says next. A **finding** here is anything a reviewer wrote that asks for a change or an answer.
 
-It never merges, never approves, never dismisses a review and never resolves a thread (the reviewer or the user does that), and it never commits or pushes by itself — `commit-push` owns both gates.
+It never merges, never approves, never dismisses a review and never resolves a thread (the reviewer or the user does that), and it never commits or pushes by itself — `commit-push` owns that gate.
 
 **Three kinds of reviewer.** What changes between them is how you reply and whether you wait; every finding is verified the same way.
 
@@ -145,7 +145,7 @@ Then ask with `AskUserQuestion` what to fix — **"Corrige os válidos e parciai
 
 1. Fix **only** what was approved, with the **smallest change** that resolves the finding, in the project's own style. Several findings on the same lines are fixed together; note which `F#` each edit serves. **Order:** what blocks (broken behaviour, security) first, then the simple fixes (typos, imports, names), then the complex ones (logic, refactors).
 2. **Test each fix on its own** before the next one: run the tests that cover the code it touched, so a regression points at one fix. Then run the project's own gate for everything you touched (the build/tests/lint commands from its manifest or CI, if any). A fix that breaks the gate is not done; report the output. Claims about the gate name the command and the counts it printed, from a run after the last fix. When no automated test covers the code (or the project has none), check the fix by hand where you can (run the command, open the file, render the page) and say what you checked; otherwise mark it **not verified** in the report and the reply. Never say tests passed when none ran.
-3. **Do not commit.** Invoke the `commit-push` skill (`Skill` tool) — it runs its own message gate and push gate. Pass along that this is a review-fix commit and list the `F#` → one-line summary mapping so the message can say what was addressed. Do not bypass its gates.
+3. **Do not commit.** Invoke the `commit-push` skill (`Skill` tool) — it shows the message and asks once whether to commit and push, only commit, or change something. Pass along that this is a review-fix commit and list the `F#` → one-line summary mapping so the message can say what was addressed. Do not bypass its gate. When the answer is only to commit, do not post the replies yet: they point to code the reviewer cannot see.
 4. Continue only when the fix commit is **pushed** (`git status -sb` shows no `ahead`; note `git rev-parse --short HEAD`). If the user declined the push, stop here and say that the replies wait for the push (the replies cite the commit).
 
 If the user approved no fixes (every finding invalid or declined), skip to Step 6 — the replies explaining why are still owed.
