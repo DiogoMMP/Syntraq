@@ -50,7 +50,7 @@ Faz a compilação, seguindo o modo definido no `KB_GUIDE.md`: em modo research 
 <details>
 <summary><b><code>capture-note</code></b> — Grava rapidamente uma nota solta em <code>notes/</code></summary>
 
-Grava rapidamente um pensamento na inbox de `notes/` com o frontmatter certo (`status: pending` e, quando é evidente, o tipo: decisão, pergunta, resposta de IA ou mensagem de outra pessoa como o perito ou o professor), sem organizar nada — isso fica para o `compile-wiki`. Numa decisão guarda também o que foi descartado e, num projeto de código, os ficheiros a que diz respeito.
+Grava rapidamente um pensamento na inbox de `notes/` com o frontmatter certo (`status: pending` e, quando é evidente, o tipo: decisão, pergunta, resposta de IA ou mensagem de outra pessoa como um professor ou um colega), sem organizar nada — isso fica para o `compile-wiki`. Numa decisão guarda também o que foi descartado e, num projeto de código, os ficheiros a que diz respeito.
 
 → [`SKILL.md`](skills/capture-note/SKILL.md)
 

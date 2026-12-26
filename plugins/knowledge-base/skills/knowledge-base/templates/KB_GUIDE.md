@@ -39,7 +39,7 @@ Nothing here assumes the folder is a git repository. Versions of a piece of work
 ## Workflow
 
 1. **Ingest** — new source material goes into `raw/` as-is. Don't summarise or rewrite it on the way in.
-2. **Note** — your thoughts, decisions, questions, answers from other AIs and messages from other people (a teacher, an expert, a colleague) go into `notes/` as one file each, with a small frontmatter (`kind`, `from`, `source`).
+2. **Note** — your thoughts, decisions, questions, answers from other AIs and messages from other people (a teacher, a client, a colleague) go into `notes/` as one file each, with a small frontmatter (`kind`, `from`, `source`).
 3. **Compile** — `compile-wiki` incrementally turns new `raw/` files and pending `notes/` into `wiki/` articles, cross-links them, keeps `wiki/index.md` and `wiki/sources.md` current, and archives each processed note into `notes/<area>/`.
 4. **Q&A** — answer questions against the wiki: `wiki/index.md` plus the relevant articles; fall back to `raw/` or a live search when the wiki doesn't have the answer yet.
 5. **Output** — anything produced for a purpose goes into `outputs/<area>/<purpose>/` and gets one row in the index table in `outputs/README.md`.
