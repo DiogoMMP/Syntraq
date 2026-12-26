@@ -20,7 +20,7 @@ It never merges, never approves, never dismisses a review and never resolves a t
 
 When you cannot tell a person from their agent, treat it as a person. Never tell a colleague that their comment looks written by an AI.
 
-**Starting halfway.** When the user has already analysed, fixed and pushed, and only the reply is missing, do Step 1 (whose PR, which reviewer, which account posts) and collect those findings as in Step 2 (where each one is answered, and whether it already was), check that the fix is in the code and pushed, then go to Step 6. Its rules and its gate still hold.
+**Starting halfway.** When the user has already analysed, fixed and pushed, and only the reply is missing, do Step 1 (whose PR, which reviewer, which account posts) and collect those findings as in Step 2 (where each one is answered, and whether it already was), check that the fix is in the code and pushed, then go to Step 6. Its rules and its gate still hold. When something can't be checked here (no shell, no repository), still give the draft, from what the user said, and list what was not checked; nothing is posted until it is.
 
 **Five rules that hold everywhere:**
 
@@ -172,6 +172,7 @@ For each **open** finding, write its own reply, short and with no hard wraps.
 **To a person, or a person's agent** (in the language their comment is written in, not the one you are speaking with the user):
 
 - The same content — what was done and in which commit, or why not, with the evidence — written as the user would say it to a colleague: first person, natural, one to three sentences. For example: `Corrigido em 1486aab: o token passa a ser comparado em tempo constante. Juntei um teste para o caso do token vazio.`
+- Open with what was done, or with the answer, never with agreement: a "Tens razão, …" or "Tinhas razão: …" before it adds nothing, since the fix already says it.
 - In their thread no handle is needed, GitHub already notifies them. In a PR comment, start with `@<login>`.
 - **Declining** is a position, not a verdict: give the reason and the evidence, and leave the door open ("se estiveres a pensar noutro caso, diz-me"). That sentence is only for a point you decline: when the point was fixed, or was a question, the reply ends with what was done or with the answer. Never write "Inválido" or a severity label to a colleague.
 - When their point led to a different fix than the one they suggested, say what you did instead and why.
