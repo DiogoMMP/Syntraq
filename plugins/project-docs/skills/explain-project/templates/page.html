@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="A private study page that explains a project in plain words: the idea, one example from start to end, each part with the code that matters, a glossary and, when prepared, likely defence questions. Also known as a study guide or project walkthrough.">
+<title>{{TITLE}}</title>
+<!--
+HOW TO FILL (remove this comment before publishing)
+- Replace every marker in double braces. Escape &, <, > and quotes in everything that comes from the project.
+- Translate every visible label of this file to the user's language.
+- Repeat, one per item: the menu link, the example step, the part section, the glossary term, the defence question.
+- Each part has its own id (part-1, part-2, ...) and a menu link to it.
+- A yellow notice ("planned", "in the report, not found in the code" or "suggestion") goes only where it is true; delete the ones you do not use.
+- A part with no code: delete the "code that matters" heading, its location, the code block and its explanation, and cite the report section instead.
+- The date is the day of the reading; the version is the branch and commit, or the version of the report, that was read.
+- With no defence prepared, delete the "defence" section and its menu link. Weak points are questions too.
+- A table, if you add one, goes inside <div class="scroll">.
+- Load nothing from outside: no scripts, images, fonts or style sheets.
+-->
+<style>
+:root{color-scheme:light dark;--field:light-dark(#0b5f80,#0d5573);--bg:light-dark(#fff,#06222e);
+--ink:light-dark(#06222e,#e8f6fb);--accent:light-dark(#0b6285,#7ad3f2);--sky:light-dark(#dff1f7,#0b3040);
+--soft:light-dark(#486570,#9dbac6);--line:light-dark(#cfe0e7,#1d4252)}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-wrap:anywhere;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:clamp(22px,3vw,28px)}
+h3{font-size:18px;margin-top:24px}
+p,li,dd,dt,summary,h1,h2,h3{max-width:75ch}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+nav{background:var(--field);color:#fff;padding:20px 16px}
+nav strong{display:block;margin-bottom:8px}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none}
+nav a{color:#fff}
+main{padding:24px 16px 64px}
+section{padding:28px 0;border-top:1px solid var(--line)}
+.opening{border:0;background:var(--sky);border-radius:14px;padding:24px 20px}
+.opening+section{border-top:0}
+.idea{font-size:clamp(20px,3vw,26px);line-height:1.4;margin:0}
+.steps{list-style:none;margin:0;padding:0;counter-reset:step}
+.steps li{counter-increment:step;position:relative;padding:2px 0 22px 48px}
+.steps li::before{content:counter(step);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;
+background:var(--field);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--accent)}
+.where{display:inline-block;max-width:100%;border:1px solid var(--accent);border-radius:6px;padding:0 8px;color:var(--accent)}
+code,pre,.where{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+pre{overflow-x:auto;background:var(--sky);border-radius:10px;padding:16px;line-height:1.5;margin:8px 0 16px}
+pre code{overflow-wrap:normal}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line);min-width:7em;overflow-wrap:normal}
+dt{font-weight:700;margin-top:14px}
+dd{margin:0}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:700}
+.notice{background:#ffcf40;color:#06222e;border-radius:8px;padding:10px 14px;margin:12px 0;max-width:75ch}
+.notice strong{display:block}
+.soft{color:var(--soft)}
+@media(min-width:901px){
+nav{position:fixed;inset:0 auto 0 0;width:260px;overflow-y:auto}
+nav ul{display:block}
+nav li{margin-bottom:8px}
+main{margin-left:260px;padding:32px 40px 80px}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Contents">
+<strong>{{TITLE}}</strong>
+<ul>
+<li><a href="#idea">The idea</a></li>
+<li><a href="#example">One example</a></li>
+<li><a href="#part-1">{{PART_NAME}}</a></li>
+<li><a href="#glossary">Glossary</a></li>
+<li><a href="#defence">Defence questions</a></li>
+</ul>
+</nav>
+<main>
+
+<section class="opening" id="idea">
+<h1>{{TITLE}}</h1>
+<p class="idea">{{IDEA_ONE_SENTENCE}}</p>
+<p class="soft">Read on {{DATE}}: {{VERSION_READ}}</p>
+</section>
+
+<section id="example">
+<h2>One example</h2>
+<ol class="steps">
+<li>{{EXAMPLE_STEP}}</li>
+</ol>
+</section>
+
+<section class="part" id="part-1">
+<h2>{{PART_NAME}}</h2>
+<div class="notice"><strong>Planned, not done yet</strong>{{PLANNED_TEXT}}</div>
+<div class="notice"><strong>In the report, not found in the code</strong>{{REPORT_ONLY_TEXT}}</div>
+<h3>What it does</h3>
+<p>{{PART_WHAT}}</p>
+<h3>Why it is needed</h3>
+<p>{{PART_WHY}}</p>
+<div class="notice"><strong>Suggestion, to confirm</strong>{{SUGGESTION_TEXT}}</div>
+<h3>The code that matters</h3>
+<p><span class="where">{{FILE_LINE}}</span></p>
+<pre tabindex="0"><code>{{CODE}}</code></pre>
+<p>{{CODE_EXPLAINED}}</p>
+</section>
+
+<section id="glossary">
+<h2>Glossary</h2>
+<dl>
+<dt>{{TERM}}</dt>
+<dd>{{TERM_MEANING}}</dd>
+</dl>
+</section>
+
+<section id="defence">
+<h2>Defence questions</h2>
+<details>
+<summary>{{QUESTION}}</summary>
+<p><strong>Say:</strong> {{ANSWER}}</p>
+<p><strong>Evidence:</strong> <span class="where">{{EVIDENCE}}</span></p>
+<p class="soft"><strong>If they push:</strong> {{IF_THEY_PUSH}}</p>
+</details>
+</section>
+
+</main>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
 Parte do [Syntraq](../../README.md) — *Power up your agents*.
 
-Da ideia à documentação: desenvolver uma ideia até um documento de produto, escrever um documento técnico ou funcional, gerar a árvore de documentação de um repositório, atualizar só o que uma alteração tocou e registar as decisões de arquitetura. A regra de ouro: **só entra como facto o que foi dito por ti, medido ou citado de fontes reais**. Contagens são contadas, "não existe X" regista a pesquisa que o provou, e o que não se sabe fica marcado como suposição ou `TODO`. Funcionam em qualquer stack, adaptam-se à documentação que o projeto já tem, mostram o texto antes de publicar e nunca fazem commit — isso fica para o [`git-workflow`](../git-workflow/README.md).
+Da ideia à documentação: desenvolver uma ideia até um documento de produto, escrever um documento técnico ou funcional, gerar a árvore de documentação de um repositório, atualizar só o que uma alteração tocou, registar as decisões de arquitetura e perceber e defender um projeto. A regra de ouro: **só entra como facto o que foi dito por ti, medido ou citado de fontes reais**. Contagens são contadas, "não existe X" regista a pesquisa que o provou, e o que não se sabe fica marcado como suposição ou `TODO`. Funcionam em qualquer stack, adaptam-se à documentação que o projeto já tem, as que escrevem documentos mostram o texto antes de o publicar, e nenhuma faz commit — isso fica para o [`git-workflow`](../git-workflow/README.md).
 
 Para o README do projeto e para o `AGENTS.md` há o [`dev-tools`](../dev-tools/README.md); para conhecimento pessoal (notas, wiki, decisões de uma knowledge base) há o [`knowledge-base`](../knowledge-base/README.md).
 
@@ -23,6 +23,7 @@ Noutros agentes (Codex, Cursor, Antigravity, Hermes), vê a [Instalação no REA
 | :--- | :--- |
 | [`shape-idea`](skills/shape-idea/SKILL.md) | Desenvolve contigo uma ideia de produto, põe-na em causa e escreve um documento de produto vivo, com as funcionalidades organizadas em sprints |
 | [`write-doc`](skills/write-doc/SKILL.md) | Escreve ou atualiza um documento técnico ou funcional, em Markdown, Notion ou Confluence |
+| [`explain-project`](skills/explain-project/SKILL.md) | Explica um projeto, ou uma peça dele, por palavras simples, prepara as perguntas da defesa e faz de júri |
 | [`docs-tree`](skills/docs-tree/SKILL.md) | Gera a árvore de documentação técnica a partir do código: arquitetura, spec técnica, desenvolvimento, operações |
 | [`update-docs`](skills/update-docs/SKILL.md) | Põe a documentação em dia com uma alteração, tocando só nas secções que o diff afeta |
 | [`create-adr`](skills/create-adr/SKILL.md) | Regista uma decisão de arquitetura (ADR) na pasta de ADRs do repositório |
@@ -44,6 +45,15 @@ Faz uma pergunta de cada vez até perceber o problema, para quem é e o que seri
 Um assunto, um tipo de leitor, um documento. O técnico explica a quem programa como funciona, porquê e o que o parte; o funcional explica a quem usa ou dá suporte o que faz e com que regras, sem nomes do código. Lê o código e as fontes que lhe deres e, quando o código e a intenção não batem certo, mostra-te os dois em vez de escolher. Antes de to mostrar, um agente sem contexto tenta responder às perguntas do leitor só com o texto. Também atualiza um documento que já existe, mudando só o que deixou de ser verdade.
 
 → [`SKILL.md`](skills/write-doc/SKILL.md)
+
+</details>
+
+<details>
+<summary><b><code>explain-project</code></b> — Explica um projeto e prepara a defesa</summary>
+
+Explica no chat, sem jargão e por partes: primeiro a ideia e um exemplo do princípio ao fim, depois a peça que escolheres, até ao código com `ficheiro:linha`. Só afirma o que leu: quando a razão de uma escolha não está escrita, diz que não está e marca o argumento como sugestão. Para uma defesa, dá as perguntas prováveis com a resposta a dizer e os pontos fracos, e faz de júri, uma pergunta de cada vez. Se pedires, faz uma página privada para estudar. Não muda nenhum ficheiro do projeto. Para a matéria de uma cadeira usa a `teach` do plugin `study`.
+
+→ [`SKILL.md`](skills/explain-project/SKILL.md)
 
 </details>
 

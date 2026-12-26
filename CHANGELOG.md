@@ -2,6 +2,17 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 3.4.0 (2026-12-26)
+
+Já podes pedir ao agente que te explique um projeto por palavras simples, "explica-me a nossa solução, estou perdido", e que te prepare para a defesa.
+
+### project-docs 1.3.0
+
+- **Skill nova: `explain-project`.** Começa pela ideia e por um exemplo do princípio ao fim, e depois explica a peça que escolheres, até ao código com `ficheiro:linha`. Uma dúvida pequena tem resposta curta. (#54)
+- **Prepara a defesa e faz de júri.** Dá as perguntas prováveis com a resposta a dizer, a prova e os pontos fracos. Como júri, faz uma pergunta de cada vez e diz-te o que faltou. (#54)
+- **Não inventa razões.** Quando o porquê de uma escolha não está escrito, diz que não está e marca o argumento como sugestão. Também avisa quando um registo não bate com os resultados atuais. (#54)
+- **Página para estudar, a pedido.** Fica num artefacto privado, com menu à esquerda. Nenhum ficheiro do projeto é alterado. (#54)
+
 ## 3.3.0 (2026-12-24)
 
 Já podes pedir ao agente para comparar produtos ou serviços: "quero um rato até 80 €" ou "onde está mais barato o X?". Vê os preços nas próprias lojas e entrega uma página com a recomendação.
