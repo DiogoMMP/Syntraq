@@ -1,7 +1,7 @@
 {
   "name": "everyday",
-  "version": "1.1.0",
-  "description": "Everyday tasks outside code: organize-files renames, numbers and sorts the files of a folder, showing every change first and able to undo it, without ever deleting anything; compare-products compares products and services, reads the prices on the shops' own pages and publishes a page that can be updated, without ever buying.",
+  "version": "1.2.0",
+  "description": "Everyday tasks outside code: organize-files renames, numbers and sorts the files of a folder, showing every change first and able to undo it, without ever deleting anything; compare-products compares products and services, reads the prices on the shops' own pages and publishes a page that can be updated, without ever buying; apply-feedback checks the feedback someone gave on your work point by point and applies only what you approve.",
   "author": {
     "name": "Diogo Pereira",
     "email": "diogopereira812@gmail.com"

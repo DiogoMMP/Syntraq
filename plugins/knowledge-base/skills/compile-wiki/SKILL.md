@@ -39,7 +39,7 @@ d. **Process pending notes** (skip if there's no `notes/` folder). Notes are the
    - Read it and fold it into the concept article it relates to (or a new one). If its frontmatter has `source:`, attach it to the article covering that `raw/` file. Prefer extending what the article says over adding a parallel section that repeats it.
    - Respect `kind:`:
      - `thought` (default) and `decision` are the author's view — mark them as such, apart from what the sources say (e.g. a "Notas pessoais"/"Decisões" section, or an inline "(nota minha)").
-     - `message` is someone else's word: attribute it to `from:` (e.g. "segundo o perito"), neither as the author's view nor as something a `raw/` source states.
+     - `message` is someone else's word: attribute it to `from:` (e.g. "segundo o professor"), neither as the author's view nor as something a `raw/` source states.
      - `ai-response` is **unverified**: attribute it to `from:` (e.g. "segundo o ChatGPT") and never state it as fact unless a `raw/` source backs it up, in which case cite that source.
      - `question` goes under the open questions of that concept.
    - Write in the KB's `language` (or the note's own, if `language` isn't set); technical terms stay as-is.

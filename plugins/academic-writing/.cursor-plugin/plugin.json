@@ -1,6 +1,6 @@
 {
   "name": "academic-writing",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Academic reports, theses and scientific articles in Word or LaTeX: new-manuscript starts one from your template (or the included LNCS one), improve-manuscript drafts sections and review-manuscript reviews, both only as suggestions (also as -word skills inside Word), with specific rules for scientific articles; literature-search finds recent, published, checked sources.",
   "author": {
     "name": "Diogo Pereira",

@@ -13,7 +13,7 @@ Your own material and what other people tell you, kept apart from `../raw/` (wha
 ---
 status: pending
 kind: message
-from: the expert
+from: the teacher
 source: raw/some/file.pdf
 ---
 
@@ -26,14 +26,14 @@ Whatever you want to write, unstructured. Paste AI answers and other people's me
   - `decision` — something that was decided, and why.
   - `question` — something still open.
   - `ai-response` — text produced by an AI (Claude, ChatGPT, …).
-  - `message` — something another person sent or said: a teacher, an expert, a colleague.
+  - `message` — something another person sent or said: a teacher, a client, a colleague.
 - `from` — who or what produced it, for `ai-response` (which AI) and `message` (which person or role).
 - `source` (optional) — the `raw/` file the note is about, so `compile-wiki` attaches it to the right article instead of guessing.
 
 How the wiki treats each kind:
 
 - `thought` and `decision` are your view — shown as such, distinct from what the sources state.
-- `message` is attributed to `from:` ("according to the expert…") — someone else's word, neither yours nor a source's.
+- `message` is attributed to `from:` ("according to the teacher…") — someone else's word, neither yours nor a source's.
 - `ai-response` is **unverified**: attributed to the AI, never stated as fact unless a `raw/` source backs it up.
 - `question` goes under the open questions of the article it relates to.
 
