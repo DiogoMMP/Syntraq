@@ -2,6 +2,15 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 3.5.1 (2026-12-26)
+
+As respostas que o agente escreve aos teus colegas num PR vão direitas ao assunto.
+
+### git-workflow 2.2.1
+
+- **Respostas a colegas sem "Tens razão".** A `address-review` começa pelo que foi feito e em que commit. (#56)
+- **Dá sempre o rascunho.** Quando não consegue verificar o PR, escreve-o com o que lhe disseste e lista o que falta confirmar. Continua a não publicar nada sem o teu sim. (#56)
+
 ## 3.5.0 (2026-12-26)
 
 Já podes entregar ao agente o feedback que recebeste, de um professor, de um colega ou de outra IA, e saber ponto por ponto o que faz sentido antes de mudar o trabalho.
