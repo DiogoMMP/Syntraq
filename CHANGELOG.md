@@ -2,6 +2,24 @@
 
 Mudanças de cada versão do Syntraq, da mais recente para a mais antiga. Cada versão diz que plugins mudaram e para que versão.
 
+## 3.5.0 (2026-12-26)
+
+Já podes entregar ao agente o feedback que recebeste, de um professor, de um colega ou de outra IA, e saber ponto por ponto o que faz sentido antes de mudar o trabalho.
+
+### everyday 1.2.0
+
+- **Skill nova: `apply-feedback`.** Verifica cada ponto no trabalho atual e diz se está certo, errado ou já resolvido, com a prova. Avisa quando o feedback é sobre uma versão antiga. (#55)
+- **Só muda o que aprovares.** Mostra tudo numa tabela e faz uma pergunta: aplicar os recomendados, escolher pelos números ou não aplicar. O original fica sempre guardado. (#55)
+- **Lembra-se do que recusaste.** Regista cada decisão, para a ronda seguinte não repetir o mesmo. No fim oferece um rascunho de resposta, que nunca envia. (#55)
+
+### academic-writing 2.0.1
+
+- **O feedback que recebeste sobre um relatório passa primeiro pela `apply-feedback`.** Escolhes lá os pontos, e a `review-manuscript` marca só esses como sugestões numa cópia. (#55)
+
+### knowledge-base 2.7.1
+
+- **Exemplos mais gerais.** Falam de professores, colegas e clientes, em vez de um perito que só existia num trabalho. (#55)
+
 ## 3.4.0 (2026-12-26)
 
 Já podes pedir ao agente que te explique um projeto por palavras simples, "explica-me a nossa solução, estou perdido", e que te prepare para a defesa.
